@@ -1,19 +1,16 @@
-/* === Главное окно — прозрачное === */
 QMainWindow {
     background: transparent;
 }
 
-/* === Центральный виджет — фон + скруглённые углы === */
 #rightContainer {
-background-color: rgba(240, 240, 240, 220);   /* остаётся как запасной фон */
+background-color: rgba(240, 240, 240, 220);
 border-image: url(assets/images/background.png) 0 0 0 0 stretch stretch;
 background-position: center;
 background-repeat: no-repeat;
-background-size: cover;                        /* растянуть на всё окно */
+background-size: cover;
 border-radius: 16px;
 }
 
-/* === Шапка окна — прозрачная === */
 #titleBar {
     background: transparent;
 }
@@ -26,12 +23,13 @@ border-radius: 16px;
     background: transparent;
 }
 
-#widgetLine {
-    background-color: #1E1E1E;
-    border-radius: 2px;
+#contentWidget {
+    background-color: rgba(60, 60, 60, 220);
+    border-radius: 16px;
+    margin: 8px;
 }
 
-#contentWidget {
+#leftBar {
     background-color: rgba(60, 60, 60, 220);
     border-radius: 16px;
     margin: 8px;
@@ -59,6 +57,20 @@ QLabel#infoLabel_2 {
     font-size: 14px;
     font-weight: 400;
 }
+
+QLabel#infoLabel_3 {
+    color: #F0F0F0;
+    font-family: "Inter";
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QLabel#infoLabel_4 {
+    color: #F0F0F0;
+    font-family: "Inter";
+    font-size: 14px;
+    font-weight: 400;
+}
 /* infoLabel */
 
 QLabel#listLabel {
@@ -70,6 +82,43 @@ QLabel#listLabel {
     border-radius: 16px;
 }
 
+QLabel#listLabel_2 {
+    background-color: rgba(0, 0, 0, 20);
+    color: #F0F0F0;
+    font-family: "Inter";
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 16px;
+}
+
+QLabel#listLabel_3 {
+    background-color: rgba(0, 0, 0, 20);
+    color: #F0F0F0;
+    font-family: "Inter";
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 16px;
+}
+
+/* === Значения матрицы === */
+QLineEdit#lineEditM1,
+QLineEdit#lineEditM2,
+QLineEdit#lineEditM3,
+QLineEdit#lineEditM4,
+QLineEdit#lineEditM5,
+QLineEdit#lineEditM6,
+QLineEdit#lineEditM7,
+QLineEdit#lineEditM8,
+QLineEdit#lineEditM9 {
+    background-color: rgba(0, 0, 0, 20);
+    color: #F0F0F0;
+    font-family: "Inter";
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 16px;
+}
+
+/* === */
 QLabel#fileCount {
     background-color: rgba(0, 0, 0, 20);
     color: #F0F0F0;
@@ -82,8 +131,9 @@ QLabel#fileCount {
 /* === Кнопки в шапке === */
 QPushButton#btnClose,
 QPushButton#btnMinimize,
-QPushButton#btnInfo,
 QPushButton#btnGithub,
+QPushButton#btnHome,
+QPushButton#btnEdit,
 QPushButton#btnSettings {
     border: none;
     outline: none;
@@ -93,6 +143,21 @@ QPushButton#btnSettings {
     min-height: 40px;
     max-width: 40px;
     max-height: 40px;
+}
+
+QPushButton#btnInfo {
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0;
+    min-width: 40px;
+    min-height: 40px;
+    max-width: 40px;
+    max-height: 40px;
+    font-family: "Inter";
+    font-size: 22px;
+    font-weight: 600;
+    color: #F0F0F0;
 }
 
 QListWidget#listWidget {
@@ -106,14 +171,51 @@ QListWidget#listWidget {
     padding: 6px;
 }
 
-/* Скрываем вертикальный скроллбар */
+QListWidget#listWidget_2 {
+    background-color: rgba(0, 0, 0, 20);
+    border-radius: 16px;
+    outline: none;
+    color: #FFFFFF;
+    font-family: "Inter";
+    font-size: 14px;
+    font-weight: 400;
+    padding: 6px;
+}
+
+/* Настройка вертикального скроллбара */
 QListWidget#listWidget QScrollBar:vertical {
-    width: 0px;
+    background: transparent;   /* прозрачная дорожка */
+    width: 10px;               /* ширина скроллбара */
+    margin: 0px;
+    border: none;
+}
+
+QListWidget#listWidget QScrollBar::handle:vertical {
+    background: #F0F0F0; /* Цвет ползунка */
+    min-height: 20px;    /* Минимальная высота ползунка */
+    border-radius: 5px;  /* Закругление */
+}
+
+QListWidget#listWidget_2 QScrollBar:vertical {
+    background: transparent;   /* прозрачная дорожка */
+    width: 10px;               /* ширина скроллбара */
+    margin: 0px;
+    border: none;
+}
+
+QListWidget#listWidget_2 QScrollBar::handle:vertical {
+    background: #F0F0F0; /* Цвет ползунка */
+    min-height: 20px;    /* Минимальная высота ползунка */
+    border-radius: 5px;  /* Закругление */
+}
+
+/* Настройка горизонтального скроллбара */
+QListWidget#listWidget QScrollBar:horizontal {
+    height: 0px;
     background: transparent;
 }
 
-/* Скрываем горизонтальный скроллбар */
-QListWidget#listWidget QScrollBar:horizontal {
+QListWidget#listWidget_2 QScrollBar:horizontal {
     height: 0px;
     background: transparent;
 }
@@ -122,11 +224,23 @@ QListWidget#listWidget QScrollBar:horizontal {
 QListWidget#listWidget::item:selected {
     background-color: rgba(220, 220, 220, 180);
     color: #000000;
-    border-radius: 4px;
+    border-radius: 5px;
+}
+
+QListWidget#listWidget_2::item:selected {
+    background-color: rgba(220, 220, 220, 180);
+    color: #000000;
+    border-radius: 5px;
 }
 
 QListWidget#listWidget::item:hover {
     background-color: rgba(255, 255, 255, 30);
+    border-radius: 5px;
+}
+
+QListWidget#listWidget_2::item:hover {
+    background-color: rgba(255, 255, 255, 30);
+    border-radius: 5px;
 }
 
 QPushButton#btnLanguage {
@@ -145,6 +259,21 @@ QPushButton#btnLanguage {
 }
 
 QPushButton#btnOpenFolder {
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0;
+    min-width: 128px;
+    min-height: 80px;
+    max-width: 128px;
+    max-height: 80px;
+    font-family: "Inter";
+    font-size: 16px;
+    font-weight: 600;
+    color: #F0F0F0;
+}
+
+QPushButton#btnSaveMatrix {
     border: none;
     outline: none;
     background: transparent;
@@ -182,9 +311,29 @@ QPushButton#btnMinimize:hover {
     image: url(assets/icons/minimize-hover.svg);
 }
 
+QPushButton#btnHome {
+    image: url(assets/icons/home-normal.svg);
+    margin-left: 12px;
+    margin-top: 10px;
+    margin-bottom: 7px;
+}
+QPushButton#btnHome:hover {
+    image: url(assets/icons/home-hover.svg);
+}
+
+QPushButton#btnEdit {
+    image: url(assets/icons/edit-normal.svg);
+    margin-left: 12px;
+    margin-bottom: 7px;
+}
+QPushButton#btnEdit:hover {
+    image: url(assets/icons/edit-hover.svg);
+}
+
 QPushButton#btnInfo {
     image: url(assets/icons/info-normal.svg);
-    margin-right: 10px;
+    margin-left: 12px;
+    margin-bottom: 7px;
 }
 QPushButton#btnInfo:hover {
     image: url(assets/icons/info-hover.svg);
@@ -192,7 +341,8 @@ QPushButton#btnInfo:hover {
 
 QPushButton#btnGithub {
     image: url(assets/icons/github-normal.svg);
-    margin-right: 10px;
+    margin-left: 12px;
+    margin-bottom: 7px;
 }
 QPushButton#btnGithub:hover {
     image: url(assets/icons/github-hover.svg);
@@ -200,7 +350,8 @@ QPushButton#btnGithub:hover {
 
 QPushButton#btnLanguage {
     image: url(assets/icons/language-normal.svg);
-    margin-right: 10px;
+    margin-left: 12px;
+    margin-bottom: 7px;
 }
 QPushButton#btnLanguage:hover {
     image: url(assets/icons/language-hover.svg);
@@ -208,7 +359,8 @@ QPushButton#btnLanguage:hover {
 
 QPushButton#btnSettings {
     image: url(assets/icons/settings-normal.svg);
-    margin-right: 10px;
+    margin-left: 12px;
+    margin-bottom: 10px;
 }
 QPushButton#btnSettings:hover {
     image: url(assets/icons/settings-hover.svg);
@@ -220,4 +372,26 @@ QPushButton#btnOpenFolder {
 }
 QPushButton#btnOpenFolder:hover {
     image: url(assets/icons/openfolder-hover.svg);
+}
+
+QPushButton#btnSaveMatrix {
+    image: url(assets/icons/openfolder-normal.svg);
+}
+QPushButton#btnSaveMatrix:hover {
+    image: url(assets/icons/openfolder-hover.svg);
+}
+
+
+
+/* Убираем стрелки */
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0px;
+    background: transparent;
+}
+
+/* Прозрачные области над и под ползунком */
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: transparent;
 }
