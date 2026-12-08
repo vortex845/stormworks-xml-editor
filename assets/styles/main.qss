@@ -45,6 +45,24 @@ QMainWindow {
     margin: 8px;
 }
 
+/* === Панель фильтра === */
+#filterPanel {
+    background-color: rgb(70, 70, 70);
+    border-radius: 16px;
+    outline: none;
+    color: #FFFFFF;
+}
+
+#chkRemoveSimilar {
+    background: transparent;
+    border-radius: 8px;
+    outline: none;
+    color: #FFFFFF;
+    font-family: "Inter";
+    font-size: 14px;
+    font-weight: 400;
+}
+
 /* infoLabel */
 #infoPanel {
     background-color: rgba(255, 255, 255, 180);
@@ -91,7 +109,7 @@ QLabel#listLabel_4 {
     font-family: "Inter";
     font-size: 16px;
     font-weight: 600;
-    border-radius: 16px;
+    border-radius: 8px;
 }
 
 QLabel#listLabel_5 {
@@ -103,7 +121,16 @@ QLabel#listLabel_5 {
 }
 
 /* === Строки поиска === */
-QLineEdit#searchFile,
+QLineEdit#searchFile {
+    background-color: rgba(0, 0, 0, 20);
+    color: #F0F0F0;
+    font-family: "Inter";
+    font-size: 16px;
+    font-weight: 400;
+    border-top-left-radius: 8px;
+    padding-left: 5px;
+}
+
 QLineEdit#searchObject {
     background-color: rgba(0, 0, 0, 20);
     color: #F0F0F0;
@@ -129,8 +156,8 @@ QLineEdit#lineEditM9 {
     color: #F0F0F0;
     font-family: "Inter";
     font-size: 16px;
-    font-weight: 600;
-    border-radius: 16px;
+    font-weight: 400;
+    border-radius: 8px;
 }
 
 /* === Доп значения === */
@@ -141,22 +168,23 @@ QLineEdit#lineEditAdd3 {
     color: #F0F0F0;
     font-family: "Inter";
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 400;
     border-radius: 8px;
     padding-left: 10px;
 }
 
 /* === */
 QLabel#fileCount {
-    background-color: rgba(0, 0, 0, 20);
+    background: transparent;
     color: #F0F0F0;
     font-family: "Inter";
-    font-size: 16px;
-    font-weight: 600;
-    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 400;
+    border-radius: 8px;
+    padding-left: 5px;
 }
 
-/* === Кнопки в шапке === */
+/* === Кнопки === */
 QPushButton#btnClose,
 QPushButton#btnMinimize,
 QPushButton#btnGithub,
@@ -171,6 +199,30 @@ QPushButton#btnSettings {
     min-height: 40px;
     max-width: 40px;
     max-height: 40px;
+}
+
+QPushButton#btnRestoreBackup {
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0;
+    min-width: 42px;
+    min-height: 42px;
+    max-width: 42px;
+    max-height: 42px;
+}
+
+QPushButton#btnFilter {
+    border: none;
+    outline: none;
+    background-color: rgba(0, 0, 0, 20);
+    color: #F0F0F0;
+    padding: 0;
+    border-top-right-radius: 8px;
+    min-width: 48px;
+    min-height: 48px;
+    max-width: 48px;
+    max-height: 48px;
 }
 
 QPushButton#btnInfo {
@@ -190,8 +242,8 @@ QPushButton#btnInfo {
 
 QListWidget#listWidget {
     background-color: rgba(0, 0, 0, 20);
-    border-bottom-left-radius: 16px;
-    border-bottom-right-radius: 16px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
     outline: none;
     color: #FFFFFF;
     font-family: "Inter";
@@ -202,8 +254,8 @@ QListWidget#listWidget {
 
 QListWidget#listWidget_2 {
     background-color: rgba(0, 0, 0, 20);
-    border-bottom-left-radius: 16px;
-    border-bottom-right-radius: 16px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
     outline: none;
     color: #FFFFFF;
     font-family: "Inter";
@@ -433,6 +485,19 @@ QPushButton#btnSaveAdd:hover {
     image: url(assets/icons/btn-hover.svg);
 }
 
+QPushButton#btnFilter {
+    image: url(assets/icons/filter-normal.svg);
+}
+QPushButton#btnFilter:hover {
+    image: url(assets/icons/filter-hover.svg);
+}
+
+QPushButton#btnRestoreBackup {
+    image: url(assets/icons/restorebackup-normal.svg);
+}
+QPushButton#btnRestoreBackup:hover {
+    image: url(assets/icons/restorebackup-hover.svg);
+}
 
 
 /* Убираем стрелки */

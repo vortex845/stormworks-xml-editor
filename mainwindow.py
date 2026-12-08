@@ -2,6 +2,7 @@
 import sys
 import os
 import glob
+import difflib
 import xml.etree.ElementTree as ET
 import shutil
 
@@ -42,6 +43,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.setupUi(self)
 
+        self.matrix_edits = [
+            self.lineEditM1, self.lineEditM2, self.lineEditM3,
+            self.lineEditM4, self.lineEditM5, self.lineEditM6,
+            self.lineEditM7, self.lineEditM8, self.lineEditM9
+        ]
+
         self.overlay = QWidget(self.contentWidget)
         self.overlay.setObjectName("overlay")
 
@@ -77,10 +84,29 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.panelContainer.raise_()
         self.infoPanel_x = 1024
 
+        self.filterPanel.hide()
+        self.btnFilter.clicked.connect(self.toggle_filter_panel)
 
         self.tabWidget.tabBar().hide()
 
-        #Блокировка горизонтального скроллбара и обрезка текста
+        # === Оверлей для панели фильтра (прозрачный) ===
+        self.filterOverlay = QWidget(self.editTab) # Лежит внутри вкладки Edit
+        self.filterOverlay.setObjectName("filterOverlay")
+        self.filterOverlay.setAttribute(Qt.WA_StyledBackground, True)
+
+                # Занимает всю область вкладки Edit
+        self.filterOverlay.setGeometry(self.editTab.rect())
+        self.filterOverlay.setStyleSheet("background-color: transparent;")
+        self.filterOverlay.hide()
+
+                # Привязываем клик к закрытию панели
+        self.filterOverlay.mousePressEvent = self.filter_overlay_clicked
+
+                # Запрещаем оверлею перехватывать клики, когда он скрыт или не нужен
+        self.filterOverlay.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+
+
+        # Блокировка горизонтального скроллбара и обрезка текста
         self.listWidget.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.listWidget_2.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.listWidget.setTextElideMode(Qt.ElideRight)
@@ -114,12 +140,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.btnSaveMatrix.clicked.connect(self.save_matrix_changes)
 
+        self.btnRestoreBackup.clicked.connect(self.restore_backup)
+
         self.current_file_path = None
 
         self.listWidget.itemClicked.connect(self.on_file_selected) #подключение сигнала выбора файла
         self.listWidget_2.itemClicked.connect(self.on_object_selected)
 
         self.tabWidget.currentChanged.connect(self.on_tab_changed)
+
+        self.chkRemoveSimilar.toggled.connect(self.filter_files)
 
         # === ПЕРЕТАСКИВАНИЕ ОКНА ЗА titleBar ===
         self.titleBar.mousePressEvent = self.titleBar_mouse_press
@@ -143,15 +173,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.searchObject.clear()
 
         # Очищаем поля матрицы
-        line_edits = [
-                self.lineEditM1, self.lineEditM2, self.lineEditM3,
-                self.lineEditM4, self.lineEditM5, self.lineEditM6,
-                self.lineEditM7, self.lineEditM8, self.lineEditM9
-        ]
-        for le in line_edits:
+        for le in self.matrix_edits:
                 le.clear()
-
-                file_path = item.data(Qt.UserRole)
 
         file_path = item.data(Qt.UserRole)
         if not file_path or not os.path.exists(file_path):
@@ -218,27 +241,76 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 if len(values) != 9:
                     values = ["0"] * 9
 
-                line_edits = [
-                    self.lineEditM1, self.lineEditM2, self.lineEditM3,
-                    self.lineEditM4, self.lineEditM5, self.lineEditM6,
-                    self.lineEditM7, self.lineEditM8, self.lineEditM9
-                ]
-
-                for le, val in zip(line_edits, values):
+                for le, val in zip(self.matrix_edits, values):
                     le.setText(val)
-                print("Matrix:", [le.text() for le in line_edits])
+                print("Matrix:", [le.text() for le in self.matrix_edits])
 
-    def filter_files(self, text):
-        """Скрывает файлы, не подходящие под поиск."""
-        search_text = text.lower().strip()
+    def filter_files(self, *args):
+        """Фильтрует файлы по тексту и опционально убирает похожие названия."""
+        search_text = self.searchFile.text().lower().strip()
+        remove_similar = self.chkRemoveSimilar.isChecked()
+
+        # 1. Сначала скрываем/показываем по тексту поиска
+        for i in range(self.listWidget.count()):
+                item = self.listWidget.item(i)
+                if search_text in item.text().lower():
+                        item.setHidden(False)
+                else:
+                        item.setHidden(True)
+
+        # 2. Если чекбокс не нажат, дальше не идем
+        if remove_similar:
+                # 3. Собираем все ВИДИМЫЕ на данный момент файлы
+                visible_items = []
+                for i in range(self.listWidget.count()):
+                        item = self.listWidget.item(i)
+                        if not item.isHidden():
+                                visible_items.append(item)
+
+                # 4. Сравниваем их между собой и скрываем похожие
+                kept_names = []
+
+                for item in visible_items:
+                        name = item.text()
+                        name_lower = name.lower()
+                        name_clean = name_lower.replace(".xml", "")
+
+                        is_similar = False
+                        for kept_name in kept_names:
+                                matcher = difflib.SequenceMatcher(None, name_clean, kept_name)
+                                if matcher.ratio() > 0.5:
+                                      is_similar = True
+                                      break
+
+                        if is_similar:
+                                item.setHidden(True)
+                        else:
+                                kept_names.append(name_clean)
+
+        # === 5. ОБНОВЛЕНИЕ СЧЕТЧИКА (ДОБАВИТЬ ЭТО) ===
+        # Считаем общее количество (исключая служебные сообщения типа "No files")
+        total_count = 0
+        hidden_count = 0
+
+        no_files_texts = [TEXTS["ru"]["no_files"], TEXTS["en"]["no_files"]]
 
         for i in range(self.listWidget.count()):
-            item = self.listWidget.item(i)
-            # Если текст элемента содержит введенный текст — показываем, иначе скрываем
-            if search_text in item.text().lower():
-                item.setHidden(False)
-            else:
-                item.setHidden(True)
+                item = self.listWidget.item(i)
+                # Пропускаем служебные сообщения
+                if item.text() in no_files_texts:
+                        continue
+
+                total_count += 1
+                if item.isHidden():
+                        hidden_count += 1
+
+        # Формируем текст
+        if hidden_count > 0:
+                text = TEXTS[self.current_lang]["file_count_filtered"].format(total_count, hidden_count)
+        else:
+                text = TEXTS[self.current_lang]["file_count"].format(total_count)
+
+        self.fileCount.setText(text)
 
     def filter_objects(self, text):
         """Скрывает объекты, не подходящие под поиск."""
@@ -264,24 +336,26 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             print("Дерево XML не загружено")
             return
 
+        # === СОЗДАНИЕ ИСТОРИИ ИЗ 3 БЕКАПОВ ===
+        bak1 = self.current_file_path + ".bak1"
+        bak2 = self.current_file_path + ".bak2"
+        bak3 = self.current_file_path + ".bak3"
+
         try:
-            shutil.copy2(self.current_file_path, self.current_file_path + ".bak")
-            print(f"Backed up in: {self.current_file_path}.bak")
+                # Сдвигаем старые бекапы: bak2 -> bak3, bak1 -> bak2
+                if os.path.exists(bak2):
+                        shutil.copy2(bak2, bak3)
+                if os.path.exists(bak1):
+                        shutil.copy2(bak1, bak2)
+
+        # Делаем новый бекап (текущее состояние до сохранения) в bak1
+                shutil.copy2(self.current_file_path, bak1)
+                print(f"Backup created: {bak1}")
         except Exception as e:
-            print(f"Не удалось создать резервную копию: {e}")
+                print(f"Failed to create backup: {e}")
 
         # 2. Собираем значения из 9 полей
-        line_edits = [
-            self.lineEditM1, self.lineEditM2, self.lineEditM3,
-            self.lineEditM4, self.lineEditM5, self.lineEditM6,
-            self.lineEditM7, self.lineEditM8, self.lineEditM9
-        ]
-        new_values = []
-        for le in line_edits:
-            text = le.text().strip()
-            if not text:
-                text = "0"           # пустое поле → 0
-            new_values.append(text)
+        new_values = [le.text().strip() or "0" for le in self.matrix_edits]
 
         new_r_str = ",".join(new_values)
 
@@ -298,6 +372,49 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             print(f"Saved in {self.current_file_path}: r={new_r_str}")
         except Exception as e:
             print(f"Ошибка сохранения: {e}")
+
+    def restore_backup(self):
+        """Восстанавливает предыдущую версию файла из самого свежего бекапа."""
+        if not self.current_file_path:
+                print("File not selected.")
+                return
+
+        # Ищем самый свежий доступный бекап
+        bak1 = self.current_file_path + ".bak1"
+        bak2 = self.current_file_path + ".bak2"
+        bak3 = self.current_file_path + ".bak3"
+
+        bak_to_restore = None
+        if os.path.exists(bak1):
+                bak_to_restore = bak1
+        elif os.path.exists(bak2):
+                bak_to_restore = bak2
+        elif os.path.exists(bak3):
+                bak_to_restore = bak3
+
+        if not bak_to_restore:
+                print("No backups found.")
+                return
+
+        # Перезаписываем оригинал
+        try:
+                shutil.copy2(bak_to_restore, self.current_file_path)
+                print(f"File successfully restored from {bak_to_restore}")
+
+                # Удаляем использованный бекап, чтобы при следующем нажатии взять более старый
+                os.remove(bak_to_restore)
+
+        except Exception as e:
+                print(f"Restore error: {e}")
+                return
+
+        # Обновляем интерфейс (перечитываем файл)
+        file_name = os.path.basename(self.current_file_path)
+        for i in range(self.listWidget.count()):
+                item = self.listWidget.item(i)
+                if item.text() == file_name:
+                        self.on_file_selected(item)
+                        break
 
     def overlay_clicked(self, event):
         if event.button() == Qt.LeftButton:
@@ -350,13 +467,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.listLabel_4.setText(texts["addsettings_text"])
         self.listLabel_5.setText(texts["values_text"])
 
+        # Локализация панели фильтра
+        self.chkRemoveSimilar.setText(texts["filter_remove_similar"])
+
         # Заголовок окна
         self.setWindowTitle(texts["title"])
 
-        current_count = self.listWidget.count()
-        if current_count == 1 and self.listWidget.item(0).text() in [TEXTS["ru"]["no_files"], TEXTS["en"]["no_files"]]:
-                current_count = 0
-        self.fileCount.setText(texts["file_count"].format(current_count))
+        #
+        self.filter_files()
 
     def open_github(self):
         QDesktopServices.openUrl(QUrl("https://github.com/vortex845/stormworks-xml-editor"))
@@ -382,6 +500,37 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.overlay.hide()
         self.anim.start()
 
+    def filter_overlay_clicked(self, event):
+        if event.button() == Qt.LeftButton:
+                self.toggle_filter_panel()
+
+    def toggle_filter_panel(self):
+        """Мгновенно показывает или скрывает панель фильтра."""
+        if self.filterPanel.isVisible():
+                self.filterPanel.hide()
+                self.filterOverlay.hide()
+        else:
+                # Получаем позицию кнопки фильтра, чтобы панель появилась под ней
+                btn_pos = self.btnFilter.mapTo(self.editTab, QPoint(0, 0))
+
+                # Сдвигаем панель так, чтобы она была под кнопкой (или рядом)
+                # X - координата кнопки, Y - координата кнопки + высота кнопки + отступ
+                x = btn_pos.x()  # Сдвигаем левее, чтобы панель не уходила за экран
+                y = btn_pos.y() + self.btnFilter.height()+5
+                self.filterPanel.move(x, y)
+
+                # Показываем оверлей
+                self.filterOverlay.setGeometry(self.editTab.rect())
+                self.filterOverlay.show()
+                self.filterOverlay.raise_()
+
+                # ВКЛЮЧАЕМ перехват кликов оверлеем
+                self.filterOverlay.setAttribute(Qt.WA_TransparentForMouseEvents, False)
+
+                self.filterPanel.raise_()  # Поднимаем поверх других виджетов
+                self.filterPanel.show()
+                self.btnFilter.raise_()
+
     def open_folder_and_load_xml(self):
         # 1. Открываем проводник для выбора папки
         folder_path = QFileDialog.getExistingDirectory(
@@ -406,6 +555,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         if not xml_files:
             self.listWidget.addItem(TEXTS[self.current_lang]["no_files"])
+            self.filter_files()
             return
 
         # 4. Заполняем список
@@ -417,9 +567,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.listWidget_2.clear()
 
-        # 3. ОБНОВЛЯЕМ СЧЕТЧИК (количество найденных файлов)
-        file_count = len(xml_files)
-        self.fileCount.setText(TEXTS[self.current_lang]["file_count"].format(file_count))
+        # 5. ОБНОВЛЯЕМ СЧЕТЧИК (количество найденных файлов)
+        #file_count = len(xml_files)
+        #self.fileCount.setText(TEXTS[self.current_lang]["file_count"].format(file_count))
+
+        # 6. ПРИМЕНЯЕМ ФИЛЬТР К НОВОМУ СПИСКУ
+        self.filter_files()
 
     # === ПЕРЕТАСКИВАНИЕ ===
     def titleBar_mouse_press(self, event):

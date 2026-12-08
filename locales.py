@@ -5,9 +5,9 @@ TEXTS = {
         "title": "Stormworks XML Editor",
         "info_title": """<html><head/><body><p align="center"><span style=" font-size:16pt;">Руководство</span></p></body></html>""",
         "info_text": """<html><head/><body><p align="justify"><span style=" font-size:12pt;">Используйте <b>Открыть Папку</b> чтобы выбрать XML папку с сохранёнными постройками</span></p>
-        <p align="justify"><span style=" font-size:12pt;">Выберите постройку из списка построек</span></p>
-        <p align="justify"><span style=" font-size:12pt;">Выберите объект из списка объектов</span></p>
-        <p align="justify"><span style=" font-size:12pt;">Измените матрицу или дополнительные параметры</span></p>
+        <p align="justify"><span style=" font-size:12pt;">Выберите постройку из <b>Списка Построек</b></span></p>
+        <p align="justify"><span style=" font-size:12pt;">Выберите объект из <b>Списка Объектов</b></span></p>
+        <p align="justify"><span style=" font-size:12pt;">Измените <b>Матрицу</b> или <b>Дополнительные Значения</b></span></p>
         </body></html>""",
         "vehiclelist_text": """<html><head/><body><p>Список Построек</p></body></html>""",
         "objectlist_text": """<html><head/><body><p>Список Объектов</p></body></html>""",
@@ -17,6 +17,8 @@ TEXTS = {
         "addsettings_text": """<html><head/><body><p>Дополнительные Значения</p></body></html>""",
         "values_text": """Значения""",
         "file_count": "Загружено файлов: {}",
+        "file_count_filtered": "Загружено файлов: {} (скрыто: {})",
+        "filter_remove_similar": "Убрать похожие файлы",
         "open_btn": "Открыть Папку",
         "open_btn_size": "14px",
         "savematrix_btn": "Сохранить Матрицу",
@@ -42,6 +44,8 @@ TEXTS = {
         "addsettings_text": """<html><head/><body><p>Additional Values</p></body></html>""",
         "values_text": """Values""",
         "file_count": "Files loaded: {}",
+        "file_count_filtered": "Files loaded: {} (hidden: {})",
+        "filter_remove_similar": "Remove similar files",
         "open_btn": "Open Folder",
         "open_btn_size": "16px",
         "savematrix_btn": "Save Matrix",

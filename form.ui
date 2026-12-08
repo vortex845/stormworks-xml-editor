@@ -608,7 +608,7 @@ QPushButton#btnMinimize {
              </size>
             </property>
             <property name="currentIndex">
-             <number>0</number>
+             <number>1</number>
             </property>
             <property name="usesScrollButtons">
              <bool>false</bool>
@@ -773,7 +773,7 @@ QPushButton#btnMinimize {
               <property name="geometry">
                <rect>
                 <x>0</x>
-                <y>480</y>
+                <y>490</y>
                 <width>250</width>
                 <height>48</height>
                </rect>
@@ -820,7 +820,7 @@ QPushButton#btnMinimize {
               <property name="geometry">
                <rect>
                 <x>0</x>
-                <y>560</y>
+                <y>470</y>
                 <width>250</width>
                 <height>48</height>
                </rect>
@@ -841,7 +841,7 @@ QPushButton#btnMinimize {
                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
               <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignCenter</set>
+               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
              </widget>
              <widget class="QListWidget" name="listWidget_2">
@@ -930,8 +930,8 @@ QPushButton#btnMinimize {
              <widget class="QLineEdit" name="lineEditM1">
               <property name="geometry">
                <rect>
-                <x>585</x>
-                <y>80</y>
+                <x>595</x>
+                <y>90</y>
                 <width>80</width>
                 <height>48</height>
                </rect>
@@ -980,7 +980,7 @@ QPushButton#btnMinimize {
               <property name="geometry">
                <rect>
                 <x>685</x>
-                <y>80</y>
+                <y>90</y>
                 <width>80</width>
                 <height>48</height>
                </rect>
@@ -1028,8 +1028,8 @@ QPushButton#btnMinimize {
              <widget class="QLineEdit" name="lineEditM3">
               <property name="geometry">
                <rect>
-                <x>785</x>
-                <y>80</y>
+                <x>775</x>
+                <y>90</y>
                 <width>80</width>
                 <height>48</height>
                </rect>
@@ -1126,7 +1126,7 @@ QPushButton#btnMinimize {
              <widget class="QLineEdit" name="lineEditM4">
               <property name="geometry">
                <rect>
-                <x>585</x>
+                <x>595</x>
                 <y>148</y>
                 <width>80</width>
                 <height>48</height>
@@ -1175,7 +1175,7 @@ QPushButton#btnMinimize {
              <widget class="QLineEdit" name="lineEditM6">
               <property name="geometry">
                <rect>
-                <x>785</x>
+                <x>775</x>
                 <y>148</y>
                 <width>80</width>
                 <height>48</height>
@@ -1224,8 +1224,8 @@ QPushButton#btnMinimize {
              <widget class="QLineEdit" name="lineEditM9">
               <property name="geometry">
                <rect>
-                <x>785</x>
-                <y>216</y>
+                <x>775</x>
+                <y>206</y>
                 <width>80</width>
                 <height>48</height>
                </rect>
@@ -1274,7 +1274,7 @@ QPushButton#btnMinimize {
               <property name="geometry">
                <rect>
                 <x>685</x>
-                <y>216</y>
+                <y>206</y>
                 <width>80</width>
                 <height>48</height>
                </rect>
@@ -1322,8 +1322,8 @@ QPushButton#btnMinimize {
              <widget class="QLineEdit" name="lineEditM7">
               <property name="geometry">
                <rect>
-                <x>585</x>
-                <y>216</y>
+                <x>595</x>
+                <y>206</y>
                 <width>80</width>
                 <height>48</height>
                </rect>
@@ -1372,7 +1372,7 @@ QPushButton#btnMinimize {
               <property name="geometry">
                <rect>
                 <x>585</x>
-                <y>264</y>
+                <y>254</y>
                 <width>250</width>
                 <height>48</height>
                </rect>
@@ -1422,7 +1422,7 @@ QPushButton#btnMinimize {
               <property name="geometry">
                <rect>
                 <x>585</x>
-                <y>344</y>
+                <y>334</y>
                 <width>280</width>
                 <height>48</height>
                </rect>
@@ -1450,7 +1450,7 @@ QPushButton#btnMinimize {
               <property name="geometry">
                <rect>
                 <x>765</x>
-                <y>402</y>
+                <y>392</y>
                 <width>100</width>
                 <height>30</height>
                </rect>
@@ -1493,13 +1493,16 @@ QPushButton#btnMinimize {
               </property>
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+              </property>
+              <property name="placeholderText">
+               <string>...</string>
               </property>
              </widget>
              <widget class="QLineEdit" name="lineEditAdd2">
               <property name="geometry">
                <rect>
                 <x>765</x>
-                <y>442</y>
+                <y>432</y>
                 <width>100</width>
                 <height>30</height>
                </rect>
@@ -1543,12 +1546,15 @@ QPushButton#btnMinimize {
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
+              <property name="placeholderText">
+               <string>...</string>
+              </property>
              </widget>
              <widget class="QPushButton" name="btnSaveAdd">
               <property name="geometry">
                <rect>
                 <x>585</x>
-                <y>512</y>
+                <y>502</y>
                 <width>250</width>
                 <height>48</height>
                </rect>
@@ -1598,7 +1604,7 @@ QPushButton#btnMinimize {
               <property name="geometry">
                <rect>
                 <x>765</x>
-                <y>482</y>
+                <y>472</y>
                 <width>100</width>
                 <height>30</height>
                </rect>
@@ -1642,12 +1648,15 @@ QPushButton#btnMinimize {
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
+              <property name="placeholderText">
+               <string>...</string>
+              </property>
              </widget>
              <widget class="VerticalLabel" name="listLabel_5">
               <property name="geometry">
                <rect>
                 <x>727</x>
-                <y>402</y>
+                <y>392</y>
                 <width>28</width>
                 <height>110</height>
                </rect>
@@ -1666,6 +1675,9 @@ QPushButton#btnMinimize {
               </property>
               <property name="text">
                <string>Values</string>
+              </property>
+              <property name="textFormat">
+               <enum>Qt::TextFormat::AutoText</enum>
               </property>
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -1725,7 +1737,7 @@ QPushButton#btnMinimize {
                <rect>
                 <x>0</x>
                 <y>80</y>
-                <width>250</width>
+                <width>197</width>
                 <height>48</height>
                </rect>
               </property>
@@ -1737,7 +1749,7 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>250</width>
+                <width>197</width>
                 <height>48</height>
                </size>
               </property>
@@ -1767,6 +1779,119 @@ QPushButton#btnMinimize {
               </property>
               <property name="placeholderText">
                <string>File search...</string>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="btnFilter">
+              <property name="geometry">
+               <rect>
+                <x>202</x>
+                <y>80</y>
+                <width>48</width>
+                <height>48</height>
+               </rect>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>48</width>
+                <height>48</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>48</width>
+                <height>48</height>
+               </size>
+              </property>
+              <property name="styleSheet">
+               <string notr="true">QPushButton#btnClose,
+QPushButton#btnMinimize {
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0;
+    qproperty-iconSize: 24px 24px;
+}</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="iconSize">
+               <size>
+                <width>24</width>
+                <height>24</height>
+               </size>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+             </widget>
+             <widget class="QWidget" name="filterPanel" native="true">
+              <property name="geometry">
+               <rect>
+                <x>160</x>
+                <y>520</y>
+                <width>200</width>
+                <height>48</height>
+               </rect>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_4">
+               <item>
+                <widget class="QCheckBox" name="chkRemoveSimilar">
+                 <property name="text">
+                  <string>Remove similar files</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+             <widget class="QPushButton" name="btnRestoreBackup">
+              <property name="geometry">
+               <rect>
+                <x>723</x>
+                <y>273</y>
+                <width>48</width>
+                <height>48</height>
+               </rect>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>48</width>
+                <height>48</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>48</width>
+                <height>48</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string/>
+              </property>
+              <property name="layoutDirection">
+               <enum>Qt::LayoutDirection::LeftToRight</enum>
+              </property>
+              <property name="styleSheet">
+               <string notr="true">QPushButton#btnClose,
+QPushButton#btnMinimize {
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0;
+    qproperty-iconSize: 24px 24px;
+}</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="iconSize">
+               <size>
+                <width>24</width>
+                <height>24</height>
+               </size>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
               </property>
              </widget>
             </widget>
