@@ -1,83 +1,31 @@
 # This Python file uses the following encoding: utf-8
-TEXTS = {
-    "ru": {
-        "title": "Stormworks XML Editor",
-        "info_title": """<html><head/><body><p align="center"><span style=" font-size:16pt;">Информация</span></p></body></html>""",
-        "info_text": """<html><head/><body><p align="justify"><span style=" font-size:12pt;">Используйте &lt;Открыть Папку&gt; чтобы выбрать XML папку с сохранёнными постройками</span></p><p align="justify"><span style=" font-size:12pt;">Выберите Постройку из Списка Построек</span></p></body></html>""",
-        "vehiclelist_text": """<html><head/><body><p>Список Построек</p></body></html>""",
-        "objectlist_text": """<html><head/><body><p>Список Объектов</p></body></html>""",
-        "matrix_text": """<html><head/><body><p>Матрица</p></body></html>""",
-        "file_count": "Загружено файлов: {}",
-        "open_btn": "Открыть Папку",
-        "open_btn_size": "14px",
-        "savematrix_btn": "Сохранить Матрицу",
-        "savematrix_btn_size": "10px",
-        "select_folder": "Выберите папку...",
-        "no_files": "В этой папке нет XML-файлов."
-    },
-    "en": {
-        "title": "Stormworks XML Editor",
-        "info_title": """<html><head/><body><p align="center"><span style=" font-size:16pt;">Information</span></p></body></html>""",
-        "info_text": """<html><head/><body><p align="justify"><span style=" font-size:12pt;">Use &lt;Open Folder&gt; to select XML folder with vehicle saves</span></p><p align="justify"><span style=" font-size:12pt;">Select Vehicle from &lt;Vehicle List&gt;</span></p></body></html>""",
-        "vehiclelist_text": """<html><head/><body><p>Vehicle List</p></body></html>""",
-        "objectlist_text": """<html><head/><body><p>Object List</p></body></html>""",
-        "matrix_text": """<html><head/><body><p>Matrix</p></body></html>""",
-        "file_count": "Files loaded: {}",
-        "open_btn": "Open Folder",
-        "open_btn_size": "16px",
-        "savematrix_btn": "Save Matrix",
-        "savematrix_btn_size": "16px",
-        "select_folder": "Select folder...",
-        "no_files": "No XML files in this folder."
-    }
-}
-
 import sys
 import os
 import glob
 import xml.etree.ElementTree as ET
 import shutil
 
-from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QGraphicsDropShadowEffect, QFileDialog, QListWidgetItem
-from PySide6.QtGui import QDesktopServices, QIcon, QFontDatabase, QColor
+from locales import TEXTS
+from custom_widgets import VerticalLabel, ShadowContainer
+
+from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QFileDialog, QListWidgetItem
+from PySide6.QtGui import QDesktopServices, QIcon, QFontDatabase
 from PySide6.QtCore import Qt, QPoint, QUrl, QPropertyAnimation, QEasingCurve
-#from PySide6.QtUiTools import loadUiType
 
-#Ui_MainWindow, _ = loadUiType("form.ui")
 from PySide6.QtUiTools import loadUiType
-Ui_MainWindow, _ = loadUiType("form.ui")
-
+#from ui_form import Ui_MainWindow
 def resource_path(relative_path):
-    """Возвращает путь к файлу, работает и в разработке, и в PyInstaller"""
+    """Возвращает путь к файлу"""
     try:
         base_path = sys._MEIPASS
     except Exception:
         base_path = os.path.abspath(".")
     return os.path.join(base_path, relative_path)
-
-class ShadowContainer(QWidget):
-    def __init__(self, inner_widget, parent=None):
-        super().__init__(parent)
-        self.setAttribute(Qt.WA_TranslucentBackground)
-
-        # Создаем Layout с отступами
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(5, 5, 5, 5) # Отступы для тени
-        lay.addWidget(inner_widget)
-
-        # Создаем тень и применяем её к ВНУТРЕННЕМУ виджету
-        shadow = QGraphicsDropShadowEffect(self)
-        shadow.setBlurRadius(25)
-        shadow.setColor(QColor(0, 0, 0, 150))
-        shadow.setOffset(0, 5) # Смещение вниз
-        inner_widget.setGraphicsEffect(shadow)
+Ui_MainWindow, _ = loadUiType(resource_path("form.ui"))
 
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self, parent=None):
         super().__init__(parent)
-
-#        QFontDatabase.addApplicationFont("assets/fonts/Inter_18pt-Regular.ttf")
-#        QFontDatabase.addApplicationFont("assets/fonts/Inter_18pt-SemiBold.ttf")
 
         QFontDatabase.addApplicationFont(resource_path("assets/fonts/Inter_18pt-Regular.ttf"))
         QFontDatabase.addApplicationFont(resource_path("assets/fonts/Inter_18pt-SemiBold.ttf"))
@@ -145,6 +93,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self._drag_pos = QPoint()
 
+        #
+        self.searchFile.textChanged.connect(self.filter_files)
+        self.searchObject.textChanged.connect(self.filter_objects)
+
         # === ПОДКЛЮЧЕНИЕ КНОПОК ===
         self.btnInfo.clicked.connect(self.toggle_btnInfo)
         self.btnGithub.clicked.connect(self.open_github)
@@ -167,9 +119,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.listWidget.itemClicked.connect(self.on_file_selected) #подключение сигнала выбора файла
         self.listWidget_2.itemClicked.connect(self.on_object_selected)
 
+        self.tabWidget.currentChanged.connect(self.on_tab_changed)
+
         # === ПЕРЕТАСКИВАНИЕ ОКНА ЗА titleBar ===
         self.titleBar.mousePressEvent = self.titleBar_mouse_press
         self.titleBar.mouseMoveEvent = self.titleBar_mouse_move
+
+        #---
+        self.infoLabel_4.setOpenExternalLinks(True)
+
+        self.rightContainer.setProperty("editMode", "false")
 
         # === QSS ===
 #        qss_path = "assets/styles/main.qss"
@@ -181,6 +140,18 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def on_file_selected(self, item):
         """Заполняет второй список объектами из выбранного XML-файла."""
         self.listWidget_2.clear()
+        self.searchObject.clear()
+
+        # Очищаем поля матрицы
+        line_edits = [
+                self.lineEditM1, self.lineEditM2, self.lineEditM3,
+                self.lineEditM4, self.lineEditM5, self.lineEditM6,
+                self.lineEditM7, self.lineEditM8, self.lineEditM9
+        ]
+        for le in line_edits:
+                le.clear()
+
+                file_path = item.data(Qt.UserRole)
 
         file_path = item.data(Qt.UserRole)
         if not file_path or not os.path.exists(file_path):
@@ -209,8 +180,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                     if vp is not None:
                         pos = f"x={vp.get('x','0')} y={vp.get('y','0')} z={vp.get('z','0')}"
                     else:
-                        pos = "no pos"
-                    item = QListWidgetItem(f"(o) {pos}")
+                        pos = "no"
+                    item = QListWidgetItem(f"object cords:{pos}")
                 else:
                     continue
 
@@ -218,7 +189,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.listWidget_2.addItem(item)
 
         if self.listWidget_2.count() == 0:
-            self.listWidget_2.addItem("(объекты не найдены)")
+            self.listWidget_2.addItem("(objects not found)")
 
     def on_object_selected(self, item):
                 """Заполняет 9 LineEdit значениями матрицы выбранного объекта."""
@@ -257,6 +228,29 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                     le.setText(val)
                 print("Matrix:", [le.text() for le in line_edits])
 
+    def filter_files(self, text):
+        """Скрывает файлы, не подходящие под поиск."""
+        search_text = text.lower().strip()
+
+        for i in range(self.listWidget.count()):
+            item = self.listWidget.item(i)
+            # Если текст элемента содержит введенный текст — показываем, иначе скрываем
+            if search_text in item.text().lower():
+                item.setHidden(False)
+            else:
+                item.setHidden(True)
+
+    def filter_objects(self, text):
+        """Скрывает объекты, не подходящие под поиск."""
+        search_text = text.lower().strip()
+
+        for i in range(self.listWidget_2.count()):
+            item = self.listWidget_2.item(i)
+            if search_text in item.text().lower():
+                item.setHidden(False)
+            else:
+                item.setHidden(True)
+
     def save_matrix_changes(self):
         """Записывает значения из 9 LineEdit в XML-элемент и сохраняет файл."""
         # 1. Проверки
@@ -264,7 +258,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             print("Не выбран объект — нечего сохранять")
             return
         if not self.current_file_path or not os.path.exists(self.current_file_path):
-            print("Файл не найден")
+            print("File not found")
             return
         if self.current_tree is None:
             print("Дерево XML не загружено")
@@ -272,7 +266,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         try:
             shutil.copy2(self.current_file_path, self.current_file_path + ".bak")
-            print(f"Резервная копия: {self.current_file_path}.bak")
+            print(f"Backed up in: {self.current_file_path}.bak")
         except Exception as e:
             print(f"Не удалось создать резервную копию: {e}")
 
@@ -301,13 +295,24 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 encoding="UTF-8",
                 xml_declaration=True
             )
-            print(f"Сохранено в {self.current_file_path}: r={new_r_str}")
+            print(f"Saved in {self.current_file_path}: r={new_r_str}")
         except Exception as e:
             print(f"Ошибка сохранения: {e}")
 
     def overlay_clicked(self, event):
         if event.button() == Qt.LeftButton:
             self.toggle_btnInfo() # Закрываем панель
+
+    def on_tab_changed(self, index):
+        # index 0 - Home, index 1 - Edit
+        is_edit = (index == 1)
+
+        # Меняем свойство
+        self.rightContainer.setProperty("editMode", "true" if is_edit else "false")
+
+        # Обязательно переприменяем стили, чтобы Qt заметил изменение
+        self.rightContainer.style().unpolish(self.rightContainer)
+        self.rightContainer.style().polish(self.rightContainer)
 
     def toggle_language(self):
         # Переключаем язык
@@ -330,13 +335,20 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.btnSaveMatrix.setText(texts["savematrix_btn"])
         self.btnSaveMatrix.setStyleSheet(f"font-size: {texts['savematrix_btn_size']};")
 
+        self.btnSaveAdd.setText(texts["saveadd_btn"])
+        self.btnSaveAdd.setStyleSheet(f"font-size: {texts['saveadd_btn_size']};")
+
         # Текст у Label'ов
         self.infoLabel.setText(texts["info_title"])
         self.infoLabel_2.setText(texts["info_text"])
 
         self.listLabel.setText(texts["vehiclelist_text"])
         self.listLabel_2.setText(texts["objectlist_text"])
+        self.searchFile.setPlaceholderText(texts["search_files_placeholder"])
+        self.searchObject.setPlaceholderText(texts["search_objects_placeholder"])
         self.listLabel_3.setText(texts["matrix_text"])
+        self.listLabel_4.setText(texts["addsettings_text"])
+        self.listLabel_5.setText(texts["values_text"])
 
         # Заголовок окна
         self.setWindowTitle(texts["title"])
@@ -397,10 +409,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             return
 
         # 4. Заполняем список
-        '''for file_path in xml_files:
-            file_name = os.path.basename(file_path)
-            self.listWidget.addItem(file_name)
-            '''
         for file_path in xml_files:
                 file_name = os.path.basename(file_path)
                 item = QListWidgetItem(file_name)
@@ -410,8 +418,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.listWidget_2.clear()
 
         # 3. ОБНОВЛЯЕМ СЧЕТЧИК (количество найденных файлов)
-        count = len(xml_files)
-        self.fileCount.setText(TEXTS[self.current_lang]["file_count"].format(count))
+        file_count = len(xml_files)
+        self.fileCount.setText(TEXTS[self.current_lang]["file_count"].format(file_count))
 
     # === ПЕРЕТАСКИВАНИЕ ===
     def titleBar_mouse_press(self, event):

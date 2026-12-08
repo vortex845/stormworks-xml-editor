@@ -2,19 +2,29 @@ QMainWindow {
     background: transparent;
 }
 
-#rightContainer {
-background-color: rgba(240, 240, 240, 220);
-border-image: url(assets/images/background.png) 0 0 0 0 stretch stretch;
-background-position: center;
-background-repeat: no-repeat;
-background-size: cover;
-border-radius: 16px;
+/* Обычный фон (Home) */
+#rightContainer[editMode="false"] {
+    background-color: rgba(240, 240, 240, 220);
+    border-image: url(assets/images/background.png) 0 0 0 0 stretch stretch;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    border-radius: 16px;
+}
+
+/* Фон для Edit */
+#rightContainer[editMode="true"] {
+    background-color: rgba(240, 240, 240, 220);
+    border-image: url(assets/images/background1.png) 0 0 0 0 stretch stretch;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    border-radius: 16px;
 }
 
 #titleBar {
     background: transparent;
 }
-
 
 #titleBar QLabel {
     color: #e0e0e0;
@@ -71,9 +81,11 @@ QLabel#infoLabel_4 {
     font-size: 14px;
     font-weight: 400;
 }
-/* infoLabel */
 
-QLabel#listLabel {
+QLabel#listLabel,
+QLabel#listLabel_2,
+QLabel#listLabel_3,
+QLabel#listLabel_4 {
     background-color: rgba(0, 0, 0, 20);
     color: #F0F0F0;
     font-family: "Inter";
@@ -82,22 +94,25 @@ QLabel#listLabel {
     border-radius: 16px;
 }
 
-QLabel#listLabel_2 {
-    background-color: rgba(0, 0, 0, 20);
+QLabel#listLabel_5 {
+    background: transparent;
     color: #F0F0F0;
     font-family: "Inter";
     font-size: 16px;
     font-weight: 600;
-    border-radius: 16px;
 }
 
-QLabel#listLabel_3 {
+/* === Строки поиска === */
+QLineEdit#searchFile,
+QLineEdit#searchObject {
     background-color: rgba(0, 0, 0, 20);
     color: #F0F0F0;
     font-family: "Inter";
     font-size: 16px;
-    font-weight: 600;
-    border-radius: 16px;
+    font-weight: 400;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    padding-left: 5px;
 }
 
 /* === Значения матрицы === */
@@ -116,6 +131,19 @@ QLineEdit#lineEditM9 {
     font-size: 16px;
     font-weight: 600;
     border-radius: 16px;
+}
+
+/* === Доп значения === */
+QLineEdit#lineEditAdd1,
+QLineEdit#lineEditAdd2,
+QLineEdit#lineEditAdd3 {
+    background-color: rgba(0, 0, 0, 20);
+    color: #F0F0F0;
+    font-family: "Inter";
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+    padding-left: 10px;
 }
 
 /* === */
@@ -162,7 +190,8 @@ QPushButton#btnInfo {
 
 QListWidget#listWidget {
     background-color: rgba(0, 0, 0, 20);
-    border-radius: 16px;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
     outline: none;
     color: #FFFFFF;
     font-family: "Inter";
@@ -173,7 +202,8 @@ QListWidget#listWidget {
 
 QListWidget#listWidget_2 {
     background-color: rgba(0, 0, 0, 20);
-    border-radius: 16px;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
     outline: none;
     color: #FFFFFF;
     font-family: "Inter";
@@ -285,7 +315,22 @@ QPushButton#btnSaveMatrix {
     font-family: "Inter";
     font-size: 16px;
     font-weight: 600;
-    color: #F0F0F0;
+    color: #1E1E1;
+}
+
+QPushButton#btnSaveAdd {
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0;
+    min-width: 128px;
+    min-height: 80px;
+    max-width: 128px;
+    max-height: 80px;
+    font-family: "Inter";
+    font-size: 16px;
+    font-weight: 600;
+    color: #1E1E1;
 }
 
 QLabel#xmlIcon {
@@ -375,10 +420,17 @@ QPushButton#btnOpenFolder:hover {
 }
 
 QPushButton#btnSaveMatrix {
-    image: url(assets/icons/openfolder-normal.svg);
+    image: url(assets/icons/btn-normal.svg);
 }
 QPushButton#btnSaveMatrix:hover {
-    image: url(assets/icons/openfolder-hover.svg);
+    image: url(assets/icons/btn-hover.svg);
+}
+
+QPushButton#btnSaveAdd {
+    image: url(assets/icons/btn-normal.svg);
+}
+QPushButton#btnSaveAdd:hover {
+    image: url(assets/icons/btn-hover.svg);
 }
 
 
