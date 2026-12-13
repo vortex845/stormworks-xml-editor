@@ -5,18 +5,22 @@ from PySide6.QtCore import Qt
 from locales import TEXTS
 
 class SettingsWindow(QDialog):
-    def __init__(self, parent=None, current_lang="en", autosave_enabled=True):
+    def __init__(self, parent=None, current_lang="en", autosave_enabled=True, current_bg="gradient"):
         super().__init__(parent)
 
-        # Окно без стандартной рамки, прозрачное
+        # Окно без стандартной рамки и с прозрачным фоном
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Dialog)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setFixedSize(824, 520)
 
-        # Флаг для отслеживания нажатия кнопки очистки
+        # Флаги-запросы для главного окна
         self.clear_backups_requested = False
+        self.clear_logs_requested = False
 
-        # Основной виджет
+        # Получаем переводы для текущего языка
+        texts = TEXTS[current_lang]
+
+        # Главный контейнер
         self.main_widget = QLabel(self)
         self.main_widget.setGeometry(0, 0, self.width(), self.height())
         self.main_widget.setObjectName("settingsMainWidget")
@@ -26,7 +30,7 @@ class SettingsWindow(QDialog):
 
         # Шапка
         header_layout = QHBoxLayout()
-        title = QLabel("Settings")
+        title = QLabel(texts["settings_title"])
         title.setObjectName("settingsTitle")
         btn_close = QPushButton("✕")
         btn_close.setObjectName("btnCloseSettings")
@@ -39,14 +43,15 @@ class SettingsWindow(QDialog):
 
         # Выбор языка
         lang_layout = QHBoxLayout()
-        lang_label = QLabel("Language:")
+        lang_label = QLabel(texts["settings_language_label"])
         lang_label.setObjectName("settingsLabel")
 
         self.combo_lang = QComboBox()
 
+        # Заполняем комбобокс
         self.lang_codes = []
-        for code, texts in TEXTS.items():
-            lang_name = texts.get("_language_name", code.upper())
+        for code, lang_texts in TEXTS.items():
+            lang_name = lang_texts.get("_language_name", code.upper())
             self.combo_lang.addItem(lang_name)
             self.lang_codes.append(code)
 
@@ -58,15 +63,33 @@ class SettingsWindow(QDialog):
         lang_layout.addWidget(self.combo_lang)
         layout.addLayout(lang_layout)
 
+        # Выбор стиля фона
+        bg_layout = QHBoxLayout()
+        bg_label = QLabel(texts["settings_bg_label"])
+        bg_label.setObjectName("settingsLabel")
+
+        self.combo_bg = QComboBox()
+        # Добавляем варианты переведенные
+        self.combo_bg.addItems([texts["settings_bg_gradient"], texts["settings_bg_white"]])
+
+        if current_bg == "white":
+            self.combo_bg.setCurrentIndex(1)
+        else:
+            self.combo_bg.setCurrentIndex(0)
+
+        bg_layout.addWidget(bg_label)
+        bg_layout.addStretch()
+        bg_layout.addWidget(self.combo_bg)
+        layout.addLayout(bg_layout)
+
         # Чекбокс
-        self.chk_autosave = QCheckBox("Enable autosave backups")
+        self.chk_autosave = QCheckBox(texts["settings_autosave"])
         self.chk_autosave.setObjectName("settingsCheckBox")
         self.chk_autosave.setChecked(autosave_enabled)
         layout.addWidget(self.chk_autosave)
 
-        # === КНОПКА ОЧИСТКИ БЭКАПОВ ===
-        btn_clear_backups = QPushButton("Clear All Backups")
-        # Задаем стиль прямо в коде, чтобы не менять main.qss
+        # Кнопка очистки бэкапов
+        btn_clear_backups = QPushButton(texts["settings_clear_backups"])
         btn_clear_backups.setStyleSheet("""
             QPushButton {
                 background-color: rgba(255, 100, 100, 30);
@@ -86,16 +109,37 @@ class SettingsWindow(QDialog):
         """)
         btn_clear_backups.clicked.connect(self.on_clear_backups_clicked)
         layout.addWidget(btn_clear_backups)
-        # ===============================
+
+        # Кнопка очистки логов
+        btn_clear_logs = QPushButton(texts["settings_clear_logs"])
+        btn_clear_logs.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(255, 150, 100, 30);
+                color: #ffaa6b;
+                font-family: "Inter";
+                font-size: 14px;
+                font-weight: 600;
+                border-radius: 8px;
+                padding: 10px;
+                margin-top: 5px;
+                border: 1px solid rgba(255, 150, 100, 50);
+            }
+            QPushButton:hover {
+                background-color: rgba(255, 150, 100, 60);
+                border: 1px solid #ffaa6b;
+            }
+        """)
+        btn_clear_logs.clicked.connect(self.on_clear_logs_clicked)
+        layout.addWidget(btn_clear_logs)
 
         layout.addStretch()
 
-        # Кнопки Save/Cancel
+        # Кнопки
         btn_layout = QHBoxLayout()
-        btn_save = QPushButton("Save")
+        btn_save = QPushButton(texts["settings_save"])
         btn_save.setObjectName("btnSaveSettings")
         btn_save.clicked.connect(self.accept)
-        btn_cancel = QPushButton("Cancel")
+        btn_cancel = QPushButton(texts["settings_cancel"])
         btn_cancel.setObjectName("btnCancelSettings")
         btn_cancel.clicked.connect(self.reject)
         btn_layout.addStretch()
@@ -104,9 +148,12 @@ class SettingsWindow(QDialog):
         layout.addLayout(btn_layout)
 
     def on_clear_backups_clicked(self):
-        """Вызывается при нажатии кнопки очистки. Устанавливает флаг и закрывает окно."""
         self.clear_backups_requested = True
-        self.accept() # Закрываем окно (возвращаем Accepted)
+        self.accept()
+
+    def on_clear_logs_clicked(self):
+        self.clear_logs_requested = True
+        self.accept()
 
     def get_selected_lang_code(self):
         return self.lang_codes[self.combo_lang.currentIndex()]

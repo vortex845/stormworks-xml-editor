@@ -31,8 +31,8 @@ QWidget#settingsOverlay {
 
 /* === Выпадающий список (Dropdown) === */
 QComboBox QAbstractItemView {
-    background-color: #2b2b2b; /* Темный фон списка */
-    color: #F0F0F0; /* Цвет текста */
+    background-color: #2b2b2b;
+    color: #F0F0F0;
     border: 1px solid #555;
     font-family: "Inter";
     font-size: 14px;
@@ -47,17 +47,22 @@ QComboBox:hover {
 /* Кнопки в окне настроек */
 #btnSaveSettings,
 #btnCancelSettings {
-    background-color: rgba(0, 0, 0, 30);
-    color: #F0F0F0;
-    font-family: "Inter";
-    font-size: 14px;
-    font-weight: 600;
-    border-radius: 8px;
-    padding: 8px 20px;
-    min-width: 100px;
+background-color: rgba(0, 0, 0, 30);
+color: #F0F0F0;
+font-family: "Inter";
+font-size: 14px;
+font-weight: 600;
+border-radius: 8px;
+padding: 8px 20px;
+min-width: 100px;
 }
-#btnSaveSettings:hover, #btnCancelSettings:hover {
-    background-color: rgba(255, 255, 255, 30);
+
+#btnSaveSettings:hover {
+    background-color: rgba(116, 255, 183, 100);
+}
+
+#btnCancelSettings:hover {
+background-color: rgba(255, 255, 255, 30);
 }
 
 /* Кнопка закрытия (крестик) */
@@ -89,8 +94,8 @@ QMainWindow {
     border: 1px solid #444;
 }
 
-/* Обычный фон (Home) */
-#rightContainer[editMode="false"] {
+/* Обычный фон (Home) - Градиент (по умолчанию) */
+#rightContainer[editMode="false"][bgStyle="gradient"] {
     background-color: rgba(240, 240, 240, 220);
     border-image: url(assets/images/background.png) 0 0 0 0 stretch stretch;
     background-position: center;
@@ -99,10 +104,30 @@ QMainWindow {
     border-radius: 16px;
 }
 
-/* Фон для Edit */
-#rightContainer[editMode="true"] {
+/* Фон для Edit - Градиент (по умолчанию) */
+#rightContainer[editMode="true"][bgStyle="gradient"] {
     background-color: rgba(240, 240, 240, 220);
     border-image: url(assets/images/background1.png) 0 0 0 0 stretch stretch;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    border-radius: 16px;
+}
+
+/* Обычный фон (Home) - Белый */
+#rightContainer[editMode="false"][bgStyle="white"] {
+    background-color: rgba(240, 240, 240, 220);
+    border-image: url(assets/images/background2.png) 0 0 0 0 stretch stretch;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    border-radius: 16px;
+}
+
+/* Фон для Edit - Белый */
+#rightContainer[editMode="true"][bgStyle="white"] {
+    background-color: rgba(240, 240, 240, 220);
+    border-image: url(assets/images/background2.png) 0 0 0 0 stretch stretch;
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
@@ -121,13 +146,15 @@ QMainWindow {
 }
 
 #contentWidget {
-    background-color: rgba(60, 60, 60, 220);
+    background-color: rgba(60, 60, 60, 250);
+    border: 1px solid rgba(255, 255, 255, 30);
     border-radius: 16px;
     margin: 8px;
 }
 
 #leftBar {
     background-color: rgba(60, 60, 60, 220);
+    border: 1px solid rgba(255, 255, 255, 30);
     border-radius: 16px;
     margin: 8px;
 }
@@ -192,19 +219,12 @@ QLabel#listLabel_2,
 QLabel#listLabel_3,
 QLabel#listLabel_4 {
     background-color: rgba(0, 0, 0, 20);
+    border: 1px solid #555;
     color: #F0F0F0;
     font-family: "Inter";
     font-size: 16px;
     font-weight: 600;
     border-radius: 8px;
-}
-
-QLabel#listLabel_5 {
-    background: transparent;
-    color: #F0F0F0;
-    font-family: "Inter";
-    font-size: 16px;
-    font-weight: 600;
 }
 
 /* === Строки поиска === */
@@ -216,6 +236,7 @@ QLineEdit#searchFile {
     font-weight: 400;
     border-top-left-radius: 8px;
     padding-left: 5px;
+    padding-right: 5px;
 }
 
 QLineEdit#searchObject {
@@ -227,6 +248,7 @@ QLineEdit#searchObject {
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
     padding-left: 5px;
+    padding-right: 5px;
 }
 
 /* === Значения матрицы === */
@@ -248,6 +270,9 @@ QLineEdit#lineEditM9 {
 }
 
 /* === Доп значения === */
+QLabel#labelAdd1,
+QLabel#labelAdd2,
+QLabel#labelAdd3,
 QLineEdit#lineEditAdd1,
 QLineEdit#lineEditAdd2,
 QLineEdit#lineEditAdd3 {
@@ -269,6 +294,7 @@ QLabel#fileCount {
     font-weight: 400;
     border-radius: 8px;
     padding-left: 5px;
+    padding-right: 5px;
 }
 
 /* === Кнопки === */
@@ -285,17 +311,6 @@ QPushButton#btnSettings {
     min-height: 40px;
     max-width: 40px;
     max-height: 40px;
-}
-
-QPushButton#btnRestoreBackup {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    min-width: 42px;
-    min-height: 42px;
-    max-width: 42px;
-    max-height: 42px;
 }
 
 QPushButton#btnFilter {
@@ -411,64 +426,45 @@ QListWidget#listWidget_2::item:hover {
     border-radius: 5px;
 }
 
-QPushButton#btnLanguage {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    min-width: 40px;
-    min-height: 40px;
-    max-width: 40px;
-    max-height: 40px;
-    font-family: "Inter";
-    font-size: 16px;
-    font-weight: 600;
-    color: #F0F0F0;
-}
-
 QPushButton#btnOpenFolder {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    min-width: 128px;
-    min-height: 80px;
-    max-width: 128px;
-    max-height: 80px;
-    font-family: "Inter";
-    font-size: 16px;
-    font-weight: 600;
+    background-color: rgba(0, 0, 0, 30);
     color: #F0F0F0;
+    font-family: "Inter";
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 8px 20px;
+}
+QPushButton#btnOpenFolder:hover {
+    background-color: rgba(255, 255, 255, 30);
 }
 
 QPushButton#btnSaveMatrix {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    min-width: 128px;
-    min-height: 80px;
-    max-width: 128px;
-    max-height: 80px;
+    background-color: rgba(46, 204, 113, 220);
+    color: #1E1E1;
     font-family: "Inter";
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+QPushButton#btnSaveMatrix:hover {
+    background-color: rgba(116, 255, 183, 255);
     color: #1E1E1;
 }
 
-QPushButton#btnSaveAdd {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    min-width: 128px;
-    min-height: 80px;
-    max-width: 128px;
-    max-height: 80px;
+QPushButton#btnRestoreBackup {
+    background-color: rgba(0, 0, 0, 30);
+    color: #F0F0F0;
     font-family: "Inter";
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
-    color: #1E1E1;
+    border-radius: 8px;
+    padding: 8px 20px;
+}
+QPushButton#btnRestoreBackup:hover {
+    background-color: rgba(255, 255, 255, 30);
 }
 
 QLabel#xmlIcon {
@@ -522,15 +518,6 @@ QPushButton#btnInfo:hover {
     image: url(assets/icons/info-hover.svg);
 }
 
-QPushButton#btnLanguage {
-    image: url(assets/icons/language-normal.svg);
-    margin-left: 12px;
-    margin-bottom: 7px;
-}
-QPushButton#btnLanguage:hover {
-    image: url(assets/icons/language-hover.svg);
-}
-
 QPushButton#btnSettings {
     image: url(assets/icons/settings-normal.svg);
     margin-left: 12px;
@@ -541,41 +528,12 @@ QPushButton#btnSettings:hover {
 }
 
 /* --- */
-QPushButton#btnOpenFolder {
-    image: url(assets/icons/openfolder-normal.svg);
-}
-QPushButton#btnOpenFolder:hover {
-    image: url(assets/icons/openfolder-hover.svg);
-}
-
-QPushButton#btnSaveMatrix {
-    image: url(assets/icons/btn-normal.svg);
-}
-QPushButton#btnSaveMatrix:hover {
-    image: url(assets/icons/btn-hover.svg);
-}
-
-QPushButton#btnSaveAdd {
-    image: url(assets/icons/btn-normal.svg);
-}
-QPushButton#btnSaveAdd:hover {
-    image: url(assets/icons/btn-hover.svg);
-}
-
 QPushButton#btnFilter {
     image: url(assets/icons/filter-normal.svg);
 }
 QPushButton#btnFilter:hover {
     image: url(assets/icons/filter-hover.svg);
 }
-
-QPushButton#btnRestoreBackup {
-    image: url(assets/icons/restorebackup-normal.svg);
-}
-QPushButton#btnRestoreBackup:hover {
-    image: url(assets/icons/restorebackup-hover.svg);
-}
-
 
 /* Убираем стрелки */
 QScrollBar::add-line:vertical,
