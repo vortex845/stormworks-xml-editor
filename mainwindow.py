@@ -1,4 +1,5 @@
 # This Python file uses the following encoding: utf-8
+import logging
 import sys
 import os
 import glob
@@ -6,15 +7,18 @@ import difflib
 import xml.etree.ElementTree as ET
 import shutil
 
+from settingswindow import SettingsWindow
 from locales import TEXTS
 from custom_widgets import VerticalLabel, ShadowContainer
 
-from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QFileDialog, QListWidgetItem
+from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QFileDialog, QListWidgetItem, QDialog
 from PySide6.QtGui import QDesktopServices, QIcon, QFontDatabase
 from PySide6.QtCore import Qt, QPoint, QUrl, QPropertyAnimation, QEasingCurve
 
-from PySide6.QtUiTools import loadUiType
-#from ui_form import Ui_MainWindow
+from logging.handlers import TimedRotatingFileHandler
+
+#from PySide6.QtUiTools import loadUiType
+from ui_form import Ui_MainWindow
 def resource_path(relative_path):
     """Возвращает путь к файлу"""
     try:
@@ -22,7 +26,51 @@ def resource_path(relative_path):
     except Exception:
         base_path = os.path.abspath(".")
     return os.path.join(base_path, relative_path)
-Ui_MainWindow, _ = loadUiType(resource_path("form.ui"))
+
+def setup_logging():
+    """Настраивает ежедневную ротацию логов в папке 'logs' рядом с программой."""
+    if getattr(sys, 'frozen', False):
+        app_dir = os.path.dirname(sys.executable)
+    else:
+        app_dir = os.path.dirname(os.path.abspath(__file__))
+
+    log_dir = os.path.join(app_dir, "logs")
+
+    # Создаем папку, если её нет
+    if not os.path.exists(log_dir):
+        try:
+            os.makedirs(log_dir, exist_ok=True)
+        except Exception as e:
+            print(f"Не удалось создать папку для логов: {e}")
+            return
+
+    log_file = os.path.join(log_dir, "app.log")
+
+    logger = logging.getLogger()
+    logger.setLevel(logging.INFO)
+
+    if logger.hasHandlers():
+        logger.handlers.clear()
+
+    # Обработчик с ежедневной ротацией (храним 7 дней)
+    handler = TimedRotatingFileHandler(
+        log_file,
+        when="midnight",
+        interval=1,
+        backupCount=7,
+        encoding="utf-8"
+    )
+
+    formatter = logging.Formatter(
+        '%(asctime)s [%(levelname)s] %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S'
+    )
+    handler.setFormatter(formatter)
+    logger.addHandler(handler)
+
+    logging.info("Application is running")
+
+#Ui_MainWindow, _ = loadUiType(resource_path("form.ui"))
 
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self, parent=None):
@@ -32,6 +80,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         QFontDatabase.addApplicationFont(resource_path("assets/fonts/Inter_18pt-SemiBold.ttf"))
 
         self.current_lang = "en"
+        self.autosave_enabled = True
 
         #сохранение дерева
         self.current_tree = None
@@ -74,8 +123,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         self.overlay.mousePressEvent = self.overlay_clicked
 
-        self.btnLanguage.setText("EN")
-
         self.setFixedSize(1024, 720)
         self.move(100, 100)
 
@@ -83,6 +130,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.panelContainer.setGeometry(1000, 1000, 300, 400)
         self.panelContainer.raise_()
         self.infoPanel_x = 1024
+
+        # === Оверлей для настроек ===
+        self.settingsOverlay = QWidget(self.centralwidget)
+        self.settingsOverlay.setObjectName("settingsOverlay")
+        self.settingsOverlay.setAttribute(Qt.WA_StyledBackground, True)
+        self.settingsOverlay.hide()
+        #---
 
         self.filterPanel.hide()
         self.btnFilter.clicked.connect(self.toggle_filter_panel)
@@ -125,24 +179,24 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         # === ПОДКЛЮЧЕНИЕ КНОПОК ===
         self.btnInfo.clicked.connect(self.toggle_btnInfo)
-        self.btnGithub.clicked.connect(self.open_github)
         self.btnClose.clicked.connect(self.close)
         self.btnMinimize.clicked.connect(self.showMinimized)
 
         self.btnOpenFolder.clicked.connect(self.open_folder_and_load_xml)
-
-        self.btnLanguage.clicked.connect(self.toggle_language)
 
         self.fileCount.setText(TEXTS[self.current_lang]["file_count"].format(0))
 
         self.btnHome.clicked.connect(lambda: self.tabWidget.setCurrentWidget(self.homeTab))
         self.btnEdit.clicked.connect(lambda: self.tabWidget.setCurrentWidget(self.editTab))
 
+        self.btnSettings.clicked.connect(self.open_settings)
+
         self.btnSaveMatrix.clicked.connect(self.save_matrix_changes)
 
         self.btnRestoreBackup.clicked.connect(self.restore_backup)
 
         self.current_file_path = None
+        self.current_folder_path = None
 
         self.listWidget.itemClicked.connect(self.on_file_selected) #подключение сигнала выбора файла
         self.listWidget_2.itemClicked.connect(self.on_object_selected)
@@ -166,6 +220,38 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         with open(qss_path, "r", encoding="utf-8") as f:
             self.setStyleSheet(f.read())
+
+    def open_settings(self):
+        """Открывает окно настроек по центру главного окна."""
+        self.settingsOverlay.setGeometry(self.centralwidget.rect())
+        # 1. Показываем затемнение
+        self.settingsOverlay.show()
+        self.settingsOverlay.raise_()
+
+        settings = SettingsWindow(self, self.current_lang, self.autosave_enabled)
+
+        # Центрируем
+        center_x = self.geometry().center().x() - settings.width() // 2
+        center_y = self.geometry().center().y() - settings.height() // 2
+        settings.move(center_x, center_y)
+
+        if settings.exec() == QDialog.Accepted:
+                # === 1. ПРОВЕРКА НА ОЧИСТКУ БЭКАПОВ ===
+                if settings.clear_backups_requested:
+                        self.clear_all_backups()
+                else:
+                        # === 1. ПРИМЕНЯЕМ ЯЗЫК ===
+                        # Берем код языка напрямую из окна настроек
+                        new_lang_code = settings.get_selected_lang_code()
+
+                        if new_lang_code != self.current_lang:
+                                self.current_lang = new_lang_code
+                                self.apply_language()
+
+                        # === 2. ПРИМЕНЯЕМ АВТОСОХРАНЕНИЕ ===
+                        self.autosave_enabled = settings.chk_autosave.isChecked()
+                        logging.info(f"Settings saved: Lang={new_lang_code}, Autosave={self.autosave_enabled}")
+        self.settingsOverlay.hide()
 
     def on_file_selected(self, item):
         """Заполняет второй список объектами из выбранного XML-файла."""
@@ -243,7 +329,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
                 for le, val in zip(self.matrix_edits, values):
                     le.setText(val)
-                print("Matrix:", [le.text() for le in self.matrix_edits])
+                logging.debug("Matrix loaded:", [le.text() for le in self.matrix_edits])
 
     def filter_files(self, *args):
         """Фильтрует файлы по тексту и опционально убирает похожие названия."""
@@ -327,32 +413,35 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         """Записывает значения из 9 LineEdit в XML-элемент и сохраняет файл."""
         # 1. Проверки
         if self.current_object_element is None:
-            print("Не выбран объект — нечего сохранять")
+            logging.warning("No object selected")
             return
         if not self.current_file_path or not os.path.exists(self.current_file_path):
-            print("File not found")
+            logging.error("Save failed: File not found.")
             return
         if self.current_tree is None:
-            print("Дерево XML не загружено")
+            logging.error("Save failed: XML tree is not loaded.")
             return
 
         # === СОЗДАНИЕ ИСТОРИИ ИЗ 3 БЕКАПОВ ===
-        bak1 = self.current_file_path + ".bak1"
-        bak2 = self.current_file_path + ".bak2"
-        bak3 = self.current_file_path + ".bak3"
+        if self.autosave_enabled:
+                bak1 = self.current_file_path + ".bak1"
+                bak2 = self.current_file_path + ".bak2"
+                bak3 = self.current_file_path + ".bak3"
 
-        try:
-                # Сдвигаем старые бекапы: bak2 -> bak3, bak1 -> bak2
-                if os.path.exists(bak2):
-                        shutil.copy2(bak2, bak3)
-                if os.path.exists(bak1):
-                        shutil.copy2(bak1, bak2)
+                try:
+                        # Сдвигаем старые бекапы: bak2 -> bak3, bak1 -> bak2
+                        if os.path.exists(bak2):
+                                shutil.copy2(bak2, bak3)
+                        if os.path.exists(bak1):
+                                shutil.copy2(bak1, bak2)
 
-        # Делаем новый бекап (текущее состояние до сохранения) в bak1
-                shutil.copy2(self.current_file_path, bak1)
-                print(f"Backup created: {bak1}")
-        except Exception as e:
-                print(f"Failed to create backup: {e}")
+                        # Делаем новый бекап (текущее состояние до сохранения) в bak1
+                        shutil.copy2(self.current_file_path, bak1)
+                        logging.info(f"Backup created in {bak1}")
+                except Exception as e:
+                        logging.error(f"Failed to create backup: {e}")
+        else:
+                logging.info("Autosave is disabled. Skipping backup creation.")
 
         # 2. Собираем значения из 9 полей
         new_values = [le.text().strip() or "0" for le in self.matrix_edits]
@@ -369,14 +458,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 encoding="UTF-8",
                 xml_declaration=True
             )
-            print(f"Saved in {self.current_file_path}: r={new_r_str}")
+            logging.info(f"Saved in {self.current_file_path}: r={new_r_str}")
         except Exception as e:
-            print(f"Ошибка сохранения: {e}")
+            logging.error(f"Save error: {e}")
 
     def restore_backup(self):
         """Восстанавливает предыдущую версию файла из самого свежего бекапа."""
         if not self.current_file_path:
-                print("File not selected.")
+                logging.warning("File not selected.")
                 return
 
         # Ищем самый свежий доступный бекап
@@ -393,19 +482,19 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 bak_to_restore = bak3
 
         if not bak_to_restore:
-                print("No backups found.")
+                logging.warning("No backups found.")
                 return
 
         # Перезаписываем оригинал
         try:
                 shutil.copy2(bak_to_restore, self.current_file_path)
-                print(f"File successfully restored from {bak_to_restore}")
+                logging.info(f"File successfully restored from {bak_to_restore}")
 
                 # Удаляем использованный бекап, чтобы при следующем нажатии взять более старый
                 os.remove(bak_to_restore)
 
         except Exception as e:
-                print(f"Restore error: {e}")
+                logging.error(f"Restore error: {e}")
                 return
 
         # Обновляем интерфейс (перечитываем файл)
@@ -415,6 +504,32 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 if item.text() == file_name:
                         self.on_file_selected(item)
                         break
+
+    def clear_all_backups(self):
+        """Удаляет ВСЕ .bak файлы в текущей открытой папке."""
+        if not self.current_folder_path or not os.path.exists(self.current_folder_path):
+                logging.warning("No folder selected. Cannot clear backups.")
+                return
+
+        folder_path = self.current_folder_path
+        deleted_count = 0
+
+        for ext in (".bak1", ".bak2", ".bak3"):
+                search_pattern = os.path.join(folder_path, f"*{ext}")
+                backup_files = glob.glob(search_pattern)
+
+                for bak_file in backup_files:
+                        try:
+                                os.remove(bak_file)
+                                logging.info(f"Deleted backup: {bak_file}")
+                                deleted_count += 1
+                        except Exception as e:
+                                logging.error(f"Failed to delete {bak_file}: {e}")
+
+        if deleted_count > 0:
+                logging.info(f"Cleared {deleted_count} backup(s) in folder: {folder_path}")
+        else:
+                logging.info(f"No backups found to clear in folder: {folder_path}")
 
     def overlay_clicked(self, event):
         if event.button() == Qt.LeftButton:
@@ -430,18 +545,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # Обязательно переприменяем стили, чтобы Qt заметил изменение
         self.rightContainer.style().unpolish(self.rightContainer)
         self.rightContainer.style().polish(self.rightContainer)
-
-    def toggle_language(self):
-        # Переключаем язык
-        if self.current_lang == "en":
-            self.current_lang = "ru"
-            self.btnLanguage.setText("RU")
-        else:
-            self.current_lang = "en"
-            self.btnLanguage.setText("EN")
-
-        # Применяем новые тексты
-        self.apply_language()
 
     def apply_language(self):
         texts = TEXTS[self.current_lang]
@@ -475,9 +578,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         #
         self.filter_files()
-
-    def open_github(self):
-        QDesktopServices.openUrl(QUrl("https://github.com/vortex845/stormworks-xml-editor"))
 
     def toggle_btnInfo(self):
         if self.infoPanel_x == 1024:
@@ -532,17 +632,41 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.btnFilter.raise_()
 
     def open_folder_and_load_xml(self):
-        # 1. Открываем проводник для выбора папки
-        folder_path = QFileDialog.getExistingDirectory(
-            self,
-            TEXTS[self.current_lang]["select_folder"],
-            TEXTS[self.current_lang]["select_folder"],
-            QFileDialog.ShowDirsOnly | QFileDialog.DontUseNativeDialog  # Чтобы окно было поверх
-        )
+        self.settingsOverlay.setGeometry(self.centralwidget.rect())
+        self.settingsOverlay.show()
+        self.settingsOverlay.raise_()
 
-        # Если пользователь закрыл окно, ничего не делаем
+        dialog = QFileDialog(self)
+        dialog.setWindowTitle(TEXTS[self.current_lang]["select_folder"])
+        dialog.setFileMode(QFileDialog.Directory)
+        dialog.setOption(QFileDialog.ShowDirsOnly, True)
+        dialog.setOption(QFileDialog.DontUseNativeDialog, True)
+
+        # === УБИРАЕМ РАМКУ И ПЕРЕТАСКИВАНИЕ ===
+        # FramelessWindowHint делает окно без рамки Windows,
+        # поэтому треугольник и перетаскивание исчезают.
+        dialog.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
+
+        # Так как мы убрали рамку, нам нужно вручную задать размер
+        dialog.setFixedSize(620, 420)
+        dialog.setSizeGripEnabled(False)
+
+        # ВАЖНО: Чтобы можно было закрыть окно без крестика (раз он исчез),
+        # нужно добавить свою кнопку или разрешить закрытие через Esc.
+        # В QFileDialog по умолчанию Esc закрывает окно (вызывает reject).
+
+        if dialog.exec() == QFileDialog.Accepted:
+                folder_path = dialog.selectedFiles()[0]
+        else:
+                self.settingsOverlay.hide()
+                return
+
         if not folder_path:
-            return
+                self.settingsOverlay.hide()
+                return
+
+        self.current_folder_path = folder_path
+        logging.info(f"Opened folder: {folder_path}")
 
         # 2. Очищаем список от старых файлов
         self.listWidget.clear()
@@ -585,16 +709,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.move(event.globalPosition().toPoint() - self._drag_pos)
             event.accept()
 
-
 if __name__ == "__main__":
     import ctypes
+
+    setup_logging()
 
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("vortex845.stormworks.xmleditor")
 
     app = QApplication(sys.argv)
 
     # === УСТАНОВКА ИКОНКИ ПРИЛОЖЕНИЯ ===
-    icon_path = "assets/icons/app_icon.ico"
+    icon_path = resource_path("assets/icons/app_icon.ico")
     app.setWindowIcon(QIcon(icon_path))
 
     widget = MainWindow()

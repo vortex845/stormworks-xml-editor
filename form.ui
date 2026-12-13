@@ -452,47 +452,6 @@ QPushButton#btnMinimize {
               </widget>
              </item>
              <item>
-              <widget class="QPushButton" name="btnGithub">
-               <property name="minimumSize">
-                <size>
-                 <width>48</width>
-                 <height>48</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>48</width>
-                 <height>48</height>
-                </size>
-               </property>
-               <property name="toolTip">
-                <string/>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
-               </property>
-               <property name="text">
-                <string/>
-               </property>
-               <property name="iconSize">
-                <size>
-                 <width>24</width>
-                 <height>24</height>
-                </size>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
               <spacer name="verticalSpacer">
                <property name="orientation">
                 <enum>Qt::Orientation::Vertical</enum>
@@ -504,47 +463,6 @@ QPushButton#btnMinimize {
                 </size>
                </property>
               </spacer>
-             </item>
-             <item>
-              <widget class="QPushButton" name="btnLanguage">
-               <property name="minimumSize">
-                <size>
-                 <width>48</width>
-                 <height>48</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>48</width>
-                 <height>48</height>
-                </size>
-               </property>
-               <property name="toolTip">
-                <string/>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
-               </property>
-               <property name="text">
-                <string/>
-               </property>
-               <property name="iconSize">
-                <size>
-                 <width>24</width>
-                 <height>24</height>
-                </size>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
              </item>
              <item>
               <widget class="QPushButton" name="btnSettings">
@@ -608,7 +526,7 @@ QPushButton#btnMinimize {
              </size>
             </property>
             <property name="currentIndex">
-             <number>1</number>
+             <number>0</number>
             </property>
             <property name="usesScrollButtons">
              <bool>false</bool>
