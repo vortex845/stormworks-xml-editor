@@ -19,7 +19,7 @@ from custom_widgets import ShadowContainer
 # Импорт компонентов PySide6
 from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QFileDialog, QListWidgetItem, QDialog, QMessageBox, QLabel
 from PySide6.QtGui import QDesktopServices, QIcon, QFontDatabase
-from PySide6.QtCore import Qt, QPoint, QUrl, QPropertyAnimation, QEasingCurve, QTimer, QSettings, QTranslator, QLibraryInfo
+from PySide6.QtCore import Qt, QPoint, QUrl, QPropertyAnimation, QEasingCurve, QTimer, QSettings, QTranslator, QLibraryInfo, QSignalBlocker
 
 # Обработчик логов с ротацией по дате
 from logging.handlers import TimedRotatingFileHandler
@@ -154,6 +154,7 @@ VERSION_MARKS = frozenset((
     "copy", "копия", "kopie", "copia", "copie", "コピー", "副本", "複製", "複本",
     "old", "new", "final", "backup", "test", "wip", "fixed", "alpha", "beta",
     "старый", "старая", "старое", "новый", "новая", "новое", "финал", "тест",
+    "save"
 ))
 
 
@@ -612,20 +613,27 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         matrix_parts = {
             id(self.find_matrix_element(el)) for el in root.iter("c") if el.get("d")
         }
+        titles = []
+        elements = []
         for tag in ("c", "o"):
             for el in root.iter(tag):
                 if id(el) in matrix_parts and not el.get("d"):
                     continue
                 title = self._object_title(el)
-                if title is None:
-                    continue
+                if title is not None:
+                    titles.append(title)
+                    elements.append(el)
 
-                obj_item = QListWidgetItem(title)
-                obj_item.setData(Qt.UserRole, el)
-                self.listWidget_2.addItem(obj_item)
-
-        if self.listWidget_2.count() == 0:
+        if not titles:
             self._add_placeholder(self.listWidget_2, "no_objects")
+            return
+
+        # В большой постройке десятки тысяч объектов. Добавлять строки по одной
+        # в несколько раз дольше, чем все сразу.
+        self.listWidget_2.addItems(titles)
+        with QSignalBlocker(self.listWidget_2.model()):
+            for i, el in enumerate(elements):
+                self.listWidget_2.item(i).setData(Qt.UserRole, el)
 
     def _object_title(self, element):
         """Возвращает название для списка объектов или None, если показывать нечего."""
