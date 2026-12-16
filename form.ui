@@ -16,8 +16,8 @@
   <property name="toolTipDuration">
    <number>-2</number>
   </property>
-  <widget class="QWidget" name="centralwidget">
-   <layout class="QHBoxLayout" name="horizontalLayout_3">
+  <widget class="QWidget" name="windowRoot">
+   <layout class="QHBoxLayout" name="windowLayout">
     <property name="spacing">
      <number>10</number>
     </property>
@@ -34,8 +34,8 @@
      <number>0</number>
     </property>
     <item>
-     <widget class="QWidget" name="rightContainer" native="true">
-      <layout class="QVBoxLayout" name="verticalLayout">
+     <widget class="QWidget" name="windowBackground" native="true">
+      <layout class="QVBoxLayout" name="windowBodyLayout">
        <property name="spacing">
         <number>0</number>
        </property>
@@ -62,27 +62,27 @@
          <property name="minimumSize">
           <size>
            <width>0</width>
-           <height>64</height>
+           <height>48</height>
           </size>
          </property>
          <property name="maximumSize">
           <size>
-           <width>16777209</width>
-           <height>64</height>
+           <width>16777215</width>
+           <height>48</height>
           </size>
          </property>
          <property name="toolTipDuration">
           <number>2</number>
          </property>
-         <layout class="QHBoxLayout" name="horizontalLayout">
+         <layout class="QHBoxLayout" name="titleBarLayout">
           <property name="spacing">
-           <number>4</number>
+           <number>12</number>
           </property>
           <property name="leftMargin">
-           <number>3</number>
+           <number>15</number>
           </property>
           <property name="topMargin">
-           <number>6</number>
+           <number>4</number>
           </property>
           <property name="rightMargin">
            <number>15</number>
@@ -91,7 +91,7 @@
            <number>0</number>
           </property>
           <item>
-           <widget class="QLabel" name="xmlIcon">
+           <widget class="QLabel" name="appLogo">
             <property name="sizePolicy">
              <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
               <horstretch>0</horstretch>
@@ -101,13 +101,13 @@
             <property name="minimumSize">
              <size>
               <width>250</width>
-              <height>48</height>
+              <height>32</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
               <width>250</width>
-              <height>48</height>
+              <height>32</height>
              </size>
             </property>
             <property name="baseSize">
@@ -128,47 +128,20 @@
            </widget>
           </item>
           <item>
-           <widget class="QLabel" name="infoLabel_5">
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="Preferred" vsizetype="Minimum">
-              <horstretch>0</horstretch>
-              <verstretch>0</verstretch>
-             </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>120</width>
-              <height>30</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>0</width>
-              <height>15</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <family>Source Code Pro Black</family>
-              <bold>true</bold>
-             </font>
-            </property>
+           <widget class="QLabel" name="versionLabel">
             <property name="text">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-size:16pt; font-weight:400; color:#000000; vertical-align:sub;&quot;&gt;Version 1.0.0&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>Version 1.0.0</string>
             </property>
             <property name="alignment">
              <set>Qt::AlignmentFlag::AlignBottom|Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft</set>
             </property>
             <property name="margin">
-             <number>0</number>
-            </property>
-            <property name="indent">
-             <number>-1</number>
+             <number>7</number>
             </property>
            </widget>
           </item>
           <item>
-           <spacer name="horizontalSpacer">
+           <spacer name="titleBarSpacer">
             <property name="orientation">
              <enum>Qt::Orientation::Horizontal</enum>
             </property>
@@ -184,33 +157,23 @@
            <widget class="QPushButton" name="btnMinimize">
             <property name="minimumSize">
              <size>
-              <width>48</width>
-              <height>48</height>
+              <width>32</width>
+              <height>32</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
-              <width>48</width>
-              <height>48</height>
+              <width>32</width>
+              <height>32</height>
              </size>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
             </property>
             <property name="text">
              <string/>
             </property>
             <property name="iconSize">
              <size>
-              <width>24</width>
-              <height>24</height>
+              <width>32</width>
+              <height>32</height>
              </size>
             </property>
             <property name="flat">
@@ -222,33 +185,23 @@ QPushButton#btnMinimize {
            <widget class="QPushButton" name="btnClose">
             <property name="minimumSize">
              <size>
-              <width>48</width>
-              <height>48</height>
+              <width>32</width>
+              <height>32</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
-              <width>48</width>
+              <width>32</width>
               <height>32</height>
              </size>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
             </property>
             <property name="text">
              <string/>
             </property>
             <property name="iconSize">
              <size>
-              <width>24</width>
-              <height>24</height>
+              <width>32</width>
+              <height>32</height>
              </size>
             </property>
             <property name="flat">
@@ -260,7 +213,7 @@ QPushButton#btnMinimize {
         </widget>
        </item>
        <item>
-        <widget class="QWidget" name="contentWidget" native="true">
+        <widget class="QWidget" name="workspace" native="true">
          <property name="enabled">
           <bool>true</bool>
          </property>
@@ -270,7 +223,10 @@ QPushButton#btnMinimize {
            <verstretch>0</verstretch>
           </sizepolicy>
          </property>
-         <layout class="QHBoxLayout" name="horizontalLayout_2">
+         <layout class="QHBoxLayout" name="workspaceLayout">
+          <property name="spacing">
+           <number>2</number>
+          </property>
           <property name="leftMargin">
            <number>0</number>
           </property>
@@ -284,9 +240,9 @@ QPushButton#btnMinimize {
            <number>0</number>
           </property>
           <item>
-           <widget class="QWidget" name="leftBar" native="true">
+           <widget class="QWidget" name="navigationBar" native="true">
             <property name="sizePolicy">
-             <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+             <sizepolicy hsizetype="Fixed" vsizetype="Expanding">
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
@@ -294,30 +250,30 @@ QPushButton#btnMinimize {
             <property name="minimumSize">
              <size>
               <width>84</width>
-              <height>632</height>
+              <height>0</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
               <width>84</width>
-              <height>635</height>
+              <height>16777215</height>
              </size>
             </property>
-            <layout class="QVBoxLayout" name="verticalLayout_2">
+            <layout class="QVBoxLayout" name="navigationLayout">
              <property name="spacing">
               <number>6</number>
              </property>
              <property name="leftMargin">
-              <number>9</number>
+              <number>18</number>
              </property>
              <property name="topMargin">
-              <number>9</number>
+              <number>18</number>
              </property>
              <property name="rightMargin">
-              <number>9</number>
+              <number>18</number>
              </property>
              <property name="bottomMargin">
-              <number>9</number>
+              <number>18</number>
              </property>
              <item>
               <widget class="QPushButton" name="btnHome">
@@ -338,16 +294,6 @@ QPushButton#btnMinimize {
                </property>
                <property name="layoutDirection">
                 <enum>Qt::LayoutDirection::LeftToRight</enum>
-               </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
                </property>
                <property name="text">
                 <string/>
@@ -383,15 +329,73 @@ QPushButton#btnMinimize {
                <property name="layoutDirection">
                 <enum>Qt::LayoutDirection::LeftToRight</enum>
                </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
+               <property name="text">
+                <string/>
+               </property>
+               <property name="iconSize">
+                <size>
+                 <width>24</width>
+                 <height>24</height>
+                </size>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnVis">
+               <property name="minimumSize">
+                <size>
+                 <width>48</width>
+                 <height>48</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>48</width>
+                 <height>48</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string/>
+               </property>
+               <property name="layoutDirection">
+                <enum>Qt::LayoutDirection::LeftToRight</enum>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+               <property name="iconSize">
+                <size>
+                 <width>24</width>
+                 <height>24</height>
+                </size>
+               </property>
+               <property name="flat">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnCode">
+               <property name="minimumSize">
+                <size>
+                 <width>48</width>
+                 <height>48</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>48</width>
+                 <height>48</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string/>
+               </property>
+               <property name="layoutDirection">
+                <enum>Qt::LayoutDirection::LeftToRight</enum>
                </property>
                <property name="text">
                 <string/>
@@ -427,16 +431,6 @@ QPushButton#btnMinimize {
                <property name="layoutDirection">
                 <enum>Qt::LayoutDirection::LeftToRight</enum>
                </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
-               </property>
                <property name="text">
                 <string/>
                </property>
@@ -452,7 +446,7 @@ QPushButton#btnMinimize {
               </widget>
              </item>
              <item>
-              <spacer name="verticalSpacer">
+              <spacer name="navigationSpacer">
                <property name="orientation">
                 <enum>Qt::Orientation::Vertical</enum>
                </property>
@@ -484,16 +478,6 @@ QPushButton#btnMinimize {
                <property name="layoutDirection">
                 <enum>Qt::LayoutDirection::LeftToRight</enum>
                </property>
-               <property name="styleSheet">
-                <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
-               </property>
                <property name="text">
                 <string/>
                </property>
@@ -512,10 +496,10 @@ QPushButton#btnMinimize {
            </widget>
           </item>
           <item>
-           <widget class="QTabWidget" name="tabWidget">
+           <widget class="QTabWidget" name="mainTabs">
             <property name="sizePolicy">
              <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-              <horstretch>0</horstretch>
+              <horstretch>110</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
@@ -526,7 +510,7 @@ QPushButton#btnMinimize {
              </size>
             </property>
             <property name="currentIndex">
-             <number>0</number>
+             <number>3</number>
             </property>
             <property name="usesScrollButtons">
              <bool>false</bool>
@@ -547,84 +531,158 @@ QPushButton#btnMinimize {
              <attribute name="title">
               <string>Home</string>
              </attribute>
-             <layout class="QVBoxLayout" name="verticalLayout_3">
+             <layout class="QVBoxLayout" name="homeLayout">
+              <property name="spacing">
+               <number>18</number>
+              </property>
+              <property name="leftMargin">
+               <number>28</number>
+              </property>
+              <property name="topMargin">
+               <number>20</number>
+              </property>
+              <property name="rightMargin">
+               <number>32</number>
+              </property>
+              <property name="bottomMargin">
+               <number>26</number>
+              </property>
               <item>
-               <widget class="QLabel" name="infoLabel_3">
-                <property name="minimumSize">
-                 <size>
-                  <width>150</width>
-                  <height>40</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <family>Source Code Pro Black</family>
-                  <bold>true</bold>
-                 </font>
-                </property>
-                <property name="frameShape">
-                 <enum>QFrame::Shape::NoFrame</enum>
-                </property>
-                <property name="text">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-size:16pt;&quot;&gt;Desktop app for modifying XML files&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-                </property>
-                <property name="margin">
-                 <number>20</number>
-                </property>
-               </widget>
+               <layout class="QHBoxLayout" name="welcomeLayout">
+                <item>
+                 <layout class="QVBoxLayout" name="welcomeTextLayout">
+                  <property name="spacing">
+                   <number>12</number>
+                  </property>
+                  <item>
+                   <widget class="QLabel" name="homeTitle">
+                    <property name="text">
+                     <string>Welcome!</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="homeIntro">
+                    <property name="text">
+                     <string>Edit your Stormworks vehicles.</string>
+                    </property>
+                    <property name="wordWrap">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <layout class="QHBoxLayout" name="quickActions">
+                    <property name="spacing">
+                     <number>12</number>
+                    </property>
+                    <item>
+                     <widget class="QPushButton" name="btnHomeOpen">
+                      <property name="text">
+                       <string>Open Folder</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="btnHomeEdit">
+                      <property name="text">
+                       <string>Editor</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <spacer name="quickActionsSpacer">
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                      <property name="sizeHint" stdset="0">
+                       <size>
+                        <width>10</width>
+                        <height>10</height>
+                       </size>
+                      </property>
+                     </spacer>
+                    </item>
+                   </layout>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="QLabel" name="homeArt">
+                  <property name="minimumSize">
+                   <size>
+                    <width>260</width>
+                    <height>185</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>260</width>
+                    <height>185</height>
+                   </size>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
               </item>
               <item>
-               <widget class="QLabel" name="infoLabel_4">
-                <property name="sizePolicy">
-                 <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
-                  <horstretch>0</horstretch>
-                  <verstretch>0</verstretch>
-                 </sizepolicy>
+               <layout class="QHBoxLayout" name="homeColumns" stretch="7,5">
+                <property name="spacing">
+                 <number>18</number>
                 </property>
-                <property name="minimumSize">
-                 <size>
-                  <width>150</width>
-                  <height>40</height>
-                 </size>
-                </property>
-                <property name="font">
-                 <font>
-                  <family>Source Code Pro Black</family>
-                  <bold>true</bold>
-                 </font>
-                </property>
-                <property name="text">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;justify&quot;&gt;
-&lt;span style=&quot;font-size:14pt; color:#F0F0F0; font-weight:600;&quot;&gt;Save folder: &lt;span style=&quot;font-size:14pt; color:#FF6B6B; font-weight:600;&quot;&gt;%appdata%\Stormworks\data\vehicles&lt;/span&gt;&lt;/span&gt;&lt;br/&gt;&lt;br/&gt;
-&lt;span style=&quot;font-size:14pt; color:#F0F0F0; font-weight:600;&quot;&gt;Useful links:&lt;/span&gt;
-
-&lt;a href=&quot;https://github.com/vortex845/stormworks-xml-editor&quot; 
-   style=&quot;font-size:14pt; color:#2ecc71; text-decoration:none; font-weight:600;&quot;&gt;GitHub&lt;/a&gt;&lt;br/&gt;
-
-&lt;span style=&quot;font-size:14pt; color: transparent; font-weight:600;&quot;&gt;Useful links:&lt;/span&gt;
-&lt;a href=&quot;https://stormworks.fandom.com/wiki/Stormworks_Build_and_Rescue_Wiki&quot; 
-   style=&quot;font-size:14pt; color:#2ecc71; text-decoration:none; font-weight:600;&quot;&gt;Stormworks Wiki&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;
-&lt;span style=&quot;font-size:14pt; color: transparent; font-weight:600;&quot;&gt;Useful links:&lt;/span&gt;
-&lt;a href=&quot;https://github.com/vortex845/stormworks-xml-editor/blob/main/SRS.md&quot; 
-   style=&quot;font-size:14pt; color:#2ecc71; text-decoration:none; font-weight:600;&quot;&gt;SRS&lt;/a&gt;&lt;br/&gt;
-&lt;span style=&quot;font-size:14pt; color: transparent; font-weight:600;&quot;&gt;Useful links:&lt;/span&gt;
-&lt;a href=&quot;https://github.com/vortex845/stormworks-xml-editor/blob/main/StRS.md&quot; 
-   style=&quot;font-size:14pt; color:#2ecc71; text-decoration:none; font-weight:600;&quot;&gt;StRS&lt;/a&gt;
-&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-                </property>
-                <property name="textFormat">
-                 <enum>Qt::TextFormat::AutoText</enum>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
-                </property>
-                <property name="wordWrap">
-                 <bool>true</bool>
-                </property>
-                <property name="margin">
-                 <number>5</number>
-                </property>
-               </widget>
+                <item>
+                 <widget class="QFrame" name="startPanel">
+                  <layout class="QVBoxLayout" name="startLayout">
+                   <item>
+                    <widget class="QLabel" name="startTitle">
+                     <property name="text">
+                      <string>Getting started</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <layout class="QGridLayout" name="stepsLayout"/>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="pathTitle">
+                     <property name="text">
+                      <string>Default save folder</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="savePath">
+                     <property name="text">
+                      <string notr="true">С:\Users\User\Appdata\Roaming\Stormworks\data\vehicles</string>
+                     </property>
+                     <property name="textInteractionFlags">
+                      <set>Qt::TextInteractionFlag::TextSelectableByKeyboard|Qt::TextInteractionFlag::TextSelectableByMouse</set>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QFrame" name="shortcutsPanel">
+                  <layout class="QVBoxLayout" name="shortcutsLayout">
+                   <item>
+                    <widget class="QLabel" name="shortcutsTitle">
+                     <property name="text">
+                      <string>Keyboard shortcuts</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <layout class="QGridLayout" name="keysLayout"/>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+               </layout>
               </item>
              </layout>
             </widget>
@@ -632,25 +690,25 @@ QPushButton#btnMinimize {
              <attribute name="title">
               <string>Edit</string>
              </attribute>
-             <widget class="QLabel" name="listLabel">
+             <widget class="QLabel" name="vehicleListTitle">
               <property name="geometry">
                <rect>
                 <x>0</x>
-                <y>20</y>
-                <width>250</width>
+                <y>76</y>
+                <width>301</width>
                 <height>40</height>
                </rect>
               </property>
               <property name="minimumSize">
                <size>
-                <width>250</width>
+                <width>301</width>
                 <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>250</width>
-                <height>48</height>
+                <width>301</width>
+                <height>40</height>
                </size>
               </property>
               <property name="text">
@@ -660,25 +718,25 @@ QPushButton#btnMinimize {
                <set>Qt::AlignmentFlag::AlignCenter</set>
               </property>
              </widget>
-             <widget class="QListWidget" name="listWidget">
+             <widget class="QListWidget" name="vehicleList">
               <property name="geometry">
                <rect>
                 <x>0</x>
-                <y>133</y>
-                <width>250</width>
-                <height>347</height>
+                <y>179</y>
+                <width>301</width>
+                <height>409</height>
                </rect>
               </property>
               <property name="minimumSize">
                <size>
-                <width>250</width>
-                <height>332</height>
+                <width>301</width>
+                <height>409</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>250</width>
-                <height>400</height>
+                <width>301</width>
+                <height>409</height>
                </size>
               </property>
               <property name="font">
@@ -687,12 +745,40 @@ QPushButton#btnMinimize {
                </font>
               </property>
              </widget>
-             <widget class="QPushButton" name="btnOpenFolder">
+             <widget class="QLabel" name="folderPathLabel">
               <property name="geometry">
                <rect>
                 <x>0</x>
-                <y>518</y>
-                <width>250</width>
+                <y>15</y>
+                <width>381</width>
+                <height>40</height>
+               </rect>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>301</width>
+                <height>40</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>381</width>
+                <height>40</height>
+               </size>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="btnOpenFolder">
+              <property name="geometry">
+               <rect>
+                <x>391</x>
+                <y>15</y>
+                <width>171</width>
                 <height>40</height>
                </rect>
               </property>
@@ -704,61 +790,64 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>0</width>
-                <height>0</height>
+                <width>101</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>16777215</width>
-                <height>16777215</height>
+                <width>301</width>
+                <height>40</height>
                </size>
               </property>
               <property name="toolTip">
                <string/>
               </property>
-              <property name="styleSheet">
-               <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
-              </property>
               <property name="text">
                <string>Open Folder</string>
-              </property>
-              <property name="iconSize">
-               <size>
-                <width>0</width>
-                <height>0</height>
-               </size>
               </property>
               <property name="flat">
                <bool>true</bool>
               </property>
              </widget>
-             <widget class="QLabel" name="fileCount">
+             <widget class="QPushButton" name="btnClearFolder">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
+              <property name="geometry">
+               <rect>
+                <x>572</x>
+                <y>15</y>
+                <width>40</width>
+                <height>40</height>
+               </rect>
+              </property>
+              <property name="cursor">
+               <cursorShape>PointingHandCursor</cursorShape>
+              </property>
+              <property name="text">
+               <string notr="true">×</string>
+              </property>
+             </widget>
+             <widget class="QLabel" name="vehicleCountLabel">
               <property name="geometry">
                <rect>
                 <x>0</x>
-                <y>470</y>
-                <width>250</width>
-                <height>48</height>
+                <y>593</y>
+                <width>301</width>
+                <height>30</height>
                </rect>
               </property>
               <property name="minimumSize">
                <size>
-                <width>250</width>
-                <height>48</height>
+                <width>301</width>
+                <height>30</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>250</width>
-                <height>48</height>
+                <width>301</width>
+                <height>30</height>
                </size>
               </property>
               <property name="text">
@@ -768,25 +857,44 @@ QPushButton#btnMinimize {
                <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
               </property>
              </widget>
-             <widget class="QListWidget" name="listWidget_2">
+             <widget class="QLabel" name="objectSummaryLabel">
               <property name="geometry">
                <rect>
-                <x>280</x>
-                <y>133</y>
-                <width>250</width>
-                <height>347</height>
+                <x>311</x>
+                <y>593</y>
+                <width>301</width>
+                <height>30</height>
+               </rect>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="textFormat">
+               <enum>Qt::TextFormat::PlainText</enum>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+              </property>
+             </widget>
+             <widget class="QListWidget" name="objectList">
+              <property name="geometry">
+               <rect>
+                <x>311</x>
+                <y>179</y>
+                <width>301</width>
+                <height>356</height>
                </rect>
               </property>
               <property name="minimumSize">
                <size>
-                <width>250</width>
-                <height>332</height>
+                <width>301</width>
+                <height>356</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>250</width>
-                <height>400</height>
+                <width>301</width>
+                <height>409</height>
                </size>
               </property>
               <property name="font">
@@ -795,25 +903,25 @@ QPushButton#btnMinimize {
                </font>
               </property>
              </widget>
-             <widget class="QLabel" name="listLabel_2">
+             <widget class="QLabel" name="objectListTitle">
               <property name="geometry">
                <rect>
-                <x>280</x>
-                <y>20</y>
-                <width>250</width>
+                <x>311</x>
+                <y>76</y>
+                <width>301</width>
                 <height>40</height>
                </rect>
               </property>
               <property name="minimumSize">
                <size>
-                <width>250</width>
+                <width>301</width>
                 <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>250</width>
-                <height>48</height>
+                <width>301</width>
+                <height>40</height>
                </size>
               </property>
               <property name="text">
@@ -823,25 +931,25 @@ QPushButton#btnMinimize {
                <set>Qt::AlignmentFlag::AlignCenter</set>
               </property>
              </widget>
-             <widget class="QLabel" name="listLabel_3">
+             <widget class="QLabel" name="matrixTitle">
               <property name="geometry">
                <rect>
-                <x>585</x>
-                <y>20</y>
-                <width>280</width>
+                <x>633</x>
+                <y>15</y>
+                <width>290</width>
                 <height>40</height>
                </rect>
               </property>
               <property name="minimumSize">
                <size>
-                <width>280</width>
+                <width>290</width>
                 <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>250</width>
-                <height>48</height>
+                <width>290</width>
+                <height>40</height>
                </size>
               </property>
               <property name="text">
@@ -851,12 +959,12 @@ QPushButton#btnMinimize {
                <set>Qt::AlignmentFlag::AlignCenter</set>
               </property>
              </widget>
-             <widget class="QLineEdit" name="lineEditM1">
+             <widget class="QLineEdit" name="matrixRow1Col1Edit">
               <property name="geometry">
                <rect>
-                <x>595</x>
-                <y>80</y>
-                <width>80</width>
+                <x>633</x>
+                <y>65</y>
+                <width>90</width>
                 <height>40</height>
                </rect>
               </property>
@@ -868,14 +976,14 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>80</width>
-                <height>0</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>80</width>
-                <height>48</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="tabletTracking">
@@ -900,12 +1008,12 @@ QPushButton#btnMinimize {
                <string>1</string>
               </property>
              </widget>
-             <widget class="QLineEdit" name="lineEditM2">
+             <widget class="QLineEdit" name="matrixRow1Col2Edit">
               <property name="geometry">
                <rect>
-                <x>685</x>
-                <y>80</y>
-                <width>80</width>
+                <x>733</x>
+                <y>65</y>
+                <width>90</width>
                 <height>40</height>
                </rect>
               </property>
@@ -917,14 +1025,14 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>80</width>
-                <height>0</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>80</width>
-                <height>48</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="tabletTracking">
@@ -949,12 +1057,12 @@ QPushButton#btnMinimize {
                <string>0</string>
               </property>
              </widget>
-             <widget class="QLineEdit" name="lineEditM3">
+             <widget class="QLineEdit" name="matrixRow1Col3Edit">
               <property name="geometry">
                <rect>
-                <x>775</x>
-                <y>80</y>
-                <width>80</width>
+                <x>833</x>
+                <y>65</y>
+                <width>90</width>
                 <height>40</height>
                </rect>
               </property>
@@ -966,14 +1074,14 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>80</width>
-                <height>0</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>80</width>
-                <height>48</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="tabletTracking">
@@ -998,12 +1106,12 @@ QPushButton#btnMinimize {
                <string>0</string>
               </property>
              </widget>
-             <widget class="QLineEdit" name="lineEditM5">
+             <widget class="QLineEdit" name="matrixRow2Col2Edit">
               <property name="geometry">
                <rect>
-                <x>685</x>
-                <y>130</y>
-                <width>80</width>
+                <x>733</x>
+                <y>115</y>
+                <width>90</width>
                 <height>40</height>
                </rect>
               </property>
@@ -1015,14 +1123,14 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>80</width>
-                <height>0</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>80</width>
-                <height>48</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="tabletTracking">
@@ -1047,12 +1155,12 @@ QPushButton#btnMinimize {
                <string>1</string>
               </property>
              </widget>
-             <widget class="QLineEdit" name="lineEditM4">
+             <widget class="QLineEdit" name="matrixRow2Col1Edit">
               <property name="geometry">
                <rect>
-                <x>595</x>
-                <y>130</y>
-                <width>80</width>
+                <x>633</x>
+                <y>115</y>
+                <width>90</width>
                 <height>40</height>
                </rect>
               </property>
@@ -1064,14 +1172,14 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>80</width>
-                <height>0</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>80</width>
-                <height>48</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="tabletTracking">
@@ -1096,12 +1204,12 @@ QPushButton#btnMinimize {
                <string>0</string>
               </property>
              </widget>
-             <widget class="QLineEdit" name="lineEditM6">
+             <widget class="QLineEdit" name="matrixRow2Col3Edit">
               <property name="geometry">
                <rect>
-                <x>775</x>
-                <y>130</y>
-                <width>80</width>
+                <x>833</x>
+                <y>115</y>
+                <width>90</width>
                 <height>40</height>
                </rect>
               </property>
@@ -1113,14 +1221,14 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>80</width>
-                <height>0</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>80</width>
-                <height>48</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="tabletTracking">
@@ -1145,12 +1253,12 @@ QPushButton#btnMinimize {
                <string>0</string>
               </property>
              </widget>
-             <widget class="QLineEdit" name="lineEditM9">
+             <widget class="QLineEdit" name="matrixRow3Col3Edit">
               <property name="geometry">
                <rect>
-                <x>775</x>
-                <y>180</y>
-                <width>80</width>
+                <x>833</x>
+                <y>165</y>
+                <width>90</width>
                 <height>40</height>
                </rect>
               </property>
@@ -1162,14 +1270,14 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>80</width>
-                <height>0</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>80</width>
-                <height>48</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="tabletTracking">
@@ -1194,12 +1302,12 @@ QPushButton#btnMinimize {
                <string>1</string>
               </property>
              </widget>
-             <widget class="QLineEdit" name="lineEditM8">
+             <widget class="QLineEdit" name="matrixRow3Col2Edit">
               <property name="geometry">
                <rect>
-                <x>685</x>
-                <y>180</y>
-                <width>80</width>
+                <x>733</x>
+                <y>165</y>
+                <width>90</width>
                 <height>40</height>
                </rect>
               </property>
@@ -1211,14 +1319,14 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>80</width>
-                <height>0</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>80</width>
-                <height>48</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="tabletTracking">
@@ -1243,12 +1351,12 @@ QPushButton#btnMinimize {
                <string>0</string>
               </property>
              </widget>
-             <widget class="QLineEdit" name="lineEditM7">
+             <widget class="QLineEdit" name="matrixRow3Col1Edit">
               <property name="geometry">
                <rect>
-                <x>595</x>
-                <y>180</y>
-                <width>80</width>
+                <x>633</x>
+                <y>165</y>
+                <width>90</width>
                 <height>40</height>
                </rect>
               </property>
@@ -1260,14 +1368,14 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>80</width>
-                <height>0</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>80</width>
-                <height>48</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="tabletTracking">
@@ -1295,9 +1403,9 @@ QPushButton#btnMinimize {
              <widget class="QPushButton" name="btnSaveMatrix">
               <property name="geometry">
                <rect>
-                <x>585</x>
-                <y>518</y>
-                <width>280</width>
+                <x>633</x>
+                <y>533</y>
+                <width>290</width>
                 <height>40</height>
                </rect>
               </property>
@@ -1309,14 +1417,14 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>0</width>
-                <height>0</height>
+                <width>290</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>16777215</width>
-                <height>16777215</height>
+                <width>290</width>
+                <height>40</height>
                </size>
               </property>
               <property name="toolTip">
@@ -1324,16 +1432,6 @@ QPushButton#btnMinimize {
               </property>
               <property name="autoFillBackground">
                <bool>false</bool>
-              </property>
-              <property name="styleSheet">
-               <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
               </property>
               <property name="text">
                <string>Save Values</string>
@@ -1348,25 +1446,25 @@ QPushButton#btnMinimize {
                <bool>true</bool>
               </property>
              </widget>
-             <widget class="QLabel" name="listLabel_4">
+             <widget class="QLabel" name="wheelParametersTitle">
               <property name="geometry">
                <rect>
-                <x>585</x>
-                <y>240</y>
-                <width>280</width>
+                <x>633</x>
+                <y>215</y>
+                <width>290</width>
                 <height>40</height>
                </rect>
               </property>
               <property name="minimumSize">
                <size>
-                <width>280</width>
-                <height>0</height>
+                <width>290</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>250</width>
-                <height>48</height>
+                <width>290</width>
+                <height>40</height>
                </size>
               </property>
               <property name="text">
@@ -1376,329 +1474,12 @@ QPushButton#btnMinimize {
                <set>Qt::AlignmentFlag::AlignCenter</set>
               </property>
              </widget>
-             <widget class="QLineEdit" name="lineEditAdd1">
+             <widget class="QLineEdit" name="wheelSizeEdit">
               <property name="geometry">
                <rect>
-                <x>795</x>
-                <y>300</y>
-                <width>70</width>
-                <height>30</height>
-               </rect>
-              </property>
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>0</width>
-                <height>24</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>80</width>
-                <height>48</height>
-               </size>
-              </property>
-              <property name="tabletTracking">
-               <bool>false</bool>
-              </property>
-              <property name="focusPolicy">
-               <enum>Qt::FocusPolicy::ClickFocus</enum>
-              </property>
-              <property name="layoutDirection">
-               <enum>Qt::LayoutDirection::LeftToRight</enum>
-              </property>
-              <property name="autoFillBackground">
-               <bool>false</bool>
-              </property>
-              <property name="maxLength">
-               <number>7</number>
-              </property>
-              <property name="frame">
-               <bool>false</bool>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-              </property>
-              <property name="placeholderText">
-               <string>...</string>
-              </property>
-             </widget>
-             <widget class="QLineEdit" name="lineEditAdd2">
-              <property name="geometry">
-               <rect>
-                <x>795</x>
-                <y>340</y>
-                <width>70</width>
-                <height>30</height>
-               </rect>
-              </property>
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>0</width>
-                <height>24</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>80</width>
-                <height>48</height>
-               </size>
-              </property>
-              <property name="tabletTracking">
-               <bool>false</bool>
-              </property>
-              <property name="focusPolicy">
-               <enum>Qt::FocusPolicy::ClickFocus</enum>
-              </property>
-              <property name="layoutDirection">
-               <enum>Qt::LayoutDirection::LeftToRight</enum>
-              </property>
-              <property name="autoFillBackground">
-               <bool>false</bool>
-              </property>
-              <property name="maxLength">
-               <number>7</number>
-              </property>
-              <property name="frame">
-               <bool>false</bool>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-              </property>
-              <property name="placeholderText">
-               <string>...</string>
-              </property>
-             </widget>
-             <widget class="QLineEdit" name="lineEditAdd3">
-              <property name="geometry">
-               <rect>
-                <x>795</x>
-                <y>380</y>
-                <width>70</width>
-                <height>30</height>
-               </rect>
-              </property>
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>0</width>
-                <height>24</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>80</width>
-                <height>48</height>
-               </size>
-              </property>
-              <property name="tabletTracking">
-               <bool>false</bool>
-              </property>
-              <property name="focusPolicy">
-               <enum>Qt::FocusPolicy::ClickFocus</enum>
-              </property>
-              <property name="layoutDirection">
-               <enum>Qt::LayoutDirection::LeftToRight</enum>
-              </property>
-              <property name="autoFillBackground">
-               <bool>false</bool>
-              </property>
-              <property name="maxLength">
-               <number>7</number>
-              </property>
-              <property name="frame">
-               <bool>false</bool>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-              </property>
-              <property name="placeholderText">
-               <string>...</string>
-              </property>
-             </widget>
-             <widget class="QLineEdit" name="searchObject">
-              <property name="geometry">
-               <rect>
-                <x>280</x>
-                <y>80</y>
-                <width>250</width>
-                <height>48</height>
-               </rect>
-              </property>
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>250</width>
-                <height>48</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>80</width>
-                <height>48</height>
-               </size>
-              </property>
-              <property name="tabletTracking">
-               <bool>false</bool>
-              </property>
-              <property name="focusPolicy">
-               <enum>Qt::FocusPolicy::ClickFocus</enum>
-              </property>
-              <property name="layoutDirection">
-               <enum>Qt::LayoutDirection::LeftToRight</enum>
-              </property>
-              <property name="maxLength">
-               <number>30</number>
-              </property>
-              <property name="frame">
-               <bool>false</bool>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-              </property>
-              <property name="placeholderText">
-               <string>Object search...</string>
-              </property>
-             </widget>
-             <widget class="QLineEdit" name="searchFile">
-              <property name="geometry">
-               <rect>
-                <x>0</x>
-                <y>80</y>
-                <width>197</width>
-                <height>48</height>
-               </rect>
-              </property>
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>197</width>
-                <height>48</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>80</width>
-                <height>48</height>
-               </size>
-              </property>
-              <property name="tabletTracking">
-               <bool>false</bool>
-              </property>
-              <property name="focusPolicy">
-               <enum>Qt::FocusPolicy::ClickFocus</enum>
-              </property>
-              <property name="layoutDirection">
-               <enum>Qt::LayoutDirection::LeftToRight</enum>
-              </property>
-              <property name="maxLength">
-               <number>30</number>
-              </property>
-              <property name="frame">
-               <bool>false</bool>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-              </property>
-              <property name="placeholderText">
-               <string>File search...</string>
-              </property>
-             </widget>
-             <widget class="QPushButton" name="btnFilter">
-              <property name="geometry">
-               <rect>
-                <x>202</x>
-                <y>80</y>
-                <width>48</width>
-                <height>48</height>
-               </rect>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>48</width>
-                <height>48</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>48</width>
-                <height>48</height>
-               </size>
-              </property>
-              <property name="styleSheet">
-               <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-              <property name="iconSize">
-               <size>
-                <width>24</width>
-                <height>24</height>
-               </size>
-              </property>
-              <property name="flat">
-               <bool>true</bool>
-              </property>
-             </widget>
-             <widget class="QWidget" name="filterPanel" native="true">
-              <property name="geometry">
-               <rect>
-                <x>160</x>
-                <y>520</y>
-                <width>250</width>
-                <height>48</height>
-               </rect>
-              </property>
-              <layout class="QVBoxLayout" name="verticalLayout_4">
-               <item>
-                <widget class="QCheckBox" name="chkRemoveSimilar">
-                 <property name="text">
-                  <string>Remove similar files</string>
-                 </property>
-                </widget>
-               </item>
-              </layout>
-             </widget>
-             <widget class="QPushButton" name="btnRestoreBackup">
-              <property name="geometry">
-               <rect>
-                <x>585</x>
-                <y>568</y>
-                <width>280</width>
+                <x>833</x>
+                <y>265</y>
+                <width>90</width>
                 <height>40</height>
                </rect>
               </property>
@@ -1710,34 +1491,266 @@ QPushButton#btnMinimize {
               </property>
               <property name="minimumSize">
                <size>
-                <width>0</width>
-                <height>0</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>16777215</width>
-                <height>16777215</height>
+                <width>90</width>
+                <height>40</height>
                </size>
               </property>
-              <property name="toolTip">
-               <string/>
+              <property name="tabletTracking">
+               <bool>false</bool>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::FocusPolicy::ClickFocus</enum>
+              </property>
+              <property name="layoutDirection">
+               <enum>Qt::LayoutDirection::LeftToRight</enum>
               </property>
               <property name="autoFillBackground">
                <bool>false</bool>
               </property>
-              <property name="styleSheet">
-               <string notr="true">QPushButton#btnClose,
-QPushButton#btnMinimize {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    qproperty-iconSize: 24px 24px;
-}</string>
+              <property name="maxLength">
+               <number>7</number>
+              </property>
+              <property name="frame">
+               <bool>false</bool>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+              </property>
+              <property name="placeholderText">
+               <string>...</string>
+              </property>
+             </widget>
+             <widget class="QLineEdit" name="wheelStiffnessEdit">
+              <property name="geometry">
+               <rect>
+                <x>833</x>
+                <y>315</y>
+                <width>90</width>
+                <height>40</height>
+               </rect>
+              </property>
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>90</width>
+                <height>40</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>90</width>
+                <height>40</height>
+               </size>
+              </property>
+              <property name="tabletTracking">
+               <bool>false</bool>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::FocusPolicy::ClickFocus</enum>
+              </property>
+              <property name="layoutDirection">
+               <enum>Qt::LayoutDirection::LeftToRight</enum>
+              </property>
+              <property name="autoFillBackground">
+               <bool>false</bool>
+              </property>
+              <property name="maxLength">
+               <number>7</number>
+              </property>
+              <property name="frame">
+               <bool>false</bool>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+              </property>
+              <property name="placeholderText">
+               <string>...</string>
+              </property>
+             </widget>
+             <widget class="QLineEdit" name="wheelDampingEdit">
+              <property name="geometry">
+               <rect>
+                <x>833</x>
+                <y>365</y>
+                <width>90</width>
+                <height>40</height>
+               </rect>
+              </property>
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>90</width>
+                <height>40</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>90</width>
+                <height>40</height>
+               </size>
+              </property>
+              <property name="tabletTracking">
+               <bool>false</bool>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::FocusPolicy::ClickFocus</enum>
+              </property>
+              <property name="layoutDirection">
+               <enum>Qt::LayoutDirection::LeftToRight</enum>
+              </property>
+              <property name="autoFillBackground">
+               <bool>false</bool>
+              </property>
+              <property name="maxLength">
+               <number>7</number>
+              </property>
+              <property name="frame">
+               <bool>false</bool>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+              </property>
+              <property name="placeholderText">
+               <string>...</string>
+              </property>
+             </widget>
+             <widget class="QLineEdit" name="objectSearchEdit">
+              <property name="geometry">
+               <rect>
+                <x>311</x>
+                <y>126</y>
+                <width>301</width>
+                <height>48</height>
+               </rect>
+              </property>
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>301</width>
+                <height>48</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>301</width>
+                <height>48</height>
+               </size>
+              </property>
+              <property name="tabletTracking">
+               <bool>false</bool>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::FocusPolicy::ClickFocus</enum>
+              </property>
+              <property name="layoutDirection">
+               <enum>Qt::LayoutDirection::LeftToRight</enum>
+              </property>
+              <property name="maxLength">
+               <number>30</number>
+              </property>
+              <property name="frame">
+               <bool>false</bool>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+              </property>
+              <property name="placeholderText">
+               <string>Search objects…</string>
+              </property>
+             </widget>
+             <widget class="QLineEdit" name="vehicleSearchEdit">
+              <property name="geometry">
+               <rect>
+                <x>0</x>
+                <y>126</y>
+                <width>248</width>
+                <height>48</height>
+               </rect>
+              </property>
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>248</width>
+                <height>48</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>248</width>
+                <height>48</height>
+               </size>
+              </property>
+              <property name="tabletTracking">
+               <bool>false</bool>
+              </property>
+              <property name="focusPolicy">
+               <enum>Qt::FocusPolicy::ClickFocus</enum>
+              </property>
+              <property name="layoutDirection">
+               <enum>Qt::LayoutDirection::LeftToRight</enum>
+              </property>
+              <property name="maxLength">
+               <number>30</number>
+              </property>
+              <property name="frame">
+               <bool>false</bool>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+              </property>
+              <property name="placeholderText">
+               <string>Search vehicles…</string>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="btnFilter">
+              <property name="geometry">
+               <rect>
+                <x>253</x>
+                <y>126</y>
+                <width>48</width>
+                <height>48</height>
+               </rect>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>48</width>
+                <height>48</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>48</width>
+                <height>48</height>
+               </size>
               </property>
               <property name="text">
-               <string>Restore Backup</string>
+               <string/>
               </property>
               <property name="iconSize">
                <size>
@@ -1749,25 +1762,71 @@ QPushButton#btnMinimize {
                <bool>true</bool>
               </property>
              </widget>
-             <widget class="QLabel" name="labelAdd1">
+             <widget class="QPushButton" name="btnRestoreBackup">
               <property name="geometry">
                <rect>
-                <x>585</x>
-                <y>300</y>
-                <width>200</width>
-                <height>30</height>
+                <x>633</x>
+                <y>583</y>
+                <width>290</width>
+                <height>40</height>
                </rect>
+              </property>
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
               </property>
               <property name="minimumSize">
                <size>
-                <width>0</width>
-                <height>0</height>
+                <width>290</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>250</width>
-                <height>48</height>
+                <width>290</width>
+                <height>40</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string/>
+              </property>
+              <property name="autoFillBackground">
+               <bool>false</bool>
+              </property>
+              <property name="text">
+               <string>Discard changes</string>
+              </property>
+              <property name="iconSize">
+               <size>
+                <width>24</width>
+                <height>24</height>
+               </size>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+             </widget>
+             <widget class="QLabel" name="wheelSizeLabel">
+              <property name="geometry">
+               <rect>
+                <x>633</x>
+                <y>265</y>
+                <width>190</width>
+                <height>40</height>
+               </rect>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>190</width>
+                <height>40</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>190</width>
+                <height>40</height>
                </size>
               </property>
               <property name="text">
@@ -1780,25 +1839,25 @@ QPushButton#btnMinimize {
                <number>0</number>
               </property>
              </widget>
-             <widget class="QLabel" name="labelAdd2">
+             <widget class="QLabel" name="wheelStiffnessLabel">
               <property name="geometry">
                <rect>
-                <x>585</x>
-                <y>340</y>
-                <width>200</width>
-                <height>30</height>
+                <x>633</x>
+                <y>315</y>
+                <width>190</width>
+                <height>40</height>
                </rect>
               </property>
               <property name="minimumSize">
                <size>
-                <width>0</width>
-                <height>0</height>
+                <width>190</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>250</width>
-                <height>48</height>
+                <width>190</width>
+                <height>40</height>
                </size>
               </property>
               <property name="text">
@@ -1811,25 +1870,25 @@ QPushButton#btnMinimize {
                <number>0</number>
               </property>
              </widget>
-             <widget class="QLabel" name="labelAdd3">
+             <widget class="QLabel" name="wheelDampingLabel">
               <property name="geometry">
                <rect>
-                <x>585</x>
-                <y>380</y>
-                <width>200</width>
-                <height>30</height>
+                <x>633</x>
+                <y>365</y>
+                <width>190</width>
+                <height>40</height>
                </rect>
               </property>
               <property name="minimumSize">
                <size>
-                <width>0</width>
-                <height>0</height>
+                <width>190</width>
+                <height>40</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
-                <width>250</width>
-                <height>48</height>
+                <width>190</width>
+                <height>40</height>
                </size>
               </property>
               <property name="text">
@@ -1842,6 +1901,812 @@ QPushButton#btnMinimize {
                <number>0</number>
               </property>
              </widget>
+             <widget class="Line" name="folderDivider">
+              <property name="geometry">
+               <rect>
+                <x>0</x>
+                <y>65</y>
+                <width>612</width>
+                <height>1</height>
+               </rect>
+              </property>
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+             </widget>
+             <widget class="Line" name="propertiesDivider">
+              <property name="geometry">
+               <rect>
+                <x>622</x>
+                <y>15</y>
+                <width>1</width>
+                <height>608</height>
+               </rect>
+              </property>
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Fixed" vsizetype="Expanding">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="orientation">
+               <enum>Qt::Orientation::Vertical</enum>
+              </property>
+             </widget>
+             <widget class="QLabel" name="coordinateXLabel">
+              <property name="geometry">
+               <rect>
+                <x>311</x>
+                <y>540</y>
+                <width>97</width>
+                <height>48</height>
+               </rect>
+              </property>
+              <property name="text">
+               <string notr="true">X: —</string>
+              </property>
+              <property name="textFormat">
+               <enum>Qt::TextFormat::PlainText</enum>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+             </widget>
+             <widget class="QLabel" name="coordinateYLabel">
+              <property name="geometry">
+               <rect>
+                <x>413</x>
+                <y>540</y>
+                <width>97</width>
+                <height>48</height>
+               </rect>
+              </property>
+              <property name="text">
+               <string notr="true">Y: —</string>
+              </property>
+              <property name="textFormat">
+               <enum>Qt::TextFormat::PlainText</enum>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+             </widget>
+             <widget class="QLabel" name="coordinateZLabel">
+              <property name="geometry">
+               <rect>
+                <x>515</x>
+                <y>540</y>
+                <width>97</width>
+                <height>48</height>
+               </rect>
+              </property>
+              <property name="text">
+               <string notr="true">Z: —</string>
+              </property>
+              <property name="textFormat">
+               <enum>Qt::TextFormat::PlainText</enum>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+             </widget>
+            </widget>
+            <widget class="QWidget" name="visTab">
+             <attribute name="title">
+              <string>Visualization</string>
+             </attribute>
+             <layout class="QHBoxLayout" name="visLayout" stretch="1,0,0">
+              <property name="spacing">
+               <number>20</number>
+              </property>
+              <property name="leftMargin">
+               <number>18</number>
+              </property>
+              <property name="topMargin">
+               <number>20</number>
+              </property>
+              <property name="rightMargin">
+               <number>20</number>
+              </property>
+              <property name="bottomMargin">
+               <number>22</number>
+              </property>
+              <item>
+               <layout class="QVBoxLayout" name="visPreviewLayout" stretch="0,1,0">
+                <property name="spacing">
+                 <number>14</number>
+                </property>
+                <item>
+                 <layout class="QHBoxLayout" name="visHeader" stretch="1,0">
+                  <property name="spacing">
+                   <number>12</number>
+                  </property>
+                  <item>
+                   <widget class="QLabel" name="visTitle">
+                    <property name="text">
+                     <string>3D visualization</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="visBadge">
+                    <property name="text">
+                     <string>Preview</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="QFrame" name="visViewport">
+                  <layout class="QVBoxLayout" name="visViewportLayout" stretch="1,0">
+                   <property name="spacing">
+                    <number>0</number>
+                   </property>
+                   <item>
+                    <widget class="CubeView" name="visCube" native="true"/>
+                   </item>
+                   <item>
+                    <layout class="QHBoxLayout" name="visLegend" stretch="0,1">
+                     <property name="spacing">
+                      <number>8</number>
+                     </property>
+                     <item>
+                      <widget class="QLabel" name="visLegendLine">
+                       <property name="text">
+                        <string/>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QLabel" name="visOriginal">
+                       <property name="text">
+                        <string>Original cube</string>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+                <item>
+                 <layout class="QHBoxLayout" name="visCoordinates" stretch="1,1,1">
+                  <property name="spacing">
+                   <number>10</number>
+                  </property>
+                  <item>
+                   <widget class="QLabel" name="visCoordinateX">
+                    <property name="text">
+                     <string>X  ·  1</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="visCoordinateY">
+                    <property name="text">
+                     <string>Y  ·  1</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="visCoordinateZ">
+                    <property name="text">
+                     <string>Z  ·  1</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <widget class="QFrame" name="visDivider"/>
+              </item>
+              <item>
+               <layout class="QVBoxLayout" name="visValuesLayout">
+                <property name="spacing">
+                 <number>10</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="visMatrixTitle">
+                  <property name="text">
+                   <string>Matrix</string>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <layout class="QGridLayout" name="visMatrixGrid">
+                  <property name="horizontalSpacing">
+                   <number>10</number>
+                  </property>
+                  <property name="verticalSpacing">
+                   <number>8</number>
+                  </property>
+                  <item row="0" column="0">
+                   <widget class="QLabel" name="visMatrixR1C1">
+                    <property name="text">
+                     <string>1</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="0" column="1">
+                   <widget class="QLabel" name="visMatrixR1C2">
+                    <property name="text">
+                     <string>0</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="0" column="2">
+                   <widget class="QLabel" name="visMatrixR1C3">
+                    <property name="text">
+                     <string>0</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="0">
+                   <widget class="QLabel" name="visMatrixR2C1">
+                    <property name="text">
+                     <string>0</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="1">
+                   <widget class="QLabel" name="visMatrixR2C2">
+                    <property name="text">
+                     <string>1</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="2">
+                   <widget class="QLabel" name="visMatrixR2C3">
+                    <property name="text">
+                     <string>0</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="2" column="0">
+                   <widget class="QLabel" name="visMatrixR3C1">
+                    <property name="text">
+                     <string>0</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="2" column="1">
+                   <widget class="QLabel" name="visMatrixR3C2">
+                    <property name="text">
+                     <string>0</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="2" column="2">
+                   <widget class="QLabel" name="visMatrixR3C3">
+                    <property name="text">
+                     <string>1</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignmentFlag::AlignCenter</set>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </item>
+                <item>
+                 <widget class="QFrame" name="visMatrixDivider"/>
+                </item>
+                <item>
+                 <widget class="QScrollArea" name="visSliderScroll">
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Ignored" vsizetype="Expanding">
+                    <horstretch>0</horstretch>
+                    <verstretch>1</verstretch>
+                   </sizepolicy>
+                  </property>
+                  <property name="frameShape">
+                   <enum>QFrame::Shape::NoFrame</enum>
+                  </property>
+                  <property name="verticalScrollBarPolicy">
+                   <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOn</enum>
+                  </property>
+                  <property name="horizontalScrollBarPolicy">
+                   <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+                  </property>
+                  <property name="widgetResizable">
+                   <bool>true</bool>
+                  </property>
+                  <widget class="QWidget" name="visSliderContent">
+                   <property name="geometry">
+                    <rect>
+                     <x>0</x>
+                     <y>0</y>
+                     <width>85</width>
+                     <height>399</height>
+                    </rect>
+                   </property>
+                   <layout class="QGridLayout" name="visSliderGrid" columnstretch="0,1,0">
+                    <property name="leftMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>12</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="horizontalSpacing">
+                     <number>10</number>
+                    </property>
+                    <property name="verticalSpacing">
+                     <number>8</number>
+                    </property>
+                    <item row="0" column="0" colspan="3">
+                     <widget class="QLabel" name="visScaleTitle">
+                      <property name="text">
+                       <string>Scale</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="0">
+                     <widget class="QLabel" name="visAxisX">
+                      <property name="text">
+                       <string>X</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="1">
+                     <widget class="QSlider" name="visSliderX">
+                      <property name="minimum">
+                       <number>-10</number>
+                      </property>
+                      <property name="maximum">
+                       <number>10</number>
+                      </property>
+                      <property name="pageStep">
+                       <number>1</number>
+                      </property>
+                      <property name="value">
+                       <number>1</number>
+                      </property>
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="2">
+                     <widget class="QLabel" name="visScaleX">
+                      <property name="text">
+                       <string>1×</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="2" column="0">
+                     <widget class="QLabel" name="visAxisY">
+                      <property name="text">
+                       <string>Y</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="2" column="1">
+                     <widget class="QSlider" name="visSliderY">
+                      <property name="minimum">
+                       <number>-10</number>
+                      </property>
+                      <property name="maximum">
+                       <number>10</number>
+                      </property>
+                      <property name="pageStep">
+                       <number>1</number>
+                      </property>
+                      <property name="value">
+                       <number>1</number>
+                      </property>
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="2" column="2">
+                     <widget class="QLabel" name="visScaleY">
+                      <property name="text">
+                       <string>1×</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="0">
+                     <widget class="QLabel" name="visAxisZ">
+                      <property name="text">
+                       <string>Z</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="1">
+                     <widget class="QSlider" name="visSliderZ">
+                      <property name="minimum">
+                       <number>-10</number>
+                      </property>
+                      <property name="maximum">
+                       <number>10</number>
+                      </property>
+                      <property name="pageStep">
+                       <number>1</number>
+                      </property>
+                      <property name="value">
+                       <number>1</number>
+                      </property>
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="2">
+                     <widget class="QLabel" name="visScaleZ">
+                      <property name="text">
+                       <string>1×</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="4" column="0" colspan="3">
+                     <widget class="QLabel" name="visShearTitle">
+                      <property name="text">
+                       <string>Shear</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="5" column="0">
+                     <widget class="QLabel" name="visAxisXY">
+                      <property name="text">
+                       <string>Y→X</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="5" column="1">
+                     <widget class="QSlider" name="visSliderXY">
+                      <property name="minimum">
+                       <number>-10</number>
+                      </property>
+                      <property name="maximum">
+                       <number>10</number>
+                      </property>
+                      <property name="pageStep">
+                       <number>1</number>
+                      </property>
+                      <property name="value">
+                       <number>0</number>
+                      </property>
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="5" column="2">
+                     <widget class="QLabel" name="visScaleXY">
+                      <property name="text">
+                       <string>0</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="6" column="0">
+                     <widget class="QLabel" name="visAxisXZ">
+                      <property name="text">
+                       <string>Z→X</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="6" column="1">
+                     <widget class="QSlider" name="visSliderXZ">
+                      <property name="minimum">
+                       <number>-10</number>
+                      </property>
+                      <property name="maximum">
+                       <number>10</number>
+                      </property>
+                      <property name="pageStep">
+                       <number>1</number>
+                      </property>
+                      <property name="value">
+                       <number>0</number>
+                      </property>
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="6" column="2">
+                     <widget class="QLabel" name="visScaleXZ">
+                      <property name="text">
+                       <string>0</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="7" column="0">
+                     <widget class="QLabel" name="visAxisYX">
+                      <property name="text">
+                       <string>X→Y</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="7" column="1">
+                     <widget class="QSlider" name="visSliderYX">
+                      <property name="minimum">
+                       <number>-10</number>
+                      </property>
+                      <property name="maximum">
+                       <number>10</number>
+                      </property>
+                      <property name="pageStep">
+                       <number>1</number>
+                      </property>
+                      <property name="value">
+                       <number>0</number>
+                      </property>
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="7" column="2">
+                     <widget class="QLabel" name="visScaleYX">
+                      <property name="text">
+                       <string>0</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="8" column="0">
+                     <widget class="QLabel" name="visAxisYZ">
+                      <property name="text">
+                       <string>Z→Y</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="8" column="1">
+                     <widget class="QSlider" name="visSliderYZ">
+                      <property name="minimum">
+                       <number>-10</number>
+                      </property>
+                      <property name="maximum">
+                       <number>10</number>
+                      </property>
+                      <property name="pageStep">
+                       <number>1</number>
+                      </property>
+                      <property name="value">
+                       <number>0</number>
+                      </property>
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="8" column="2">
+                     <widget class="QLabel" name="visScaleYZ">
+                      <property name="text">
+                       <string>0</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="9" column="0">
+                     <widget class="QLabel" name="visAxisZX">
+                      <property name="text">
+                       <string>X→Z</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="9" column="1">
+                     <widget class="QSlider" name="visSliderZX">
+                      <property name="minimum">
+                       <number>-10</number>
+                      </property>
+                      <property name="maximum">
+                       <number>10</number>
+                      </property>
+                      <property name="pageStep">
+                       <number>1</number>
+                      </property>
+                      <property name="value">
+                       <number>0</number>
+                      </property>
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="9" column="2">
+                     <widget class="QLabel" name="visScaleZX">
+                      <property name="text">
+                       <string>0</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="10" column="0">
+                     <widget class="QLabel" name="visAxisZY">
+                      <property name="text">
+                       <string>Y→Z</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="10" column="1">
+                     <widget class="QSlider" name="visSliderZY">
+                      <property name="minimum">
+                       <number>-10</number>
+                      </property>
+                      <property name="maximum">
+                       <number>10</number>
+                      </property>
+                      <property name="pageStep">
+                       <number>1</number>
+                      </property>
+                      <property name="value">
+                       <number>0</number>
+                      </property>
+                      <property name="orientation">
+                       <enum>Qt::Orientation::Horizontal</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="10" column="2">
+                     <widget class="QLabel" name="visScaleZY">
+                      <property name="text">
+                       <string>0</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnVisSave">
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="text">
+                   <string>Save Values</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnVisRestore">
+                  <property name="text">
+                   <string>Reset matrix</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+             </layout>
+            </widget>
+            <widget class="QWidget" name="codeTab">
+             <attribute name="title">
+              <string>Code</string>
+             </attribute>
+             <layout class="QVBoxLayout" name="codeLayout" stretch="0,1,0">
+              <property name="spacing">
+               <number>12</number>
+              </property>
+              <property name="leftMargin">
+               <number>18</number>
+              </property>
+              <property name="topMargin">
+               <number>14</number>
+              </property>
+              <property name="rightMargin">
+               <number>20</number>
+              </property>
+              <property name="bottomMargin">
+               <number>18</number>
+              </property>
+              <item>
+               <widget class="QWidget" name="codeToolbar" native="true"/>
+              </item>
+              <item>
+               <widget class="QWidget" name="codeContainer" native="true"/>
+              </item>
+              <item>
+               <widget class="QWidget" name="codeFooter" native="true"/>
+              </item>
+             </layout>
             </widget>
            </widget>
           </item>
@@ -1865,75 +2730,73 @@ QPushButton#btnMinimize {
               <height>16777215</height>
              </size>
             </property>
-            <widget class="QLabel" name="infoLabel">
-             <property name="geometry">
-              <rect>
-               <x>20</x>
-               <y>10</y>
-               <width>260</width>
-               <height>40</height>
-              </rect>
+            <layout class="QVBoxLayout" name="guideLayout">
+             <property name="spacing">
+              <number>14</number>
              </property>
-             <property name="minimumSize">
-              <size>
-               <width>150</width>
-               <height>40</height>
-              </size>
+             <property name="leftMargin">
+              <number>24</number>
              </property>
-             <property name="font">
-              <font>
-               <family>Source Code Pro Black</family>
-               <bold>true</bold>
-              </font>
+             <property name="topMargin">
+              <number>26</number>
              </property>
-             <property name="text">
-              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-size:16pt;&quot;&gt;Guide&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <property name="rightMargin">
+              <number>24</number>
              </property>
-            </widget>
-            <widget class="QLabel" name="infoLabel_2">
-             <property name="geometry">
-              <rect>
-               <x>20</x>
-               <y>50</y>
-               <width>250</width>
-               <height>340</height>
-              </rect>
+             <property name="bottomMargin">
+              <number>26</number>
              </property>
-             <property name="sizePolicy">
-              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-               <horstretch>0</horstretch>
-               <verstretch>0</verstretch>
-              </sizepolicy>
-             </property>
-             <property name="minimumSize">
-              <size>
-               <width>150</width>
-               <height>40</height>
-              </size>
-             </property>
-             <property name="font">
-              <font>
-               <family>Source Code Pro Black</family>
-               <bold>true</bold>
-              </font>
-             </property>
-             <property name="text">
-              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;justify&quot;&gt;&lt;span style=&quot; font-size:12pt;&quot;&gt;Use &lt;b&gt;Open Folder&lt;/b&gt; to select XML folder with vehicle saves&lt;/span&gt;&lt;/p&gt;
-        &lt;p align=&quot;justify&quot;&gt;&lt;span style=&quot; font-size:12pt;&quot;&gt;Select vehicle from &lt;b&gt;Vehicle List&lt;/b&gt;&lt;/span&gt;&lt;/p&gt;
-        &lt;p align=&quot;justify&quot;&gt;&lt;span style=&quot; font-size:12pt;&quot;&gt;Select object from &lt;b&gt;Object List&lt;/b&gt;&lt;/span&gt;&lt;/p&gt;
-        &lt;p align=&quot;justify&quot;&gt;&lt;span style=&quot; font-size:12pt;&quot;&gt;Edit  &lt;b&gt;Matrix&lt;/b&gt; or &lt;b&gt;Additional Values&lt;/b&gt;&lt;/span&gt;&lt;/p&gt;
-        &lt;/body&gt;&lt;/html&gt;</string>
-             </property>
-             <property name="textFormat">
-              <enum>Qt::TextFormat::AutoText</enum>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
-             </property>
-             <property name="wordWrap">
-              <bool>true</bool>
-             </property>
-            </widget>
+             <item>
+              <widget class="QLabel" name="guideTitle">
+               <property name="text">
+                <string>Guide</string>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignJustify|Qt::AlignmentFlag::AlignVCenter</set>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="guideText">
+               <property name="alignment">
+                <set>Qt::AlignmentFlag::AlignJustify|Qt::AlignmentFlag::AlignTop</set>
+               </property>
+               <property name="wordWrap">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="linksTitle">
+               <property name="text">
+                <string>Useful links</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="infoLinks">
+               <property name="textFormat">
+                <enum>Qt::TextFormat::RichText</enum>
+               </property>
+               <property name="openExternalLinks">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="guideSpacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>10</width>
+                 <height>10</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
            </widget>
           </item>
          </layout>
@@ -1944,12 +2807,19 @@ QPushButton#btnMinimize {
     </item>
    </layout>
   </widget>
-  <widget class="QStatusBar" name="statusbar">
+  <widget class="QStatusBar" name="windowStatusBar">
    <property name="sizeGripEnabled">
     <bool>false</bool>
    </property>
   </widget>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>CubeView</class>
+   <extends>QWidget</extends>
+   <header>visualization</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

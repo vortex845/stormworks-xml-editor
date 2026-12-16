@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?><vehicle data_version="3" bodies_id="471"><editor_placement_offset y="-4.75"/><authors/><bodies><body unique_id="471"><components><c d="rx_huge_v2"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp y="1"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="gate_bool_constant"><o r="1,0,0,0,1,0,0,0,1" sc="1" timer_scalar_1="0.183" timer_scalar_2="0.183"><vp x="-1" y="1"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots><property_output_float_val text="0"/><min_threshold text="0"/><max_threshold text="0"/><pid_controller_ki text="1" value="1"/><pid_controller_kp text="1" value="1"/><pid_controller_kd text="1" value="1"/><pid_controller_max_error text="0"/><exp text="2" value="2"/><min_lever_value text="-1" value="-1"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="button_keypad_small"><o r="1,0,0,0,1,0,0,0,1" sc="5" hold_duration="1"><vp x="-4" y="2" z="3"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="monitor_1x2"><o r="-1,0,0,0,0,1,0,1,0" sc="8"><vp x="-2" y="5" z="4"/><logic_slots><slot editor_connected="1"/><slot/><slot editor_connected="1"/></logic_slots></o></c><c><o r="0,0,-1,1,0,0,0,-1,0" sc="6"><vp x="-2" y="1" z="6"/></o></c><c d="seat_padded"><o r="-1,0,0,0,1,0,0,0,-1" sc="2"><vp x="-2" y="2" z="6"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots><trim_x_display text="0"/><trim_y_display text="0"/><trim_z_display text="0"/><trim_w_display text="0"/></o></c><c d="mic"><o r="1,0,0,0,0,1,0,-1,0" sc="5" timer_scalar_1="0.183" timer_scalar_2="0.183"><vp x="-4" y="2" z="4"/><logic_slots><slot editor_connected="1"/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot editor_connected="1"/></logic_slots><property_output_float_val text="0"/><min_threshold text="0"/><max_threshold text="0"/><pid_controller_ki text="1" value="1"/><pid_controller_kp text="1" value="1"/><pid_controller_kd text="1" value="1"/><pid_controller_max_error text="0"/><exp text="2" value="2"/><min_lever_value text="-1" value="-1"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="speaker"><o r="1,0,0,0,0,1,0,-1,0" sc="5" timer_scalar_1="0.183" timer_scalar_2="0.183"><vp x="-5" y="2" z="4"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot editor_connected="1"/><slot/></logic_slots><property_output_float_val text="0"/><min_threshold text="0"/><max_threshold text="0"/><pid_controller_ki text="1" value="1"/><pid_controller_kp text="1" value="1"/><pid_controller_kd text="1" value="1"/><pid_controller_max_error text="0"/><exp text="2" value="2"/><min_lever_value text="-1" value="-1"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="button_keypad_small"><o r="1,0,0,0,1,0,0,0,1" sc="5" hold_duration="1"><vp x="-5" y="2" z="3"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="microprocessor"><o r="0,0,1,0,1,0,-1,0,0" sc="46"><microprocessor_definition name="Jammer" width="5" length="3" id_counter="241" id_counter_node="21"><nodes><n id="2" component_id="6"><node label="Freq" type="1"><position x="1" z="1"/></node></n><n id="3" component_id="8"><node label="Signal strength" mode="1" type="1"><position z="1"/></node></n><n id="4" component_id="11"><node label="Jammed composite" type="5"><position x="1"/></node></n><n id="7" component_id="29"><node label="Keyboard (0=off)" mode="1" type="1" description="When radio mode is on you can choose desired freq"><position x="2"/></node></n><n id="8" component_id="39"><node label="Limit (optional)" mode="1" type="1" description="You can use this node to limit freq or use 'property number'"><position x="2" z="1"/></node></n><n id="9" component_id="49"><node label="Video output" type="6"><position x="3" z="1"/></node></n><n id="10" component_id="51"><node label="From monitor" mode="1" type="5"><position x="3"/></node></n><n id="15" component_id="82"><node label="Transmit"><position x="4" z="1"/></node></n><n id="16" component_id="96"><node label="Recv" mode="1" type="7"><position z="2"/></node></n><n id="17" component_id="98"><node label="Send" type="7"><position x="1" z="2"/></node></n><n id="18" component_id="101"><node label="Input" mode="1" type="7"><position x="2" z="2"/></node></n><n id="19" component_id="105"><node label="Output" type="7"><position x="3" z="2"/></node></n><n id="20" component_id="112"><node label="Micro(optional)"><position x="4"/></node></n></nodes><group><data type="-1696350757"><inputs/><outputs/></data><components><c type="56"><object id="12" script="B=false
+Freq=0
+function onTick()
+On=input.getBool(1)
+
+if On then for ch=1,32 do output.setNumber(ch,math.random(-10000,10000)) b=math.random(0,1) if b==0 then B=false else B=true end output.setBool(ch,B) end end
+end
+"><pos x="-2" y="-1.5"/><in1 component_id="14"/></object></c><c type="53"><object id="13"><pos x="-0.5" y="-1.75"/><in1 component_id="12"/><in3 component_id="62"/></object></c><c type="41"><object id="14" count="1"><pos x="-3.5" y="-1.5"/><in1 component_id="62"/></object></c><c type="37"><object id="16" m="1"><pos x="-4.75" y="-3.75"/><in1 component_id="62"/><in3 component_id="129"/><r text="-1" value="-1"/><i text="1" value="1"/><min text="-1" value="-1"/><max text="9999" value="9999"/></object></c><c type="2"><object id="24"><pos x="-9.25" y="-4.25"/><in1 component_id="25"/><in2 component_id="34"/></object></c><c><object id="25"><pos x="-10.75" y="-4"/><in1 component_id="62"/></object></c><c type="12"><object id="30"><pos x="-4.75" y="-5.25"/><in1 component_id="124"/><min text="0"/><max text="0"/></object></c><c><object id="31"><pos x="-3.25" y="-5.25"/><in1 component_id="30"/></object></c><c type="22"><object id="32"><pos x="-1.75" y="-5.25"/><in1 component_id="124"/><in2 component_id="36"/><in3 component_id="31"/></object></c><c type="34"><object id="33" n="Limit"><pos x="-10.75" y="-4.75"/><v text="100" value="100"/></object></c><c type="17"><object id="34"><pos x="-7.75" y="-4.75"/><in1 component_id="16"/><in2 component_id="40"/></object></c><c type="11"><object id="36"><pos x="-3.25" y="-3.25"/><in1 component_id="16"/><min text="0"/><max text="9999" value="9999"/></object></c><c type="12"><object id="37"><pos x="-10.75" y="-5.25"/><in1 component_id="39"/><min text="0"/><max text="0"/></object></c><c type="22"><object id="40"><pos x="-9.25" y="-5.25"/><in1 component_id="33"/><in2 component_id="39"/><in3 component_id="37"/></object></c><c type="56"><object id="42" script='s=screen
+
+ssC=screen.setColor
+sdL=screen.drawLine
+sdR=screen.drawRect
+sdRF=screen.drawRectF
+sdT=screen.drawText
+sdTB=screen.drawTextBox
+sdC=screen.drawCircle
+
+igN=input.getNumber
+igB=input.getBool
+sf=string.format
+pgN=property.getNumber
+pgB=property.getBool
+
+osN=output.setNumber
+osB=output.setBool
+
+c1=4.112903225806452
+c2=&apos;-_-&apos;
+ARL=0
+ww=0
+st=0
+--Lev==0-62,h1=26,h2=30
+function COL(Lev,h1,h2,const1,const2,const3,r,g,b,k1,k2,k3,d) ssC(r+(Lev*const1)*k1,g+(Lev*const2)*k2,b+(Lev*const3)*k3,d) sdL(0+Lev,h1,0+Lev,h2) end
+
+function onTick()
+R=pgN("R")
+G=pgN("G")
+B=pgN("B")
+
+BG=pgB("Background gradient")
+
+Freq=igN(1)
+Ss=igN(2)
+inputX=igN(3)
+inputY=igN(4)
+DD=igN(5)
+AP=igN(6)
+K1=igN(7)
+K2=igN(8)
+K3=igN(9)
+K4=igN(10)
+K5=igN(11)
+K6=igN(12)
+
+Onb=igB(5)
+FrSsb=igB(6)
+TMb=igB(7)
+SNb=igB(8)
+
+isPressed=igB(1)
+
+On=isPressed and AP==0 and PIR(inputX,inputY,1,1,6,6)
+FrSs=isPressed and AP==0 and PIR(inputX,inputY,1,7,6,6)
+TM=isPressed and AP==0 and PIR(inputX,inputY,1,13,6,6)
+PTTb=isPressed and AP==0 and TMb and PIR(inputX,inputY,1,19,6,6)
+
+--ARb=isPressed and PIR(inputX,inputY,w-8,1,6,6)
+--ALb=isPressed and PIR(inputX,inputY,w-14,1,6,6)
+
+if isPressed and AP==1 and PIR(inputX,inputY,1,7,6,6) then st=0 end
+if isPressed and AP==1 and PIR(inputX,inputY,1,13,6,6) then st=1 end
+if isPressed and AP==1 and PIR(inputX,inputY,1,19,6,6) then st=2 end
+if isPressed and AP==1 and PIR(inputX,inputY,27,7,6,6) then st=3 end
+if isPressed and AP==1 and PIR(inputX,inputY,27,13,6,6) then st=4 end
+if isPressed and AP==1 and PIR(inputX,inputY,27,19,6,6) then st=5 end
+SN=isPressed and AP==1 and PIR(inputX,inputY,w-11,7,6,6)
+
+--if st==0 then K1=K elseif st==1 then K2=K elseif st==2 then K3=K elseif st==3 then K4=K elseif st==4 then K5=K elseif st==5 then K6=K end
+
+osB(1,On)
+osB(2,FrSs)
+osB(3,TM)
+osB(4,PTTb)
+--osB(5,ARb)
+--osB(6,ALb)
+osB(7,SN)
+
+osN(1,K1)
+osN(2,K2)
+osN(3,K3)
+osN(4,K4)
+osN(5,K5)
+osN(6,K6)
+
+osN(7,st)
+
+end
+
+function PIR(x,y,rectX,rectY,rectW,rectH)
+	return x&gt;rectX and y&gt;rectY and x&lt;rectX+rectW and y&lt;rectY+rectH
+end
+
+function onDraw()
+w=s.getWidth()
+h=s.getHeight()
+
+ssC(R,G,B,70)
+sdRF(0,0,w,h)
+ssC(R,G,B)
+sdR(0,0,w-1,h-1)
+sdL(0,h-6,w,h-6)
+
+if BG then for b=1,62 do COL(b,1,26,R/62,G/62,B/62,R,G,B,-1,-1,-1,70) end end
+
+--
+ssC(R,G,B,100)
+--sdRF(w-7,2,5,5)
+--sdRF(w-13,2,5,5)
+ssC(R,G,B,0)
+sdT(w-6,2,&apos;&gt;&apos;)
+sdRF(w-6,3,2,3)
+sdT(w-12,2,&apos;&lt;&apos;)
+sdRF(w-11,3,2,3)
+--
+
+--
+if AP==0 then ww=0 else ww=w end
+if PTTb then ssC(R,G,B) else ssC(R,G,B,100) end
+sdRF(2-ww,20,5,5) sdT(8-ww,20,&apos;PTT&apos;)
+
+if TMb then ssC(R,G,B) else ssC(R,G,B,100) end
+sdRF(2-ww,14,5,5) sdT(8-ww,14,&apos;RADIO MODE&apos;) 
+
+if FrSsb then ssC(R,G,B) sdRF(2-ww,8,5,5) sdT(8-ww,8,&apos;SGNL:&apos;) sdTB(w-27-ww,8,25,5,sf("%.0fpc",Ss*100),1,0) else ssC(R,G,B,100) sdRF(2-ww,8,5,5) ssC(R,G,B) sdT(8-ww,8,&apos;FREQ:&apos;) sdTB(w-27-ww,8,25,5,sf("%.0f",Freq),1,0) end
+
+if Onb and TMb==false then ssC(R,G,B) elseif TMb and Onb then ssC(115,0,0) else ssC(R,G,B,100) end
+sdRF(2-ww,2,5,5) sdT(8-ww,2,&apos;ON&apos;)
+--
+
+--
+ssC(R,G,B,100)
+if TMb then for a=1,Ss*62 do COL(a,30,26,c1,c1,0,255,0,0,-1,1,0,DD) end end
+--
+
+--
+if AP==1 then
+ssC(R,G,B)
+sdT(2,2,&apos;WHITELIST&apos;)
+ssC(R,G,B,100)
+if st==0 then ssC(R,G,B) else ssC(R,G,B,100) end
+sdRF(2,8,5,5) sdTB(7,8,20,5,sf("%.0f",K1),1,0)
+if st==1 then ssC(R,G,B) else ssC(R,G,B,100) end
+sdRF(2,14,5,5) sdTB(7,14,20,5,sf("%.0f",K2),1,0)
+if st==2 then ssC(R,G,B) else ssC(R,G,B,100) end
+sdRF(2,20,5,5) sdTB(7,20,20,5,sf("%.0f",K3),1,0)
+if st==3 then ssC(R,G,B) else ssC(R,G,B,100) end
+sdRF(28,8,5,5) sdTB(33,8,20,5,sf("%.0f",K4),1,0)
+if st==4 then ssC(R,G,B) else ssC(R,G,B,100) end
+sdRF(28,14,5,5) sdTB(33,14,20,5,sf("%.0f",K5),1,0)
+if st==5 then ssC(R,G,B) else ssC(R,G,B,100) end
+sdRF(28,20,5,5) sdTB(33,20,20,5,sf("%.0f",K6),1,0)
+if SNb then ssC(R,G,B,200) else ssC(R,G,B,150) end
+sdRF(w-10,8,5,5)
+end
+end'><pos x="-4.25" y="1.75"/><in1 component_id="46"/></object></c><c type="40"><object id="45" count="12"><pos x="-7.25" y="-1"/><inc component_id="51"/><in1 component_id="108"/><in2 component_id="8"/><in3/><in4/><in5 component_id="119"/><in6 component_id="128"/><in7 component_id="202"/><in8 component_id="203"/><in9 component_id="204"/><in10 component_id="205"/><in11 component_id="206"/><in12 component_id="207"/></object></c><c type="41"><object id="46" count="5" offset="4"><pos x="-5.75" y="0.75"/><inc component_id="45"/><in1 component_id="62"/><in2 component_id="80"/><in3 component_id="84"/><in4 component_id="200"/><in5/></object></c><c type="19"><object id="52" name="R"><pos x="-17.75" y="-6.25"/><min text="0"/><max text="255" value="255"/><int text="1" value="1"/><v text="232" value="232"/></object></c><c type="19"><object id="53" name="G"><pos x="-17.75" y="-6.75"/><min text="0"/><max text="255" value="255"/><int text="1" value="1"/><v text="171" value="171"/></object></c><c type="19"><object id="54" name="B"><pos x="-17.75" y="-7.25"/><min text="0"/><max text="255" value="255"/><int text="1" value="1"/><v text="116" value="116"/></object></c><c type="29"><object id="61"><pos x="-2.75" y="2"/><in1 component_id="42"/></object></c><c type="28"><object id="62"><pos x="-1.25" y="2"/><in1 component_id="61"/></object></c><c type="2"><object id="63"><pos x="-7.75" y="-4"/><in1 component_id="64"/><in2 component_id="24"/></object></c><c type="12"><object id="64"><pos x="-9.25" y="-3.75"/><in1 component_id="16"/><min text="9999" value="9999"/><max text="9999" value="9999"/></object></c><c type="29"><object id="79" i="1"><pos x="-2.75" y="1.75"/><in1 component_id="42"/></object></c><c type="28"><object id="80"><pos x="-1.25" y="1.75"/><in1 component_id="79"/></object></c><c type="29"><object id="83" i="2"><pos x="-2.75" y="1.5"/><in1 component_id="42"/></object></c><c type="28"><object id="84"><pos x="-1.25" y="1.5"/><in1 component_id="83"/></object></c><c type="29"><object id="86" i="3"><pos x="-2.75" y="1.25"/><in1 component_id="42"/></object></c><c><object id="93"><pos x="0.5" y="1.75"/><in1 component_id="84"/></object></c><c type="59"><object id="106"><pos x="5.75" y="-0.5"/><in1 component_id="96"/><in3 component_id="84"/></object></c><c type="59"><object id="107"><pos x="5.75" y="-1.5"/><in1 component_id="101"/><in3 component_id="113"/></object></c><c type="22"><object id="108"><pos x="-0.25" y="-5.25"/><in1 component_id="29"/><in2 component_id="32"/><in3 component_id="84"/></object></c><c type="2"><object id="109"><pos x="2" y="1.25"/><in1 component_id="93"/><in2 component_id="110"/></object></c><c type="1"><object id="110"><pos x="0.5" y="1"/><in1 component_id="84"/><in2 component_id="86"/></object></c><c type="1"><object id="113"><pos x="4.25" y="-1.75"/><in1 component_id="84"/><in2 component_id="86"/></object></c><c type="33"><object id="117" n="Background gradient" on="On" off="Off" v="true"><pos x="-17.75" y="-5.75"/></object></c><c type="2"><object id="118"><pos x="-6.25" y="-4"/><in1 component_id="63"/><in2 component_id="31"/></object></c><c type="37"><object id="119" m="1"><pos x="0.75" y="-3.75"/><in1 component_id="120"/><in3 component_id="109"/><r text="0"/><i text="15" value="15"/><min text="0"/><max text="255" value="255"/></object></c><c><object id="120"><pos x="0.75" y="-2.25"/><in1 component_id="109"/></object></c><c type="22"><object id="124"><pos x="-4.75" y="-6.25"/><in1 component_id="29"/><in3 component_id="125"/></object></c><c><object id="125"><pos x="-6.25" y="-6.25"/><in1 component_id="151"/></object></c><c type="29"><object id="126" i="4"><pos x="-2.75" y="1"/><in1 component_id="42"/></object></c><c type="29"><object id="127" i="5"><pos x="-2.75" y="0.75"/><in1 component_id="42"/></object></c><c type="37"><object id="128" m="1"><pos x="-4" y="-0.5"/><in1 component_id="126"/><in2 component_id="127"/><r text="0"/><i text="1" value="1"/><min text="0"/><max text="1" value="1"/></object></c><c type="2"><object id="129"><pos x="-6.25" y="-3"/><in1 component_id="130"/><in2 component_id="118"/></object></c><c type="12"><object id="130"><pos x="-6.25" y="-2.25"/><in1 component_id="128"/><min text="1" value="1"/><max text="1" value="1"/></object></c><c type="12"><object id="151"><pos x="-7.75" y="-6.25"/><in1 component_id="128"/><min text="1" value="1"/><max text="1" value="1"/></object></c><c type="31"><object id="153" i="6"><pos x="-10.75" y="1.75"/><in1 component_id="42"/></object></c><c type="31"><object id="171" i="6"><pos x="-2.75" y="2.75"/><in1 component_id="42"/></object></c><c type="12"><object id="174"><pos x="-15.75" y="5"/><in1 component_id="171"/><min text="0"/><max text="0"/></object></c><c type="22"><object id="176"><pos x="-21" y="1"/><in1 component_id="29"/><in3 component_id="151"/></object></c><c type="12"><object id="180"><pos x="-15.75" y="4"/><in1 component_id="171"/><min text="1" value="1"/><max text="1" value="1"/></object></c><c type="12"><object id="183"><pos x="-15.75" y="3"/><in1 component_id="171"/><min text="2" value="2"/><max text="2" value="2"/></object></c><c type="12"><object id="186"><pos x="-15.75" y="2"/><in1 component_id="171"/><min text="3" value="3"/><max text="3" value="3"/></object></c><c type="12"><object id="189"><pos x="-15.75" y="1"/><in1 component_id="171"/><min text="4" value="4"/><max text="4" value="4"/></object></c><c type="12"><object id="192"><pos x="-15.75"/><in1 component_id="171"/><min text="5" value="5"/><max text="5" value="5"/></object></c><c type="29"><object id="200" i="6"><pos x="-2.75" y="0.5"/><in1 component_id="42"/></object></c><c type="13"><object id="202"><pos x="-14.25" y="4.5"/><in1 component_id="236"/><in3 component_id="176"/><r text="0"/></object></c><c type="13"><object id="203"><pos x="-14.25" y="3.5"/><in1 component_id="237"/><in3 component_id="176"/><r text="0"/></object></c><c type="13"><object id="204"><pos x="-14.25" y="2.5"/><in1 component_id="238"/><in3 component_id="176"/><r text="0"/></object></c><c type="13"><object id="205"><pos x="-14.25" y="1.5"/><in1 component_id="239"/><in3 component_id="176"/><r text="0"/></object></c><c type="13"><object id="206"><pos x="-14.25" y="0.5"/><in1 component_id="240"/><in3 component_id="176"/><r text="0"/></object></c><c type="13"><object id="207"><pos x="-14.25" y="-0.5"/><in1 component_id="241"/><in3 component_id="176"/><r text="0"/></object></c><c type="1"><object id="209"><pos x="2" y="6.75"/><in1 component_id="62"/><in2 component_id="229"/></object></c><c type="42"><object id="212"><pos x="-4" y="9"/><in1 component_id="202"/><in2 component_id="108"/><e text="0.0001" value="0.0001"/></object></c><c type="42"><object id="214"><pos x="-4" y="8.25"/><in1 component_id="203"/><in2 component_id="108"/><e text="0.0001" value="0.0001"/></object></c><c type="42"><object id="216"><pos x="-4" y="7.5"/><in1 component_id="204"/><in2 component_id="108"/><e text="0.0001" value="0.0001"/></object></c><c type="42"><object id="218"><pos x="-4" y="6.75"/><in1 component_id="205"/><in2 component_id="108"/><e text="0.0001" value="0.0001"/></object></c><c type="42"><object id="220"><pos x="-4" y="6"/><in1 component_id="206"/><in2 component_id="108"/><e text="0.0001" value="0.0001"/></object></c><c type="42"><object id="222"><pos x="-4" y="5.25"/><in1 component_id="207"/><in2 component_id="108"/><e text="0.0001" value="0.0001"/></object></c><c type="1"><object id="223"><pos x="-2.5" y="8.75"/><in1 component_id="212"/><in2 component_id="214"/></object></c><c type="1"><object id="224"><pos x="-2.5" y="7.25"/><in1 component_id="216"/><in2 component_id="218"/></object></c><c type="1"><object id="225"><pos x="-2.5" y="5.75"/><in1 component_id="220"/><in2 component_id="222"/></object></c><c type="1"><object id="226"><pos x="-1" y="8"/><in1 component_id="223"/><in2 component_id="224"/></object></c><c type="1"><object id="228"><pos x="-1" y="6.5"/><in1 component_id="226"/><in2 component_id="225"/></object></c><c><object id="229"><pos x="0.5" y="6.75"/><in1 component_id="228"/></object></c><c type="1"><object id="236"><pos x="-12.75" y="4.75"/><in1 component_id="200"/><in2 component_id="174"/></object></c><c type="1"><object id="237"><pos x="-12.75" y="3.75"/><in1 component_id="200"/><in2 component_id="180"/></object></c><c type="1"><object id="238"><pos x="-12.75" y="2.75"/><in1 component_id="200"/><in2 component_id="183"/></object></c><c type="1"><object id="239"><pos x="-12.75" y="1.75"/><in1 component_id="200"/><in2 component_id="186"/></object></c><c type="1"><object id="240"><pos x="-12.75" y="0.75"/><in1 component_id="200"/><in2 component_id="189"/></object></c><c type="1"><object id="241"><pos x="-12.75" y="-0.25"/><in1 component_id="200"/><in2 component_id="192"/></object></c></components><components_bridge><c type="3"><object id="6"><pos x="1.25" y="-4.75"/><in1 component_id="108"/></object></c><c type="2"><object id="8"><pos x="-8.75" y="1.5"/></object></c><c type="5"><object id="11"><pos x="1" y="-1.25"/><in1 component_id="13"/></object></c><c type="2"><object id="29"><pos x="-6.25" y="-5.25"/></object></c><c type="2"><object id="39"><pos x="-12.25" y="-5"/></object></c><c type="7"><object id="49"><pos x="-1.25" y="3.5"/><in1 component_id="42" node_index="1"/></object></c><c type="4"><object id="51"><pos x="-8.75" y="2"/></object></c><c type="1"><object id="82"><pos x="3.5" y="1.5"/><in1 component_id="109"/></object></c><c type="8"><object id="96"><pos x="4.25"/></object></c><c type="9"><object id="98"><pos x="7.25" y="-1"/><in1 component_id="107"/></object></c><c type="8"><object id="101"><pos x="4.25" y="-1"/></object></c><c type="9"><object id="105"><pos x="7.25"/><in1 component_id="106"/></object></c><c type="1"><object id="112"><pos x="-1.25" y="0.5"/><in1 component_id="86"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="-4" y="1"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c></components></body></bodies><logic_node_links><logic_node_link><voxel_pos_0 x="-1" y="1"/><voxel_pos_1 x="-2" y="5" z="4"/></logic_node_link><logic_node_link type="6"><voxel_pos_0 x="-5" y="1" z="3"/><voxel_pos_1 x="-2" y="5" z="4"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="-4" y="2" z="3"/><voxel_pos_1 x="-4" y="1" z="2"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="-5" y="1" z="1"/><voxel_pos_1 y="2"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="-4" y="1" z="1"/><voxel_pos_1 y="1"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="-2" y="5" z="4"/><voxel_pos_1 x="-4" y="1" z="3"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 y="3"/><voxel_pos_1 x="-5" y="1"/></logic_node_link><logic_node_link><voxel_pos_0 x="-5" y="1" z="4"/><voxel_pos_1 y="1"/></logic_node_link><logic_node_link type="7"><voxel_pos_0 x="-6" y="1" z="3"/><voxel_pos_1 x="-5" y="2" z="4"/></logic_node_link><logic_node_link type="7"><voxel_pos_0 x="-4" y="2" z="4"/><voxel_pos_1 x="-6" y="1" z="2"/></logic_node_link><logic_node_link type="7"><voxel_pos_0 x="-6" y="1" z="1"/><voxel_pos_1 y="1"/></logic_node_link><logic_node_link type="7"><voxel_pos_0 y="2"/><voxel_pos_1 x="-6" y="1"/></logic_node_link><logic_node_link><voxel_pos_0 x="-4" y="1" z="4"/><voxel_pos_1 x="-4" y="2" z="4"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="-5" y="2" z="3"/><voxel_pos_1 x="-5" y="1" z="2"/></logic_node_link></logic_node_links></vehicle>

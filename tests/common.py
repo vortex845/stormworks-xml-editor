@@ -20,7 +20,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 if os.name == "nt":
     # Невидимые окна сами не находят шрифты Windows
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ["WINDIR"], "Fonts"))
-# Приложение ищет form.ui и assets в текущей папке
+# В форме и стилях пути к изображениям указаны от корня проекта
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT))
 
@@ -28,7 +28,7 @@ import PySide6  # noqa: E402
 from PySide6 import QtUiTools  # noqa: E402
 from PySide6.QtCore import QEvent, QSettings, Qt  # noqa: E402
 from PySide6.QtWidgets import (  # noqa: E402
-    QApplication, QFileDialog, QMainWindow, QMessageBox, QPushButton,
+    QApplication, QCheckBox, QFileDialog, QMainWindow, QPushButton,
 )
 
 
@@ -50,13 +50,14 @@ app = QApplication.instance() or QApplication([])
 with mock.patch.object(QtUiTools, "loadUiType", load_ui_type):
     import mainwindow  # noqa: E402
 import settingswindow  # noqa: E402
+import ui_design  # noqa: E402
 from locales import TEXTS  # noqa: E402
 
 # Если assets вложена дважды (assets/assets), окно всё равно можно проверить.
 # На саму вложенность указывает тест test_resources_are_in_place.
 RESOURCES = ROOT if (ROOT / "assets/styles/main.qss").exists() else ROOT / "assets"
 os.chdir(RESOURCES)
-mainwindow.resource_path = lambda path: str(RESOURCES / path)
+ui_design.resource_path = lambda path: str(RESOURCES / path)
 
 IDENTITY = "1,0,0,0,1,0,0,0,1"
 
@@ -117,7 +118,7 @@ class WindowTestCase(TempFolderTestCase):
         # Окна сообщений не показываем: запоминаем текст и нажимаем кнопку
         self.messages = []
         self.accept_question = False
-        self.patch(QMessageBox, "exec", lambda box: self.answer_message(box))
+        self.patch(ui_design.WarningDialog, "exec", lambda box: self.answer_message(box))
 
         self.settings_path = str(self.temp / "settings.ini")
         self.settings = QSettings(self.settings_path, QSettings.IniFormat)
@@ -137,11 +138,14 @@ class WindowTestCase(TempFolderTestCase):
         app.sendPostedEvents(window, QEvent.DeferredDelete)
 
     def answer_message(self, box):
-        self.messages.append(box.text())
-        accept = [b for b in box.buttons() if box.buttonRole(b) == QMessageBox.AcceptRole]
-        button = accept[0] if accept and self.accept_question else box.defaultButton()
-        (button or box.buttons()[0]).click()
-        return 0
+        self.messages.append(box.message.toPlainText())
+        confirm = box.findChild(QPushButton, "btnConfirmWarning")
+        if confirm:
+            button = confirm if self.accept_question else box.findChild(QPushButton, "btnCancelWarning")
+        else:
+            button = box.findChild(QPushButton, "btnDismissWarning")
+        button.click()
+        return box.result()
 
     # --- Файлы
 
@@ -165,9 +169,9 @@ class WindowTestCase(TempFolderTestCase):
         """Кладёт постройку в папку, открывает её и при необходимости выбирает объект."""
         path = self.write(name, data)
         self.open_folder()
-        self.select(self.window.listWidget, name)
+        self.select(self.window.vehicleList, name)
         if target is not None:
-            self.select(self.window.listWidget_2, target)
+            self.select(self.window.objectList, target)
         return path
 
     def select(self, list_widget, text):
@@ -180,7 +184,7 @@ class WindowTestCase(TempFolderTestCase):
         for index, value in (matrix or {}).items():
             self.window.matrix_edits[index].setText(value)
         for index, value in (wheel or {}).items():
-            self.window.add_edits[index].setText(value)
+            self.window.wheel_edits[index].setText(value)
         self.window.btnSaveMatrix.click()
 
     def use_settings(self, action):
@@ -191,6 +195,16 @@ class WindowTestCase(TempFolderTestCase):
 
         with mock.patch.object(settingswindow.SettingsWindow, "exec", run):
             self.window.open_settings()
+
+    def set_hide_similar(self, checked):
+        """Меняет флажок через диалог фильтра и применяет выбор."""
+        def run(dialog):
+            dialog.findChild(QCheckBox, "hideSimilarCheckBox").setChecked(checked)
+            dialog.findChild(QPushButton, "btnApplyFilter").click()
+            return dialog.result()
+
+        with mock.patch.object(mainwindow.FilterWindow, "exec", run):
+            self.window.btnFilter.click()
 
     def press(self, dialog, key):
         text = TEXTS[self.window.current_lang][key]
@@ -204,7 +218,7 @@ class WindowTestCase(TempFolderTestCase):
         return [item.text() for item in items if not (only_shown and item.isHidden())]
 
     def objects(self):
-        return self.rows(self.window.listWidget_2)
+        return self.rows(self.window.objectList)
 
     def matrix(self):
         return [edit.text() for edit in self.window.matrix_edits]

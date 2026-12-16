@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="260"
+   height="185"
+   viewBox="0 0 260 185"
+   version="1.1"
+   id="svg23"
+   sodipodi:docname="home-cube.svg"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview23"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="4"
+     inkscape:cx="114.375"
+     inkscape:cy="136.125"
+     inkscape:window-width="1833"
+     inkscape:window-height="1057"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg23" />
+  <title
+     id="title1">XML — растяжение куба вдоль одной оси</title>
+  <defs
+     id="defs6">
+    <linearGradient
+       id="top"
+       x1="0"
+       x2="0.8"
+       y1="0"
+       y2="1">
+      <stop
+         stop-color="#FFFFFF"
+         id="stop1" />
+      <stop
+         offset="1"
+         stop-color="#DCF1E2"
+         id="stop2" />
+    </linearGradient>
+    <linearGradient
+       id="side"
+       x1="0"
+       x2="0.6"
+       y1="0"
+       y2="1">
+      <stop
+         stop-color="#A3E6C2"
+         id="stop3" />
+      <stop
+         offset="1"
+         stop-color="#60B68A"
+         id="stop4" />
+    </linearGradient>
+    <linearGradient
+       id="front"
+       x1="0"
+       x2="1"
+       y1="0"
+       y2="1">
+      <stop
+         stop-color="#307954"
+         id="stop5" />
+      <stop
+         offset="1"
+         stop-color="#1D513C"
+         id="stop6" />
+    </linearGradient>
+    <path
+       id="grid"
+       d="M12 95 109 49 M8 119 152 51 M16 137 193 54 M43 146 231 58 M79 151 252 70 M117 155 246 94 M163 154 236 120" />
+    <rect
+       id="handle"
+       x="-3"
+       y="-3"
+       width="6"
+       height="6"
+       rx="1"
+       stroke="#28664A"
+       stroke-width="1.6"
+       fill="#FFFFFF" />
+    <g
+       id="pull"
+       fill="none"
+       stroke="#1D563F"
+       stroke-width="2.6"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+      <path
+         d="M0 0 37-17.4 M26-21 37-17.4 33-6.5"
+         id="path6" />
+      <circle
+         r="3"
+         fill="#FFFFFF"
+         stroke-width="2"
+         id="circle6" />
+    </g>
+    <linearGradient
+       id="top-0"
+       x1="55.425782"
+       x2="110.85132"
+       y1="59.178351"
+       y2="128.46027"
+       gradientTransform="scale(1.443374,0.69282111)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#FFFFFF"
+         id="stop1-9" />
+      <stop
+         offset="1"
+         stop-color="#DCF1E2"
+         id="stop2-4" />
+    </linearGradient>
+    <linearGradient
+       id="front-8"
+       x1="100.82009"
+       x2="165.0929"
+       y1="50.783573"
+       y2="115.05638"
+       gradientTransform="matrix(0.79349261,0,0,1.2602512,4.75,65)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         stop-color="#307954"
+         id="stop5-8" />
+      <stop
+         offset="1"
+         stop-color="#1D513C"
+         id="stop6-2" />
+    </linearGradient>
+  </defs>
+  <g
+     fill="none"
+     stroke="#347656"
+     stroke-width="1.6"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-dasharray="4.5, 4"
+     id="g10-2"
+     style="stroke-linecap:round">
+    <path
+       style="display:inline;stroke-linecap:round"
+       d="M 23,148 81,121"
+       id="path15-2" />
+  </g>
+  <use
+     xlink:href="#pull"
+     transform="translate(212,52.068966)"
+     id="use22" />
+  <g
+     fill="none"
+     stroke="#335340"
+     stroke-width="0.8"
+     opacity=".14"
+     id="g7">
+    <use
+       xlink:href="#grid"
+       id="use6" />
+    <use
+       xlink:href="#grid"
+       transform="translate(260 0) scale(-1 1)"
+       id="use7" />
+  </g>
+  <path
+     fill="#233F32"
+     opacity=".1"
+     d="M76 128 130 102 184 128 130 154Z"
+     id="path7" />
+  <!-- Рёбра вытянутой формы параллельны исходным рёбрам куба. -->
+  <g
+     fill="none"
+     stroke="#347656"
+     stroke-width="1.6"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-dasharray="4.5, 4"
+     id="g5"
+     style="display:inline;stroke-linecap:round">
+    <path
+       style="display:inline;stroke-linecap:round"
+       d="M 130,97 188,70 V 14"
+       id="path3" />
+    <path
+       d="m 130,42 58,-28 49,23 v 56 l -58,28 m 0,-56 58,-28"
+       id="path9-1"
+       style="display:inline;stroke-linecap:round" />
+  </g>
+  <!-- Единственный исходный куб. -->
+  <g
+     stroke="#203E31"
+     stroke-width="2"
+     stroke-linejoin="round"
+     id="g13">
+    <path
+       d="M81 65 130 42 179 65 130 88Z"
+       fill="url(#top)"
+       id="path11" />
+    <path
+       d="M130 88 179 65V121L130 144Z"
+       fill="url(#side)"
+       id="path12"
+       style="fill:#a3e6c2;fill-opacity:1" />
+    <path
+       d="m 81,65 49,23 v 56 L 81,121 Z"
+       fill="url(#front)"
+       id="path13"
+       style="display:inline" />
+  </g>
+  <g
+     fill="none"
+     stroke="#347656"
+     stroke-width="1.6"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     stroke-dasharray="4.5 4"
+     id="g10"
+     style="stroke-linecap:round">
+    <path
+       style="display:inline;stroke-linecap:round"
+       d="m 188,70 49,23"
+       id="path1" />
+    <path
+       style="display:none;stroke-linecap:round"
+       d="M 130,97 188,70 V 14"
+       id="path8" />
+    <path
+       d="m 130,42 58,-28 49,23 v 56 l -58,28 m 0,-56 58,-28"
+       id="path9"
+       style="display:none;stroke-linecap:round" />
+    <path
+       style="display:none;stroke-linecap:round"
+       d="M 23,148 81,121"
+       id="path15" />
+    <path
+       style="display:inline;stroke-linecap:round"
+       d="m 23,92 49,23 v 56"
+       id="path14" />
+    <path
+       id="path5"
+       style="display:inline;stroke-linecap:round"
+       d="M 81,65 23,92 v 56 l 49,23 58,-27" />
+    <path
+       style="display:inline;stroke-linecap:round"
+       d="M 72,115 130,88"
+       id="path10" />
+  </g>
+  <g
+     id="g1">
+    <use
+       xlink:href="#handle"
+       x="23"
+       y="92"
+       id="use15" />
+    <use
+       xlink:href="#handle"
+       x="72"
+       y="115"
+       id="use16" />
+    <use
+       xlink:href="#handle"
+       x="23"
+       y="148"
+       id="use17" />
+    <use
+       xlink:href="#handle"
+       x="72"
+       y="171"
+       id="use18" />
+    <use
+       xlink:href="#handle"
+       x="188"
+       y="14"
+       id="use19" />
+    <use
+       xlink:href="#handle"
+       x="237"
+       y="37"
+       id="use20" />
+    <use
+       xlink:href="#handle"
+       x="237"
+       y="93"
+       id="use21" />
+  </g>
+  <use
+     xlink:href="#pull"
+     transform="rotate(180,24,65.589041)"
+     id="use23" />
+  <circle
+     style="fill:#203e31;fill-opacity:1;stroke-width:0.806;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill markers"
+     id="path16"
+     cx="130.00536"
+     cy="144.01634"
+     r="0.90625" />
+</svg>

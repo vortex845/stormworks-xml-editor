@@ -1,0 +1,692 @@
+<?xml version="1.0" encoding="UTF-8"?><vehicle data_version="3" bodies_id="1740"><editor_placement_offset y="-4.5"/><authors/><bodies><body unique_id="1738"><components><c><o r="1,0,0,0,1,0,0,0,1" sc="6"/></c><c d="multibody_robotic_pivot_01_a" t="1"><o r="1,0,0,0,1,0,0,0,1" sc="21" gear_ratio="2" input_velocity="1"><vp y="1"/><logic_slots><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-6" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-6"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="1"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="5"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="2"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="3"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="4"/></o></c><c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="5"/></o></c><c d="microprocessor"><o r="1,0,0,0,1,0,0,0,1" sc="30"><microprocessor_definition name="All in One Radar" description="No description set." width="3" length="3" id_counter="300" id_counter_node="28"><nodes><n id="1" component_id="2"><node label="Scan Radar" mode="1" type="5"/></n><n id="4" component_id="40"><node label="Static Radar" mode="1" type="5"><position x="1"/></node></n><n id="5" component_id="42"><node label="Touchdata Radar screen" mode="1" type="5" description="If you used the camera method, connect the monitor you will use."><position x="2"/></node></n><n id="6" component_id="45"><node label="Radar Monitor" type="6" description="Only 3x3,use camera method"><position x="2" z="2"/></node></n><n id="8" component_id="51"><node label="GPS Output" type="5" description="x,y,z"><position x="1" z="2"/></node></n><n id="9" component_id="70"><node label="Radar rotation" mode="1" type="1" description="Scan radar"><position z="2"/></node></n><n id="16" component_id="167"><node label="Seat" mode="1" type="5" description="1:LockRadar,2:TargetLock,"><position x="2" z="1"/></node></n><n id="17" component_id="137"><node label="physics sensor" mode="1" type="5" description="put it under the radar"><position x="1" z="1"/></node></n><n id="24" component_id="249"><node label="EHCS weapon data" mode="1" type="5" description="only for distance bar."><position z="1"/></node></n><n id="26" component_id="283"><node label="Rotating map camera" mode="1" type="6" description="The input signal to be processed."><position z="3"/></node></n><n id="27" component_id="286"><node label="Rotating map camera pivot" type="1" description="Plus arrow clockwise"><position x="1" z="3"/></node></n><n id="28" component_id="295"><node label="Rotate Map" type="6" description="The input signal to be processed."><position x="2" z="3"/></node></n></nodes><group><data><inputs/><outputs/></data><components><c type="56"><object id="37" script='local tg={}
+w,h,W,H,p,pp,o,Tr,lt=48,96,90,84,360,1,1000,1,false
+K,M,V=-o,-o,-o
+I=input
+O=output
+P=property
+PN=P.getNumber
+IN=I.getNumber
+ON=O.setNumber
+IB=I.getBool
+OB=O.setBool
+Mt=math
+pi=Mt.pi*2
+Mf=Mt.floor
+Ma=Mt.abs
+Mc=Mt.cos
+Ms=Mt.sin
+S=screen
+Sc=S.setColor
+Sl=S.drawLine
+Sr=S.drawRect
+Scf=S.drawCircleF
+function onTick()
+ Mod=IB(9)
+ M1=IB(10)
+ M2=IB(11)
+ M3=IB(12)
+ M4=IB(13)
+ M5=IB(14)
+ pr=IB(15)
+ tr=IB(16)
+ lc=IB(17)and not ls
+ ls=IB(17)
+ if lc then lt=not lt end
+ r1=PN("Scan Radar Range")
+ R2=PN("Static Radar Range")
+ Y1=(p*PN("Scan Radar Fov Y"))
+ X1=p*PN("Scan Radar Fov X")/2
+ S1=p*(PN("Scan Radar Sweep")*2)+X1
+ SP=p*PN("Scan Radar Pitch angle")
+ Y2=(p*PN("Static Radar Fov Y"))
+ X2=(p*PN("Static Radar Fov X"))
+ S2=p*PN("Static Radar Pitch angle")
+ if tr then Tr=Tr+1 if Tr==9 then Tr=1 end end
+ if pr then pp=pp+1 if pp==8 then pp=1 end end
+ R1=r1/pp
+ for i=1,8 do --Radar Data
+     local Rng,Azm,Ele,TSD=IN(i*4-3),IN(i*4-2),IN(i*4-1),IN(i*4)
+     local qp,pq,fazm=(Rng/(R1/w))*Mc(Ele*pi),(Rng/(R2/W))*Mc(Ele*pi),Azm+(-0.25)
+     if(not Mod)and Rng&gt;0 and TSD==0 and R1&gt;Rng then
+         X,D,Px,Py=Mf((h/S1)*Azm*p),Mf(Rng/(R1/H)),qp*Mc(fazm*pi),qp*Ms(fazm*pi)
+         if M1 then Y=Mf((H/Y1)*Ele*p)else Y=Mf((h/Y1)*Ele*p)end
+         table.insert(tg,{X=X,Y=Y,D=D,l=120,T=TSD,Px=Px,Py=Py,r=Rng,x=Azm,y=Ele})
+     elseif Mod and Rng&gt;0 and TSD==0 and R2&gt;Rng then
+         X,D,Px,Py=Mf((h/X2)*Azm*p),Mf(Rng/(R2/h)),pq*Mc(fazm*pi),pq*Ms(fazm*pi)
+         if M1 then Y=Mf((H/Y2)*Ele*p)else Y=Mf((h/Y2)*Ele*p)end
+         tg[i]={X=X,Y=Y,D=D,l=120,T=TSD,Px=Px,Py=Py,r=Rng,x=Azm,y=Ele}
+     end
+ end
+ for i=#tg,1,-1 do
+     tg[i].l=tg[i].l-1
+     if tg[i].l&lt;=0 then
+         table.remove(tg,i)
+     end
+ end
+ if lt and #tg&gt;0 and k==0 then
+     local t=tg[Tr]
+     k,m,v,K,M,V=t.r,t.x,t.y,W-t.D,w+t.X,w-t.Y
+ elseif not lt then
+     k,m,v,K,M,V=0,0,0,-o,-o,-o
+ end
+ ON(1,k)
+ ON(2,m)
+ ON(3,v)
+ OB(2,Mod)
+ if(M1 or M2 or M3)then OB(1,true)else OB(1,false)end
+end
+function onDraw()
+ Sc(0,255,0)
+ for i=1,#tg do
+     local t=tg[i]
+     local x,y,d,px,py=w+t.X,w-t.Y,W-t.D,t.Px,t.Py
+     if M1 then--C
+         Sl(x+4,y,x-4,y)
+         if Tr==i and not lc then
+             Sl(x+6,y+2,x+6,y-2)
+             Sl(x-6,y+2,x-6,y-2)
+         end
+         Sr(M-6,V-2,12,4)
+         S.drawText(M-5,V+4,Mf(k/100)/10)
+     elseif M2 then--B
+         Sl(x+4,d,x-4,d)
+         if Tr==i and not lc then
+             Sl(x+6,d+2,x+6,d-2)
+             Sl(x-6,d+2,x-6,d-2)
+         end
+         Sr(M-6,K-2,12,4)
+         S.drawText(M-5,K+4,Mf(k/100)/10)
+     elseif M3 then--E
+         Sl(y+4,d,y-4,d)
+     elseif M4 or M5 then--SPPI &amp; PPI
+         if Mod and M5 then Scf(px+w,py+w,1)
+         elseif Mod then Scf(px+w,py+W,1)
+         else Scf(px+w,py+w,1)end
+     end
+ end
+end'><pos x="4.5" y="3.5"/><in1 component_id="56"/><in2 component_id="72" node_index="1"/></object></c><c type="53"><object id="54"><pos x="-1.75" y="3.25"/><in1 component_id="236"/><in2 component_id="2"/><in3 component_id="242"/></object></c><c type="41"><object id="56" count="9" offset="8"><pos x="-0.5" y="1.5"/><inc component_id="54"/><in1 component_id="242"/><in2 component_id="111"/><in3 component_id="112"/><in4 component_id="113"/><in5 component_id="114"/><in6 component_id="115"/><in7 component_id="108"/><in8 component_id="134"/><in9 component_id="220"/></object></c><c type="34"><object id="59" n="Scan Radar Fov X"><pos x="-8.25" y="3.75"/><v text="0.04" value="0.04"/></object></c><c type="34"><object id="60" n="Scan Radar Fov Y"><pos x="-8.25" y="3.5"/><v text="0.04" value="0.04"/></object></c><c type="58"><object id="61" n="Scan Degree" v="Sweep*360*2+1.8"><pos x="-8.25" y="3.25"/></object></c><c type="34"><object id="62" n="Scan Radar Sweep"><pos x="-8.25" y="3"/><v text="0.15" value="0.15"/></object></c><c type="34"><object id="63" n="Scan Radar Pitch angle"><pos x="-8.25" y="2.75"/><v text="0"/></object></c><c type="34"><object id="64" n="Scan Radar Range"><pos x="-8.25" y="2.5"/><v text="15000" value="15000"/></object></c><c type="34"><object id="65" n="Static Radar Fov Y"><pos x="-8.25" y="2.25"/><v text="0.06" value="0.06"/></object></c><c type="34"><object id="66" n="Static Radar Fov X"><pos x="-8.25" y="2"/><v text="0.06" value="0.06"/></object></c><c type="34"><object id="67" n="Static Radar Pitch angle"><pos x="-8.25" y="1.75"/><v text="0"/></object></c><c type="34"><object id="68" n="Static Radar Range"><pos x="-8.25" y="1.5"/><v text="6666" value="6666"/></object></c><c type="56"><object id="72" script='local w,h,H,p,b,W,X,Y,N=48,96,84,360,0,45,1,1,255
+I=input
+O=output
+P=property
+PN=P.getNumber
+IN=I.getNumber
+ON=O.setNumber
+IB=I.getBool
+OB=O.setBool
+M=math
+pi=M.pi*2
+Pi=M.pi/2
+Mf=M.floor
+Mm=M.fmod
+Mc=M.cos
+Ms=M.sin
+Mr=M.rad
+S=screen
+Sc=S.setColor
+Sl=S.drawLine
+St=S.drawText
+SC=S.drawCircle
+Sr=S.drawRect
+SR=S.drawRectF
+ST=S.drawTriangleF
+function onTick()
+    a=IN(1)*p
+    A=IN(1)*pi % (pi)
+    m=IN(2)
+    R1=IN(3)
+    trg=IN(4)
+    Mod=IB(1)
+    M1=IB(2)
+    M2=IB(3)
+    M3=IB(4)
+    M4=IB(5)
+    M5=IB(6)
+    G=IB(7)
+    Dp=PN("Radar Display")
+    R2=PN("Static Radar Range")
+    Y1=(p*PN("Scan Radar Fov Y"))
+    X1=p*PN("Scan Radar Fov X")/2
+    S1=p*(PN("Scan Radar Sweep")*2)+X1
+    SP=p*PN("Scan Radar Pitch angle")
+    Y2=(p*PN("Static Radar Fov Y"))
+    X2=(p*PN("Static Radar Fov X"))
+    S2=p*PN("Static Radar Pitch angle")
+    if not Mod then Ta=S1/2 else Ta=X2/2 end
+    if M1 or M2 or M3 then
+        if Mod then K,B,C=h/(X2/3),(Y2*2)/3,H/(R2/500)
+        else K,B,C=h/(S1/10),(Y1)/10,m end
+        if M1 then X,Y=K,H/B
+        elseif M2 then X,Y=K,C
+        elseif M3 then X,Y=h/B,C end
+        if Mm(h,X)&gt;0 then
+            if Mm(h,Mf(X)-1)==0 then x=Mf(X)-1
+            else for i=0,12 do if Mm(h,Mf(X)+i)==0 then x=Mf(X)+i break end end end
+        else x=X end
+        if Mm(h,Y)&gt;0 then
+            if Mm(h,Mf(Y)-1)==0 then y=Mf(Y)-1
+            else for i=0,12 do if Mm(h,Mf(Y)+i)==0 then y=Mf(Y)+i break end end end 
+        else y=Y end
+    end
+    if a&gt;b then b=a end c=(w/b)*a
+    k,l=w+(W)*Mc(A-(Pi)),w+(W)*Ms(A-(Pi))
+end
+function onDraw()
+ local AL,NA,j,o,z,e,n=M1 or M2 or M3,(M4 or M5),"/",1000,91,22,90
+ Sc(0,N,0)
+ if M1 then St(e,0,"C")
+ elseif M2 then St(e,0,"B")
+ elseif M3 then St(e,0,"E")end
+ if M4 then
+     local tX,tY=Mr(270-Ta),Mr(270+Ta)
+     if Mod then for i=0,2 do Sc(0,N,0,100)SC(w,h,n-22*i)end
+     else for i=0,2 do Sc(0,N,0,100)SC(w,w,46-22*i)end end
+     Sc(0,0,0)
+     if not Mod then
+     local X1,Y1,X2,Y2=w+W*Mc(tX),w+W*Ms(tX),w+W*Mc(tY),w+W*Ms(tY)
+     local x1,y1,x2,y2=w+H*Mc(tX),w+H*Ms(tX),w+H*Mc(tY),w+H*Ms(tY)
+     if Ta&lt;90 then
+         ST(0,0,x1,y1,0,w)
+         ST(h,0,x2,y2,h,w)
+         ST(0,w,x1,y1,w,w)
+         ST(w,w,x2,y2,h,w)
+         SR(0,w,h,w)
+     else
+         ST(0,h,x1,y2,w,h)
+         ST(w,h,x2,y2,h,h)
+         ST(x1,y1,w,h,w,w)
+         ST(w,w,w,h,x2,y2)
+         Sl(w,w,w,h)
+     end
+     Sc(0,N,0,50)
+     Sl(w,w,X1,Y1)
+     Sl(w,w,X2,Y2)
+     Sc(0,N,0,155)
+     Sl(w,w,k,l)
+     else
+     local x1,y1,x2,y2=w+n*Mc(tX),h+n*Ms(tX),w+n*Mc(tY),h+n*Ms(tY)
+     ST(0,h,x1,y1,w,h)
+     ST(h,h,x2,y2,w,h)
+     ST(0,0,0,h,x1,y1)
+     ST(h,0,h,h,x2,y2)
+     Sc(0,N,0,50)
+     Sl(w,h,x1,y1)
+     Sl(w,h,x2,y2)
+     end
+     Sc(0,N,0)
+     St(1,0,"S. PPI")
+ end
+ if M5 then
+     Sc(0,N,0,155)
+     Sl(w,w,k,l)
+     Sc(0,N,0)
+     St(1,0,"M. PPI")
+     for i=0,2 do
+         Sc(0,N,0,100)
+         SC(w,w,46-22*i)
+     end
+ end
+ if not Mod and AL then
+     Sc(0,N,0,155)
+     Sl(w+c,6,w+c,n)
+ end
+ Sc(0,n,0,n)
+ if G and AL then
+     for i=0,h-x do
+         if Mm(i,x)==0 then
+             Sl(i,6,i,n)
+         end
+     end
+     for i=6,n do
+         if Mm(i,y)==0 then
+             Sl(0,i,h,i)
+         end
+     end
+ elseif AL then
+     for i=6,n do
+         if Mm(i,y)==0 then
+             Sc(0,N,0)
+             Sl(0,i,4,i)
+             Sl(92,i,h,i)
+             Sc(0,h,0,h)
+             Sl(4,i,92,i)
+         end
+     end
+ end
+ Sc(0,N,0)
+ St(70,0,"Rng")
+ if Mod then
+     St(77,z,"trg")
+     St(92,z,trg)
+     f,F,v,s=Mf(X2/2),Mf(Y2/2),Mf(R2/o),S2
+ else
+     f,F,v,s=Mf(Ta),Mf(Y1/2),Mf(R1/o),SP
+ end
+ if not NA then
+     St(1,0,"Mode")
+     Sr(0,6,95,H)
+     St(86,0,v)
+     St(46,0,j)
+     St(14,z,j)
+     St(50,0,f)
+     St(31,0,-f)
+     St(-1,z,Mf(-F+s))
+     St(18,z,Mf(F+s))
+ else
+     St(86,0,v)
+ end
+end'><pos x="3.25" y="3"/><in1 component_id="74"/><in2 component_id="289"/></object></c><c type="40"><object id="74" count="6"><pos x="2"/><inc component_id="78"/><in1 component_id="70"/><in2 component_id="129"/><in3 component_id="132"/><in4 component_id="133"/><in5 component_id="277"/><in6 component_id="278"/></object></c><c type="41"><object id="78" count="8"><pos x="-0.5" y="-0.5"/><in1 component_id="242"/><in2 component_id="111"/><in3 component_id="112"/><in4 component_id="113"/><in5 component_id="114"/><in6 component_id="115"/><in7 component_id="118"/><in8 component_id="292"/></object></c><c type="20"><object id="92" name="Radar Display" v="1"><pos x="-8.25" y="1.25"/><items><i l="1x1"><v text="3" value="3"/></i><i l="2x2"><v text="1.5" value="1.5"/></i><i l="3x3"><v text="1" value="1"/></i></items></object></c><c type="48"><object id="108"><pos x="-2" y="-0.5"/><in1 component_id="119"/></object></c><c type="29"><object id="111"><pos x="-3.25" y="1"/><in1 component_id="117"/></object></c><c type="29"><object id="112" i="1"><pos x="-3.25" y="0.75"/><in1 component_id="117"/></object></c><c type="29"><object id="113" i="2"><pos x="-3.25" y="0.5"/><in1 component_id="117"/></object></c><c type="29"><object id="114" i="3"><pos x="-3.25" y="0.25"/><in1 component_id="117"/></object></c><c type="29"><object id="115" i="4"><pos x="-3.25"/><in1 component_id="117"/></object></c><c type="56"><object id="117" script='mD,w,h,gR,H,pp,o,Tr,t1,mL=1,48,96,0,84,1,1000,1,false,0
+local ModK={}
+I=input
+O=output
+P=property
+PN=P.getNumber
+PB=P.getBool
+IN=I.getNumber
+ON=O.setNumber
+IB=I.getBool
+OB=O.setBool
+ModK[1]=PB("Mode C")
+ModK[2]=PB("Mode B")
+ModK[3]=PB("Mode E")
+ModK[4]=PB("Sector PPI")
+ModK[5]=PB("PPI")
+for i=1,5 do 
+    if not ModK[mD] then mD=mD+1 else break end
+end
+function iP(x,y,rX,rY,rW,rH)
+return x&gt;rX and y&gt;rY and x&lt;rX+rW and y&lt;rY+rH end
+function onTick()
+    i1=IB(3)and not d1
+    d1=IB(3)
+    i2=IB(4)and not d2
+    d1=IB(4)
+    x=IN(3)
+	y=IN(4)
+    X=IN(5)
+	Y=IN(6)
+    D=PN("Radar Display")
+    r=PN("Scan Radar Range")
+    local A,a,b,c,d,e,f,F=i1 or i2,26/D,6/D+1,H/D,70/D,h/D,91/D,4/D
+    md=A and(iP(x,y,0,0,a,b)or iP(X,Y,0,0,a,b))
+    gr=A and(iP(x,y,0,b,e,c)or iP(X,Y,0,b,e,c))
+    cr=A and(iP(x,y,d,0,a,b)or iP(X,Y,d,0,a,b))
+    tr=A and(iP(x,y,f,f,F,b)or iP(X,Y,f,f,F,b))
+    if tr then
+        Tr=Tr+1
+        if Tr==9 then Tr=1 end
+    end
+    if cr then
+        pp=pp+1
+        if pp==8 then pp=1 end
+    end
+    R=r/pp
+    if md then
+        mD=mD+1
+        for i=1,5 do
+            if not ModK[mD] then mD=mD+1 else break end
+        end
+        if mD&gt;=6 then
+            for i=1,5 do
+                if ModK[i] then mD=i break end
+            end
+        end
+    end
+    if gr and gR then
+        gR=false
+    elseif gr then gR=true end
+    for i=1,5 do
+        if i==mD then OB(i,true)else OB(i,false)end
+    end
+    if (R/12)&lt;o then
+        if (R/8)&gt;=o then m=12
+        elseif (R/6)&gt;=o then m=16
+        else m=24 end
+        else m=8
+    end
+    ON(1,m)
+    ON(2,R)
+    ON(3,Tr)
+    OB(6,gR)
+    OB(7,cr)
+    OB(8,tr)
+end'><pos x="-4.5" y="1.25"/><in1 component_id="126"/></object></c><c type="29"><object id="118" i="5"><pos x="-3.25" y="-0.25"/><in1 component_id="117"/></object></c><c type="29"><object id="119" i="6"><pos x="-3.25" y="-0.5"/><in1 component_id="117"/></object></c><c type="29"><object id="122"><pos x="-7" y="0.5"/><in1 component_id="42"/></object></c><c type="29"><object id="123" i="1"><pos x="-7" y="0.25"/><in1 component_id="42"/></object></c><c type="48"><object id="124"><pos x="-5.75" y="0.5"/><in1 component_id="122"/></object></c><c type="48"><object id="125"><pos x="-5.75" y="0.25"/><in1 component_id="123"/></object></c><c type="41"><object id="126" count="4" offset="2"><pos x="-4.5" y="-0.25"/><inc component_id="214"/><in1 component_id="124"/><in2 component_id="125"/><in3 component_id="212"/><in4 component_id="213"/></object></c><c type="31"><object id="129"><pos x="0.75" y="0.75"/><in1 component_id="117"/></object></c><c type="31"><object id="132" i="1"><pos x="0.75" y="0.5"/><in1 component_id="117"/></object></c><c type="31"><object id="133" i="2"><pos x="0.75" y="0.25"/><in1 component_id="117"/></object></c><c type="48"><object id="134"><pos x="-2" y="-0.75"/><in1 component_id="135"/></object></c><c type="29"><object id="135" i="7"><pos x="-3.25" y="-0.75"/><in1 component_id="117"/></object></c><c type="56"><object id="138" script="local pi2 = math.pi*2
+function onTick()
+    radar_distance = input.getNumber(1)
+    radar_azimuth = input.getNumber(2)*pi2
+    radar_elevation = input.getNumber(3)*pi2
+
+    target_local_x = math.sin(radar_azimuth)*radar_distance*math.cos(radar_elevation)
+    target_local_y = math.cos(radar_azimuth)*radar_distance*math.cos(radar_elevation)
+    target_local_z = radar_distance*math.sin(radar_elevation)
+
+    output.setNumber(1,target_local_x)
+    output.setNumber(2,target_local_y)
+    output.setNumber(3,target_local_z)
+end
+"><pos x="11" y="3.5"/><in1 component_id="37"/></object></c><c type="31"><object id="139"><pos x="14.75" y="3.75"/><in1 component_id="142"/></object></c><c type="31"><object id="140" i="1"><pos x="14.75" y="3"/><in1 component_id="142"/></object></c><c type="31"><object id="141" i="2"><pos x="14.75" y="2.25"/><in1 component_id="142"/></object></c><c type="56"><object id="142" script="    target_x = 0
+    target_y = 0
+    target_z = 0
+    current_X = 0
+    current_y = 0
+    tau = math.pi*2
+function onTick()
+    local_target_x = input.getNumber(1)
+    local_target_y = input.getNumber(2)
+    local_target_z = input.getNumber(3)
+    sensor_pitch = input.getNumber(4)
+    sensor_roll = input.getNumber(5)
+    sensor_up = input.getNumber(6)
+    compass = input.getNumber(7)
+    current_X = input.getNumber(8)
+    current_y = input.getNumber(9)
+    tiltSensor =
+    {
+        forward = sensor_pitch,
+        left = sensor_roll,
+        up = sensor_up
+
+    }
+
+    --Apply Pitch (Around X axis)
+    --target_x_ppitch,target_y_ppitch,target_z_ppitch = rotateXAxis(local_target_x,local_target_y,local_target_z, sensor_pitch)
+    --target_x_proll,target_y_proll,target_z_proll = rotateYAxis(target_x_ppitch,target_y_ppitch,target_z_ppitch, sensor_roll)
+
+    --Jumper's rotation matrix
+    ang = Vec3(tiltSensor.forward*tau, math.asin(math.sin(tiltSensor.left*tau)/math.sin((.25-tiltSensor.forward)*tau)), compass*tau)
+    if tiltSensor.up &lt; 0 then ang.y = math.pi-ang.y end
+
+    local sx,sy,sz, cx,cy,cz = math.sin(ang.x),math.sin(ang.y),math.sin(ang.z), math.cos(ang.x),math.cos(ang.y),math.cos(ang.z)
+    rotationMatrixZXY = {
+      {cz*cy-sz*sx*sy,    sz*cy+cz*sx*sy,        -cx*sy },
+      {-sz*cx,            cz*cx,                sx,    },
+      {cz*sy+sz*sx*cy,    sz*sy-cz*sx*cy,        cx*cy }
+    }
+
+    --Multiply matrices
+    finalCoordinates = MatrixMul(rotationMatrixZXY, {{local_target_x,local_target_y,local_target_z}})[1]
+    --Add rows together (DON'T)
+    --finalCoordinates = {outputMatrix[1][1]+outputMatrix[2][1]+outputMatrix[3][1],outputMatrix[2][1]+outputMatrix[2][2]+outputMatrix[2][3],outputMatrix[3][1]+outputMatrix[3][2]+outputMatrix[3][3]}
+
+    target_x = finalCoordinates[1]
+    target_y = finalCoordinates[2]
+    target_z = finalCoordinates[3]
+    output.setNumber(1,finalCoordinates[1])
+    output.setNumber(2,finalCoordinates[2])
+    output.setNumber(3,finalCoordinates[3])
+
+end
+
+function onDraw()
+    centerW = screen.getWidth()/2
+    centerH = screen.getHeight()/2
+    true_x = current_X + target_x
+    true_y = current_X + target_y
+    screen.drawMap(true_x, true_y, 1)
+    screen.setColor(255,0,0,255)
+    screen.drawCircle(centerW, centerH, 4)
+    pixelX, pixelY = map.mapToScreen(true_x, true_y, 1, screen.getWidth(), screen.getHeight, current_X, current_y)
+    screen.drawLine(centerW,centerH,pixelX,pixelY)
+
+end
+
+--Vector3 Class
+function Vec3(x,y,z) return
+    {x=x or 0;y=y or 0;z=z or 0;
+    add = function(a,b) return Vec3(a.x+b.x, a.y+b.y, a.z+b.z) end;
+    sub = function(a,b) return Vec3(a.x-b.x, a.y-b.y, a.z-b.z) end;
+    scale = function(a,b) return Vec3(a.x*b, a.y*b, a.z*b) end;
+    dot = function(a,b) return (a.x*b.x + a.y*b.y + a.z*b.z) end;
+    cross = function(a,b) return Vec3(a.y*b.z-a.z*b.y, a.z*b.x-a.x*b.z, a.x*b.y-a.y*b.x) end;
+    len = function(a) return math.sqrt(a:dot(a)) end}
+end
+
+MatrixMul = function(m1,m2) --Assuming matrix multiplication is possible
+    local r = {}
+    for i=1,#m2 do
+        r[i] = {}
+        for j=1,#m1[1] do
+            r[i][j] = 0
+            for k=1,#m1 do
+                r[i][j] = r[i][j] + m1[k][j] * m2[i][k]
+            end
+        end
+    end
+    return r
+end
+"><pos x="13.5" y="3.5"/><in1 component_id="143"/></object></c><c type="40"><object id="143" count="6" offset="3"><pos x="12.25" y="2.25"/><inc component_id="138"/><in1 component_id="225"/><in2 component_id="163"/><in3 component_id="227"/><in4 component_id="234"/><in5 component_id="151"/><in6 component_id="152"/></object></c><c type="6"><object id="144"><pos x="16" y="3.5"/><in1 component_id="139"/><in2 component_id="151"/></object></c><c type="6"><object id="145"><pos x="16" y="2.75"/><in1 component_id="140"/><in2 component_id="152"/></object></c><c type="6"><object id="146"><pos x="16" y="2"/><in1 component_id="141"/><in2 component_id="153"/></object></c><c type="31"><object id="151"><pos x="14.75" y="3.5"/><in1 component_id="137"/></object></c><c type="31"><object id="152" i="2"><pos x="14.75" y="2.75"/><in1 component_id="137"/></object></c><c type="31"><object id="153" i="1"><pos x="14.75" y="2"/><in1 component_id="137"/></object></c><c type="40"><object id="154" count="3"><pos x="17.25" y="3"/><in1 component_id="144"/><in2 component_id="145"/><in3 component_id="146"/></object></c><c type="45"><object id="163" e="-x"><pos x="11" y="2.75"/><in1 component_id="226"/></object></c><c type="43"><object id="164" l="GPS X"><pos x="17.25" y="3.25"/><in1 component_id="144"/></object></c><c type="43"><object id="165" l="GPS Y"><pos x="17.25" y="3"/><in1 component_id="145"/></object></c><c type="43"><object id="166" l="GPS Z"><pos x="17.25" y="2.75"/><in1 component_id="146"/></object></c><c type="29"><object id="176"><pos x="-5.5" y="3"/><in1 component_id="167"/></object></c><c type="29"><object id="210"><pos x="-7"/></object></c><c type="29"><object id="211" i="1"><pos x="-7" y="-0.25"/></object></c><c type="48"><object id="212"><pos x="-5.75"/><in1 component_id="210"/></object></c><c type="48"><object id="213"><pos x="-5.75" y="-0.25"/><in1 component_id="211"/></object></c><c type="40"><object id="214" count="4" offset="6"><pos x="-8.25" y="-0.25"/><inc component_id="42"/><in1 component_id="216"/><in2 component_id="217"/><in3 component_id="218"/><in4 component_id="219"/></object></c><c type="31"><object id="216" i="2"><pos x="-9.5" y="0.5"/></object></c><c type="31"><object id="217" i="3"><pos x="-9.5" y="0.25"/></object></c><c type="31"><object id="218" i="4"><pos x="-9.5"/></object></c><c type="31"><object id="219" i="5"><pos x="-9.5" y="-0.25"/></object></c><c type="29"><object id="220" i="1"><pos x="-3.25" y="1.5"/><in1 component_id="167"/></object></c><c type="56"><object id="224" script="-- This uses the game's basis. That is,
+--     vehicle   world   color
+-- x   right     east    red
+-- y   up        up      green
+-- z   forward   north   blue
+-- Better constant.
+IN=input.getNumber
+OB=output.setNumber
+M=math
+Mc=M.cos
+Ms=M.sin
+Ma=M.atan
+MS=M.sqrt
+function onTick()
+tau=2*math.pi
+-- Get angles.
+x=IN(4)
+y=IN(5)
+z=IN(6)
+-- sin, 'cos I like it.
+cx,sx=Mc(x),Ms(x)
+cy,sy=Mc(y),Ms(y)
+cz,sz=Mc(z),Ms(z)
+-- Build matrix.
+m00=cy*cz
+m01=-cx*sz+sx*sy*cz
+m02=sx*sz+cx*sy*cz
+m10=cy*sz
+m11=cx*cz+sx*sy*sz
+m12=-sx*cz+cx*sy*sz
+m20=-sy
+m21=sx*cy
+m22=cx*cy
+-- Alternatively, compute tilts stably.
+tilt_x=Ma(m10,MS(m00*m00+m20*m20))/tau
+tilt_y=Ma(m11,MS(m01*m01+m21*m21))/tau
+tilt_z=Ma(m12,MS(m02*m02+m22*m22))/tau
+-- Compute compasses.
+compass_x=Ma(m00,m20)/-tau
+compass_y=Ma(m01,m21)/-tau
+compass_z=Ma(m02,m22)/-tau
+-- Get global angular velocities.
+ax=IN(10)
+ay=IN(11)
+az=IN(12)
+-- Transform them to the local frame.
+angular_x=m00*ax+m10*ay+m20*az
+angular_y=m01*ax+m11*ay+m21*az
+angular_z=m02*ax+m12*ay+m22*az
+OB(1,tilt_x)
+OB(2,tilt_y)
+OB(3,tilt_z)
+OB(4,compass_x)
+OB(5,compass_y)
+OB(6,compass_z)
+OB(7,angular_x)
+OB(8,angular_y)
+OB(9,angular_z)
+end"><pos x="9.75" y="2.75"/><in1 component_id="137"/></object></c><c type="31"><object id="225" i="2"><pos x="11" y="3.25"/><in1 component_id="224"/></object></c><c type="31"><object id="226"><pos x="11" y="3"/><in1 component_id="224"/></object></c><c type="31"><object id="227" i="1"><pos x="11" y="2.75"/><in1 component_id="224"/></object></c><c type="31"><object id="234" i="5"><pos x="11" y="2.5"/><in1 component_id="224"/></object></c><c type="56"><object id="236" script="local t = {}  -- Kalman filtresi iin durum deikenleri
+
+-- Kalman filtresi parametreleri
+local initial_state = 0  -- Balang durumu
+local process_noise = 0.01  -- Srekli zaman modelinin grlt seviyesi
+local measurement_noise = 100.99  -- lm grlt seviyesi
+
+function createKalmanFilter()
+    return {
+        state = initial_state,  -- Balang durumu
+        error_estimate = 1.0,  -- Balang tahmin hatas
+    }
+end
+
+function updateKalmanFilter(filter, measurement)
+    -- Srekli zaman modelini kullanarak tahmin yapma
+    local predicted_state = filter.state
+    local predicted_error = filter.error_estimate + process_noise
+
+    -- lm modelini kullanarak tahmin gncellemesi
+    local kalman_gain = predicted_error / (predicted_error + measurement_noise)
+    local updated_state = predicted_state + kalman_gain * (measurement - predicted_state)
+    local updated_error = (1 - kalman_gain) * predicted_error
+
+    -- Gncel sonucu dndrme
+    filter.state = updated_state
+    filter.error_estimate = updated_error
+
+    return updated_state
+end
+
+function onTick()
+    M = input.getBool(9)
+    for i = 1, 8 do
+        if not t[i] then
+            t[i] = {
+                Dis = createKalmanFilter(),
+                Azi = createKalmanFilter(),
+                Ele = createKalmanFilter(),
+            }
+        end
+
+        local D = input.getNumber(i * 4 - 3)
+        local X = input.getNumber(i * 4 - 2)
+        local Y = input.getNumber(i * 4 - 1)
+        local T = input.getNumber(i * 4)
+
+        if (not M and D &gt; 0 and T == 0)or(M and D &gt; 0) then
+            -- D, X ve Y deerlerini ayr ayr filtrele
+            local filtered_D = updateKalmanFilter(t[i].Dis, D)
+            local filtered_X = updateKalmanFilter(t[i].Azi, X)
+            local filtered_Y = updateKalmanFilter(t[i].Ele, Y)
+
+            -- Filtrelenmi sonular k olarak ayarla
+            output.setNumber(i * 4 - 3, filtered_D)
+            output.setNumber(i * 4 - 2, filtered_X)
+            output.setNumber(i * 4 - 1, filtered_Y)
+        end
+    end
+end
+"><pos x="-3" y="3.25"/><in1 component_id="237"/></object></c><c type="41"><object id="237" count="1" offset="8"><pos x="-4.25" y="3.25"/><inc component_id="40"/><in1 component_id="242"/></object></c><c type="20"><object id="239" name="Setup" i="2"><pos x="-6.75" y="2.5"/><items><i l="Static and Sweep Radar"><v text="0"/></i><i l="Only Static Radar"><v text="1" value="1"/></i><i l="Only Sweep Radar"><v text="2" value="2"/></i></items></object></c><c type="12"><object id="240"><pos x="-5.5" y="2.75"/><in1 component_id="239"/><min text="0"/><max text="0"/></object></c><c type="46"><object id="242" e="(w!&amp;(x&amp;y))|z"><pos x="-4.25" y="2.25"/><in1 component_id="176"/><in2 component_id="240"/><in3 component_id="243"/><in4 component_id="244"/></object></c><c type="12"><object id="243"><pos x="-5.5" y="2.5"/><in1 component_id="239"/><min text="1" value="1"/><max text="1" value="1"/></object></c><c type="12"><object id="244"><pos x="-5.5" y="2.25"/><in1 component_id="239"/><min text="2" value="2"/><max text="2" value="2"/></object></c><c type="40"><object id="251" count="3" offset="3"><pos x="5.75" y="2.5"/><inc component_id="37"/><in1 component_id="252"/><in2 component_id="253"/><in3 component_id="266"/></object></c><c type="31"><object id="252" i="2"><pos x="4.5" y="3"/><in1 component_id="249"/></object></c><c type="31"><object id="253" i="3"><pos x="4.5" y="2.75"/><in1 component_id="249"/></object></c><c type="56"><object id="254" script='w,h,H,n=48,96,80,88
+I=input
+O=output
+P=property
+PN=P.getNumber
+IN=I.getNumber
+ON=O.setNumber
+IB=I.getBool
+OB=O.setBool
+function onTick()
+R1=PN("Scan Radar Range")
+R2=PN("Static Radar Range")
+MMLL=6
+TLL=12
+Active=IB(1)
+Mod=IB(2)
+Rng=IN(1)
+Azm=IN(2)*32--Sapma
+Ele=IN(3)*48--Ters orantl
+MissileMin=IN(4)
+MissileMax=IN(5)
+Speed=IN(6)
+if Mod then R=R2 else R=R1 end
+if MissileMin==0 or MissileMax==0 then
+    MissileMin=200
+    MissileMax=2000
+end
+MinLine=math.floor((MissileMin/(R/H))+math.abs(Speed/H))
+MaxLine=math.floor((MissileMax/(R/H)-math.abs(Azm))-Ele)
+TargetL=math.floor(Rng/(R/H))
+end
+function onDraw()
+	if Rng&gt;0 and Active then
+	screen.setColor(0,255,0)
+	screen.drawLine(h-MMLL,n-MinLine,h,n-MinLine)
+	screen.drawLine(h-MMLL,n-MaxLine,h,n-MaxLine)
+	screen.drawLine(h-TLL,n-TargetL,h,n-TargetL)
+	end
+end'><pos x="7" y="3"/><in1 component_id="251"/><in2 component_id="37" node_index="1"/></object></c><c type="31"><object id="266" i="8"><pos x="4.5" y="2.5"/><in1 component_id="137"/></object></c><c type="33"><object id="269" n="Mode C"><pos x="-9.5" y="3.75"/></object></c><c type="33"><object id="270" n="Mode B" v="true"><pos x="-9.5" y="3.5"/></object></c><c type="33"><object id="271" n="Mode E"><pos x="-9.5" y="3.25"/></object></c><c type="33"><object id="272" n="Sector PPI"><pos x="-9.5" y="3"/></object></c><c type="33"><object id="273" n="PPI"><pos x="-9.5" y="2.75"/></object></c><c type="56"><object id="275" script='function onTick()
+Mod=input.getBool(1)
+fix=input.getBool(8)
+R1=input.getNumber(3)
+x=input.getNumber(5)
+y=input.getNumber(6)
+R2=property.getNumber("Static Radar Range")
+if fix then fr=25000 else fr=18000 end
+if Mod then R=(50*R2)/fr else R=(50*R1)/fr end
+output.setNumber(1,R)
+end
+function onDraw()
+screen.drawMap(x,y,R)
+end'><pos x="0.75" y="3.5"/><in1 component_id="74"/><in2 component_id="117" node_index="1"/></object></c><c type="31"><object id="277"><pos x="0.75"/><in1 component_id="137"/></object></c><c type="31"><object id="278" i="2"><pos x="0.75" y="-0.25"/><in1 component_id="137"/></object></c><c type="20"><object id="281" name="PPI Mode Map"><pos x="-3.25" y="-1"/><items><i l="No map"><v text="1" value="1"/></i><i l="Fixed Map"><v text="2" value="2"/></i><i l="Rotating Map"><v text="3" value="3"/></i></items></object></c><c type="31"><object id="287" i="16"><pos x="11" y="1"/><in1 component_id="137"/></object></c><c type="45"><object id="288" e="x*4"><pos x="12.25" y="1"/><in1 component_id="287"/></object></c><c type="57"><object id="289"><pos x="2" y="2.5"/><in1 component_id="296"/><in2 component_id="117" node_index="1"/><in3 component_id="297"/></object></c><c type="12"><object id="290"><pos x="-2" y="-1"/><in1 component_id="281"/><min text="3" value="3"/><max text="3" value="3"/></object></c><c type="12"><object id="292"><pos x="-2" y="-1.25"/><in1 component_id="281"/><min text="2" value="2"/><max text="2" value="2"/></object></c><c type="57"><object id="296"><pos x="2" y="3.5"/><in1 component_id="275" node_index="1"/><in2 component_id="283"/><in3 component_id="292"/></object></c><c type="46"><object id="297" e="x&amp;(y|z)"><pos x="0.75" y="1.75"/><in1 component_id="115"/><in2 component_id="290"/><in3 component_id="292"/></object></c><c type="43"><object id="298" l="value"><pos x="2" y="-2.25"/><in1 component_id="300"/></object></c><c type="31"><object id="300"><pos x="0.75" y="-2"/><in1 component_id="275"/></object></c></components><components_bridge><c type="4"><object id="2"><pos x="-3.25" y="4.5"/></object></c><c type="4"><object id="40"><pos x="-5.5" y="4.5"/></object></c><c type="4"><object id="42"><pos x="-10.75" y="0.75"/></object></c><c type="7"><object id="45"><pos x="8.25" y="3"/><in1 component_id="254" node_index="1"/></object></c><c type="5"><object id="51"><pos x="18.5" y="3.75"/><in1 component_id="154"/></object></c><c type="2"><object id="70"><pos x="0.75" y="1.25"/></object></c><c type="4"><object id="137"><pos x="9.75" y="2.75"/></object></c><c type="4"><object id="167"><pos x="-6.75" y="3"/></object></c><c type="4"><object id="249"><pos x="3.25" y="2.5"/></object></c><c type="6"><object id="283"><pos x="0.75" y="3"/></object></c><c type="3"><object id="286"><pos x="13.5" y="1"/><in1 component_id="288"/></object></c><c type="7"><object id="295"><pos x="2.25" y="3.5"/><in1 component_id="275" node_index="1"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="-1" y="1" z="-6"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="microprocessor"><o r="1,0,0,0,1,0,0,0,1" sc="22"><microprocessor_definition name="Radar System" width="3" length="2" id_counter="133" id_counter_node="5"><nodes><n id="1" component_id="4"><node label="Monitor 3x3" type="6"/></n><n id="3" component_id="6"><node label="Physics Sensor" mode="1" type="5"><position z="1"/></node></n><n id="4" component_id="8"><node label="Radar Rotation" mode="1" type="1"><position x="2" z="1"/></node></n><n id="5" component_id="10"><node label="Searching Radar Data" mode="1" type="5"><position x="1" z="1"/></node></n></nodes><group><data type="-1696350757"><inputs/><outputs/></data><components><c type="56"><object id="11" script="rd={}
+s=screen
+
+igN=input.getNumber
+igB=input.getBool
+
+ssC=screen.setColor
+sdR=screen.drawRect
+sdRF=screen.drawRectF
+sdL=screen.drawLine
+sdT=screen.drawText
+
+sf=string.format
+
+function onTick()
+RR=igN(1)
+
+for i=1,8 do
+local TD,Tx,Ty=igN(i*4-3),igN(i*4-2),igN(i*4-1)
+table.insert(rd,{TD=TD,x=Tx,y=Ty})
+end
+
+TRG1=igB(1)
+TRG2=igB(2)
+TRG3=igB(3)
+TRG4=igB(4)
+TRG5=igB(5)
+TRG6=igB(6)
+TRG7=igB(7)
+TRG8=igB(8)
+
+end
+function onDraw()
+w=s.getWidth()
+h=s.getHeight()
+ssC(0,255,0)
+
+if
+TRG1==true then
+sdRF((rd[1][2]+0.15)*320-5,(rd[1][3]+0.15)*320-1,9,2)
+end
+
+end"><pos x="9"/><in1 component_id="46"/><in2 component_id="12" node_index="1"/></object></c><c type="56"><object id="12" script="s=screen
+
+ssC=screen.setColor
+sdR=screen.drawRect
+sdL=screen.drawLine
+
+kx=8
+ky=8
+
+function onTick()
+RR=input.getNumber(4)
+end
+function onDraw()
+w=s.getWidth()
+h=s.getHeight()
+
+ssC(0,100,0)
+sdL(RR,1,RR,h-10)
+ssC(0,100,0,100)
+for i=1,10 do sdL(0,i*kx,w-1,i*kx) end
+for i=1,11 do sdL(i*ky,0,i*ky,h-9) end
+
+ssC(0,255,0)
+sdR(0,0,w-1,h-9)
+
+end"><pos x="7.75" y="-0.75"/><in1 component_id="13"/></object></c><c type="40"><object id="13" count="1" offset="3"><pos x="6.5" y="-0.75"/><in1 component_id="27"/></object></c><c type="13"><object id="20"><pos x="-5.5" y="7.25"/><in1 component_id="47"/><in2 component_id="29"/><in3 component_id="31"/><r text="0"/></object></c><c type="12"><object id="21"><pos x="-17.75" y="3.25"/><in1 component_id="8"/><min text="14" value="14"/><max text="15" value="15"/></object></c><c type="29"><object id="25"><pos x="-9.25" y="7.75"/><in1 component_id="10"/></object></c><c type="45"><object id="27" e="(x+0.15)*320"><pos x="-19.5" y="2.5"/><in1 component_id="8"/></object></c><c type="12"><object id="28"><pos x="-17.75" y="3.75"/><in1 component_id="8"/><min text="-15" value="-15"/><max text="-14" value="-14"/></object></c><c type="2"><object id="29"><pos x="-16.5" y="3.5"/><in1 component_id="28"/><in2 component_id="21"/></object></c><c type="31"><object id="31" i="1"><pos x="-6.75" y="7.25"/><in1 component_id="10"/></object></c><c type="13"><object id="32"><pos x="-5.5" y="6.25"/><in1 component_id="47"/><in2 component_id="29"/><in3 component_id="34"/><r text="0"/></object></c><c type="31"><object id="34" i="2"><pos x="-6.75" y="6.25"/><in1 component_id="10"/></object></c><c type="40"><object id="35" count="17"><pos x="7" y="1"/><inc component_id="46"/><in1 component_id="27"/><in2 component_id="20"/><in3 component_id="32"/><in4 component_id="36"/><in5 component_id="39"/><in6 component_id="41"/><in7 component_id="44"/><in8 component_id="73"/><in9 component_id="76"/><in10 component_id="79"/><in11 component_id="82"/><in12 component_id="85"/><in13 component_id="88"/><in14 component_id="91"/><in15 component_id="94"/><in16 component_id="97"/><in17 component_id="100"/></object></c><c type="13"><object id="36"><pos x="-5.5" y="5.25"/><in1 component_id="48"/><in2 component_id="29"/><in3 component_id="38"/><r text="0"/></object></c><c type="29"><object id="37" i="1"><pos x="-9.25" y="5.75"/><in1 component_id="10"/></object></c><c type="31"><object id="38" i="5"><pos x="-6.75" y="5.25"/><in1 component_id="10"/></object></c><c type="13"><object id="39"><pos x="-5.5" y="4.25"/><in1 component_id="48"/><in2 component_id="29"/><in3 component_id="40"/><r text="0"/></object></c><c type="31"><object id="40" i="6"><pos x="-6.75" y="4.25"/><in1 component_id="10"/></object></c><c type="13"><object id="41"><pos x="-5.5" y="3.25"/><in1 component_id="49"/><in2 component_id="29"/><in3 component_id="43"/><r text="0"/></object></c><c type="29"><object id="42" i="2"><pos x="-9.25" y="3.75"/><in1 component_id="10"/></object></c><c type="31"><object id="43" i="9"><pos x="-6.75" y="3.25"/><in1 component_id="10"/></object></c><c type="13"><object id="44"><pos x="-5.5" y="2.25"/><in1 component_id="49"/><in2 component_id="29"/><in3 component_id="45"/><r text="0"/></object></c><c type="31"><object id="45" i="10"><pos x="-6.75" y="2.25"/><in1 component_id="10"/></object></c><c type="41"><object id="46" count="8"><pos x="2.75" y="9.75"/><inc component_id="10"/><in1 component_id="58"/><in2 component_id="60"/><in3 component_id="62"/><in4 component_id="64"/><in5 component_id="66"/><in6 component_id="68"/><in7 component_id="70"/><in8 component_id="72"/></object></c><c type="48"><object id="47"><pos x="-8" y="7.75"/><in1 component_id="25"/></object></c><c type="48"><object id="48"><pos x="-8" y="5.75"/><in1 component_id="37"/></object></c><c type="48"><object id="49"><pos x="-8" y="3.75"/><in1 component_id="42"/></object></c><c type="12"><object id="56"><pos x="-1.75" y="12.25"/><in1 component_id="20"/><min text="0"/><max text="0"/></object></c><c><object id="58"><pos x="-0.5" y="12.25"/><in1 component_id="56"/></object></c><c type="12"><object id="59"><pos x="-1.75" y="11.75"/><in1 component_id="36"/><min text="0"/><max text="0"/></object></c><c><object id="60"><pos x="-0.5" y="11.75"/><in1 component_id="59"/></object></c><c type="12"><object id="61"><pos x="-1.75" y="11.25"/><in1 component_id="41"/><min text="0"/><max text="0"/></object></c><c><object id="62"><pos x="-0.5" y="11.25"/><in1 component_id="61"/></object></c><c type="12"><object id="63"><pos x="-1.75" y="10.75"/><in1 component_id="73"/><min text="0"/><max text="0"/></object></c><c><object id="64"><pos x="-0.5" y="10.75"/><in1 component_id="63"/></object></c><c type="12"><object id="65"><pos x="-1.75" y="10.25"/><in1 component_id="79"/><min text="0"/><max text="0"/></object></c><c><object id="66"><pos x="-0.5" y="10.25"/><in1 component_id="65"/></object></c><c type="12"><object id="67"><pos x="-1.75" y="9.75"/><in1 component_id="85"/><min text="0"/><max text="0"/></object></c><c><object id="68"><pos x="-0.5" y="9.75"/><in1 component_id="67"/></object></c><c type="12"><object id="69"><pos x="-1.75" y="9.25"/><in1 component_id="91"/><min text="0"/><max text="0"/></object></c><c><object id="70"><pos x="-0.5" y="9.25"/><in1 component_id="69"/></object></c><c type="12"><object id="71"><pos x="-1.75" y="8.75"/><in1 component_id="97"/><min text="0"/><max text="0"/></object></c><c><object id="72"><pos x="-0.5" y="8.75"/><in1 component_id="71"/></object></c><c type="13"><object id="73"><pos x="-5.5" y="1.25"/><in1 component_id="78"/><in2 component_id="29"/><in3 component_id="75"/><r text="0"/></object></c><c type="29"><object id="74" i="3"><pos x="-9.25" y="1.75"/><in1 component_id="10"/></object></c><c type="31"><object id="75" i="13"><pos x="-6.75" y="1.25"/><in1 component_id="10"/></object></c><c type="13"><object id="76"><pos x="-5.5" y="0.25"/><in1 component_id="78"/><in2 component_id="29"/><in3 component_id="77"/><r text="0"/></object></c><c type="31"><object id="77" i="14"><pos x="-6.75" y="0.25"/><in1 component_id="10"/></object></c><c type="48"><object id="78"><pos x="-8" y="1.75"/><in1 component_id="74"/></object></c><c type="13"><object id="79"><pos x="-5.5" y="-0.75"/><in1 component_id="84"/><in2 component_id="29"/><in3 component_id="81"/><r text="0"/></object></c><c type="29"><object id="80" i="4"><pos x="-9.25" y="-0.25"/><in1 component_id="10"/></object></c><c type="31"><object id="81" i="17"><pos x="-6.75" y="-0.75"/><in1 component_id="10"/></object></c><c type="13"><object id="82"><pos x="-5.5" y="-1.75"/><in1 component_id="84"/><in2 component_id="29"/><in3 component_id="83"/><r text="0"/></object></c><c type="31"><object id="83" i="18"><pos x="-6.75" y="-1.75"/><in1 component_id="10"/></object></c><c type="48"><object id="84"><pos x="-8" y="-0.25"/><in1 component_id="80"/></object></c><c type="13"><object id="85"><pos x="-5.5" y="-2.75"/><in1 component_id="90"/><in2 component_id="29"/><in3 component_id="87"/><r text="0"/></object></c><c type="29"><object id="86" i="5"><pos x="-9.25" y="-2.25"/><in1 component_id="10"/></object></c><c type="31"><object id="87" i="21"><pos x="-6.75" y="-2.75"/><in1 component_id="10"/></object></c><c type="13"><object id="88"><pos x="-5.5" y="-3.75"/><in1 component_id="90"/><in2 component_id="29"/><in3 component_id="89"/><r text="0"/></object></c><c type="31"><object id="89" i="22"><pos x="-6.75" y="-3.75"/><in1 component_id="10"/></object></c><c type="48"><object id="90"><pos x="-8" y="-2.25"/><in1 component_id="86"/></object></c><c type="13"><object id="91"><pos x="-5.5" y="-4.75"/><in1 component_id="96"/><in2 component_id="29"/><in3 component_id="93"/><r text="0"/></object></c><c type="29"><object id="92" i="6"><pos x="-9.25" y="-4.25"/><in1 component_id="10"/></object></c><c type="31"><object id="93" i="25"><pos x="-6.75" y="-4.75"/><in1 component_id="10"/></object></c><c type="13"><object id="94"><pos x="-5.5" y="-5.75"/><in1 component_id="96"/><in2 component_id="29"/><in3 component_id="95"/><r text="0"/></object></c><c type="31"><object id="95" i="26"><pos x="-6.75" y="-5.75"/><in1 component_id="10"/></object></c><c type="48"><object id="96"><pos x="-8" y="-4.25"/><in1 component_id="92"/></object></c><c type="13"><object id="97"><pos x="-5.5" y="-6.75"/><in1 component_id="102"/><in2 component_id="29"/><in3 component_id="99"/><r text="0"/></object></c><c type="29"><object id="98" i="7"><pos x="-9.25" y="-6.25"/><in1 component_id="10"/></object></c><c type="31"><object id="99" i="29"><pos x="-6.75" y="-6.75"/><in1 component_id="10"/></object></c><c type="13"><object id="100"><pos x="-5.5" y="-7.75"/><in1 component_id="102"/><in2 component_id="29"/><in3 component_id="101"/><r text="0"/></object></c><c type="31"><object id="101" i="30"><pos x="-6.75" y="-7.75"/><in1 component_id="10"/></object></c><c type="48"><object id="102"><pos x="-8" y="-6.25"/><in1 component_id="98"/></object></c><c type="40"><object id="103" count="8" offset="17"><pos x="-8.75" y="15.75"/><in1 component_id="121"/><in2 component_id="122"/><in3 component_id="123"/><in4 component_id="124"/><in5 component_id="125"/><in6 component_id="126"/><in7 component_id="127"/><in8 component_id="128"/></object></c><c type="31"><object id="104"><pos x="-14" y="19.75"/><in1 component_id="10"/></object></c><c type="31"><object id="105" i="4"><pos x="-14" y="18.75"/><in1 component_id="10"/></object></c><c type="31"><object id="106" i="8"><pos x="-14" y="17.75"/><in1 component_id="10"/></object></c><c type="31"><object id="107" i="12"><pos x="-14" y="16.75"/><in1 component_id="10"/></object></c><c type="31"><object id="108" i="16"><pos x="-14" y="15.75"/><in1 component_id="10"/></object></c><c type="31"><object id="109" i="20"><pos x="-14" y="14.75"/><in1 component_id="10"/></object></c><c type="31"><object id="110" i="24"><pos x="-14" y="13.75"/><in1 component_id="10"/></object></c><c type="31"><object id="111" i="28"><pos x="-14" y="12.75"/><in1 component_id="10"/></object></c><c type="45"><object id="113" e="round(x/1000,1)"><pos x="-12.75" y="19.75"/><in1 component_id="104"/></object></c><c type="45"><object id="114" e="round(x/1000,1)"><pos x="-12.75" y="18.75"/><in1 component_id="105"/></object></c><c type="45"><object id="115" e="round(x/1000,1)"><pos x="-12.75" y="17.75"/><in1 component_id="106"/></object></c><c type="45"><object id="116" e="round(x/1000,1)"><pos x="-12.75" y="16.75"/><in1 component_id="107"/></object></c><c type="45"><object id="117" e="round(x/1000,1)"><pos x="-12.75" y="15.75"/><in1 component_id="108"/></object></c><c type="45"><object id="118" e="round(x/1000,1)"><pos x="-12.75" y="14.75"/><in1 component_id="109"/></object></c><c type="45"><object id="119" e="round(x/1000,1)"><pos x="-12.75" y="13.75"/><in1 component_id="110"/></object></c><c type="45"><object id="120" e="round(x/1000,1)"><pos x="-12.75" y="12.75"/><in1 component_id="111"/></object></c><c type="13"><object id="121"><pos x="-11.5" y="19.75"/><in1 component_id="47"/><in2 component_id="29"/><in3 component_id="113"/><r text="0"/></object></c><c type="13"><object id="122"><pos x="-11.5" y="18.75"/><in1 component_id="48"/><in2 component_id="29"/><in3 component_id="114"/><r text="0"/></object></c><c type="13"><object id="123"><pos x="-11.5" y="17.75"/><in1 component_id="49"/><in2 component_id="29"/><in3 component_id="115"/><r text="0"/></object></c><c type="13"><object id="124"><pos x="-11.5" y="16.75"/><in1 component_id="78"/><in2 component_id="29"/><in3 component_id="116"/><r text="0"/></object></c><c type="13"><object id="125"><pos x="-11.5" y="15.75"/><in1 component_id="84"/><in2 component_id="29"/><in3 component_id="117"/><r text="0"/></object></c><c type="13"><object id="126"><pos x="-11.5" y="14.75"/><in1 component_id="90"/><in2 component_id="29"/><in3 component_id="118"/><r text="0"/></object></c><c type="13"><object id="127"><pos x="-11.5" y="13.75"/><in1 component_id="96"/><in2 component_id="29"/><in3 component_id="119"/><r text="0"/></object></c><c type="13"><object id="128"><pos x="-11.5" y="12.75"/><in1 component_id="102"/><in2 component_id="29"/><in3 component_id="120"/><r text="0"/></object></c><c type="43"><object id="129" l="x"><pos x="-4.25" y="7.5"/><in1 component_id="20"/></object></c><c type="43"><object id="130" l="y"><pos x="-4.25" y="6.5"/><in1 component_id="32"/></object></c><c type="44"><object id="131" l="value" on="on" off="off"><pos x="-4.25" y="8.5"/><in1 component_id="25"/></object></c><c type="48"><object id="132"><pos x="-15.25" y="3.75"/><in1 component_id="29"/></object></c><c type="43"><object id="133" l="value"><pos x="-19.5" y="3.75"/><in1 component_id="8"/></object></c></components><components_bridge><c type="7"><object id="4"><pos x="10.25"/><in1 component_id="11" node_index="1"/></object></c><c type="4"><object id="6"><pos x="-14.5" y="8.5"/></object></c><c type="2"><object id="8"><pos x="-20.75" y="3"/></object></c><c type="4"><object id="10"><pos x="-13.5" y="6"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="-1" y="1" z="-3"/><logic_slots><slot/><slot/><slot/><slot/></logic_slots></o></c></components></body><body unique_id="1739"><components><c d="multibody_robotic_pivot_01_b" t="1"><o r="1,0,0,0,1,0,0,0,1" sc="5" gear_ratio="2" input_velocity="1"><vp y="2"/><logic_slots><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="multibody_compact_pivot_robotic_a" t="1"><o r="0,0,-1,-1,0,0,0,1,0" sc="5" gear_ratio="2" input_velocity="1"><vp y="3"/><logic_slots><slot/><slot/><slot/><slot/></logic_slots></o></c></components></body><body unique_id="1740"><components><c d="multibody_compact_pivot_b" t="1"><o r="0,0,-1,-1,0,0,0,1,0" sc="6" gear_ratio="2" input_velocity="1"><vp x="-1" y="3"/><logic_slots><slot/><slot/><slot/><slot/></logic_slots></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" y="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" y="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="4" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" y="4" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" y="4" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" y="4" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="4" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" y="4" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="4" z="2"/></o></c><c d="radar_advanced"><o r="1,0,0,0,1,0,0,0,1" sc="9" m_fov_x="0.04" m_fov_y="0.04" m_sweep_mode="3"><vp y="5" z="2"/><logic_slots><slot editor_connected="1"/><slot/><slot/><slot/><slot/></logic_slots><m_sweep_limit text="0.15" value="0.15"/><m_sweep_speed text="1" value="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" y="4" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="4" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" y="4" z="-2"/></o></c><c d="seat_compact"><o r="1,0,0,0,1,0,0,0,1" sc="7" control_mode_0="1" control_mode_1="1"><vp y="5" z="-1"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots><trim_x_display text="0"/><trim_y_display text="0"/><trim_z_display text="0"/><trim_w_display text="0"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" y="6" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" y="6" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" y="6" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="6" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="6" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="6" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" y="6" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" y="6" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" y="6" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="7" z="2"/></o></c><c d="monitor_hud_3"><o r="1,0,0,0,0,-1,0,1,0" sc="3"><vp y="9" z="2"/><logic_slots><slot editor_connected="1"/><slot/><slot editor_connected="1"/></logic_slots></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="7" z="3"/></o></c><c d="monitor_hud_3"><o r="1,0,0,0,0,-1,0,1,0" sc="3"><vp y="9" z="3"/><logic_slots><slot editor_connected="1"/><slot/><slot editor_connected="1"/></logic_slots></o></c></components></body></bodies><logic_node_links><logic_node_link type="1"><voxel_pos_0 x="-1" y="6" z="-1"/><voxel_pos_1 y="1"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="1" y="6" z="-1"/><voxel_pos_1 y="3"/></logic_node_link><logic_node_link><voxel_pos_0 x="-1" y="7" z="-2"/><voxel_pos_1 y="5" z="2"/></logic_node_link><logic_node_link><voxel_pos_0 y="5" z="-1"/><voxel_pos_1 y="9" z="2"/></logic_node_link><logic_node_link><voxel_pos_0 y="5" z="-1"/><voxel_pos_1 y="9" z="3"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="1" y="5" z="2"/><voxel_pos_1 x="-1" y="1" z="-4"/></logic_node_link><logic_node_link type="6"><voxel_pos_0 x="1" y="1" z="-4"/><voxel_pos_1 y="9" z="2"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 y="5" z="2"/><voxel_pos_1 x="-1" y="1" z="-6"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="1" y="5" z="2"/><voxel_pos_1 x="1" y="1" z="-2"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 y="5" z="2"/><voxel_pos_1 y="1" z="-2"/></logic_node_link><logic_node_link type="6"><voxel_pos_0 x="-1" y="1" z="-3"/><voxel_pos_1 y="9" z="3"/></logic_node_link></logic_node_links></vehicle>

@@ -1,101 +1,32 @@
-/* Окно настроек */
-#settingsMainWidget {
-    background-color: #D2C1A8;
-    border-radius: 16px;
-    border: 1px solid #C9BBA7;
+QWidget#overlay {
+    background-color: rgba(0, 0, 0, 150);
+    margin: 5px;
+    border-radius: 8px;
 }
 
 QWidget#settingsOverlay {
     background-color: rgba(91, 72, 51, 90);
-    border-radius: 16px;
+    border-radius: 8px;
 }
 
-#settingsTitle {
+/* Открытие папки на главной и в редакторе */
+QPushButton#btnHomeOpen, QPushButton#btnOpenFolder {
+    qproperty-icon: url(assets/icons/folder.svg);
+    qproperty-iconSize: 18px 18px;
+}
+
+/* Основная кнопка на главной */
+#homeTab QPushButton#btnHomeOpen {
+    background-color: rgba(46, 204, 113, 220);
     color: #514638;
-    font-family: "Inter";
-    font-size: 24px;
-    font-weight: 600;
 }
 
-#settingsLabel {
-    color: #514638;
-    font-family: "Inter";
-    font-size: 16px;
-}
-
-#settingsCheckBox {
-    color: #514638;
-    font-family: "Inter";
-    font-size: 16px;
-}
-
-/* === Выпадающий список (Dropdown) === */
-QComboBox QAbstractItemView {
-    background-color: #D2C1A8;
-    color: #514638;
-    border: 1px solid #C3B39D;
-    font-family: "Inter";
-    font-size: 14px;
-    padding: 4px;
-}
-
-/* Стиль при наведении на QComboBox */
-QComboBox:hover {
-    border: 1px solid #A99172;
-}
-
-/* Кнопки в окне настроек */
-#btnSaveSettings {
-background-color: rgba(46, 204, 113, 220);
-color: #514638;
-font-family: "Inter";
-font-size: 14px;
-font-weight: 600;
-border-radius: 8px;
-padding: 8px 20px;
-min-width: 100px;
-}
-
-#btnCancelSettings {
-background-color: rgba(116, 91, 61, 35);
-color: #514638;
-font-family: "Inter";
-font-size: 14px;
-font-weight: 600;
-border-radius: 8px;
-padding: 8px 20px;
-min-width: 100px;
-}
-
-#btnSaveSettings:hover {
+#homeTab QPushButton#btnHomeOpen:hover {
     background-color: rgba(116, 255, 183, 255);
 }
 
-#btnCancelSettings:hover {
-background-color: rgba(255, 248, 235, 110);
-}
-
-/* Кнопка закрытия (крестик) */
-#btnCloseSettings {
-    background: transparent;
-    color: #514638;
-    border: none;
-    font-size: 18px;
-    font-weight: bold;
-}
-#btnCloseSettings:hover {
-    color: #B87969;
-}
-
-/* Выпадающий список */
-QComboBox {
-    background-color: rgba(116, 91, 61, 35);
-    color: #514638;
-    border: 1px solid #C3B39D;
-    border-radius: 4px;
-    padding: 4px 10px;
-    font-family: "Inter";
-    min-width: 150px;
+#homeTab QPushButton#btnHomeOpen:pressed {
+    background-color: rgba(30, 170, 91, 255);
 }
 
 /* Основное окно */
@@ -104,44 +35,14 @@ QMainWindow {
     border: 1px solid #c9bba7b2;
 }
 
-/* Обычный фон (Home) - Градиент (по умолчанию) */
-#rightContainer[editMode="false"][bgStyle="gradient"] {
+#windowBackground {
     background-color: rgba(240, 240, 240, 220);
     border-image: url(assets/images/background.png) 0 0 0 0 stretch stretch;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    border-radius: 16px;
+    border-radius: 8px;
 }
 
-/* Фон для Edit - Градиент (по умолчанию) */
-#rightContainer[editMode="true"][bgStyle="gradient"] {
-    background-color: rgba(240, 240, 240, 220);
+#windowBackground[editMode="true"] {
     border-image: url(assets/images/background1.png) 0 0 0 0 stretch stretch;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    border-radius: 16px;
-}
-
-/* Обычный фон (Home) - Белый */
-#rightContainer[editMode="false"][bgStyle="white"] {
-    background-color: rgba(240, 240, 240, 220);
-    border-image: url(assets/images/background2.png) 0 0 0 0 stretch stretch;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    border-radius: 16px;
-}
-
-/* Фон для Edit - Белый */
-#rightContainer[editMode="true"][bgStyle="white"] {
-    background-color: rgba(240, 240, 240, 220);
-    border-image: url(assets/images/background2.png) 0 0 0 0 stretch stretch;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    border-radius: 16px;
 }
 
 #titleBar {
@@ -150,44 +51,110 @@ QMainWindow {
 
 #titleBar QLabel {
     color: #665744;
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 13px;
-    padding-left: 12px;
     background: transparent;
 }
 
-#contentWidget {
-    background-color: rgba(243, 235, 221, 250);
-    border: 1px solid rgba(255, 248, 235, 110);
-    border-radius: 16px;
-    margin: 8px;
+#titleBar QLabel#versionLabel {
+    color: #000000;
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
 }
 
-#leftBar {
+#workspace {
+    background-color: rgba(243, 235, 221, 250);
+    border-radius: 8px;
+    margin: 5px;
+}
+
+#navigationBar {
     background-color: rgba(232, 221, 204, 235);
     border: 1px solid rgba(255, 248, 235, 110);
-    border-radius: 16px;
+    border-radius: 8px;
     margin: 8px;
 }
 
-/* === Панель фильтра === */
-#filterPanel {
-    background-color: rgb(224, 211, 191);
-    border-radius: 8px;
-    outline: none;
-    color: #514638;
+QFrame#folderDivider {
+    border: none;
+    background: #514638;
+    max-height: 1px;
 }
 
-#chkRemoveSimilar {
-    background: transparent;
-    border-radius: 8px;
-    outline: none;
+QFrame#propertiesDivider {
+    border: none;
+    background: #514638;
+    max-width: 1px;
+}
+
+/* Домашняя страница */
+#homeTab QLabel, #infoPanel QLabel {
     color: #514638;
-    font-family: "Inter";
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
+    font-size: 15px;
+}
+#homeTab QLabel#homeTitle {
+    font-size: 34px;
+    font-weight: 600;
+}
+#homeTab QLabel#homeIntro {
+    font-size: 17px;
+    color: #665744;
+}
+#homeArt {
+    image: url(assets/images/home-cube.svg);
+}
+#homeTab QPushButton {
+    color: #514638;
+    background-color: #E4DACA;
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 8px;
+}
+#homeTab QPushButton:hover {
+    background-color: #FFF8EB;
+}
+#homeTab QPushButton:pressed {
+    background-color: #D2C1A8;
+}
+#startPanel, #shortcutsPanel {
+    background-color: #FFF8EB;
+    border: 1px solid #DFD1BA;
+    border-radius: 12px;
+}
+#homeTab QLabel#startTitle, #homeTab QLabel#shortcutsTitle,
+#infoPanel QLabel#guideTitle, #infoPanel QLabel#linksTitle {
+    font-size: 20px;
+    font-weight: 600;
+}
+#homeTab QLabel[role="stepNumber"] {
+    background-color: #E1ECDF;
+    color: #23573F;
+    font-weight: 600;
+    border-radius: 14px;
+}
+#homeTab QLabel[role="keyBadge"], #homeTab QLabel#savePath {
+    background-color: #F0E6D5;
+    border: 1px solid #E3D6BF;
+    border-radius: 6px;
+    font-family: "Consolas", "Courier New";
     font-size: 14px;
-    font-weight: 400;
+    padding: 4px 9px;
+}
+#homeTab QLabel#savePath {
+    padding: 9px 12px;
+    font-size: 15px;
+}
+#homeTab QLabel#pathTitle {
+    font-size: 14px;
+    font-weight: 600;
 }
 
-/* infoLabel */
+/* Руководство и внешние ссылки */
 #infoPanel {
     background-color: rgb(239, 230, 215);
     border: 1px solid rgba(255, 248, 235, 150);
@@ -195,85 +162,54 @@ QMainWindow {
     border-bottom-left-radius: 8px;
     margin: 8px;
 }
-
-QLabel#infoLabel {
-    color: #514638;
-    font-family: "Inter";
+#infoPanel QLabel#guideText {
     font-size: 14px;
-    font-weight: 600; /* 400 — Обычный, 600 - Полужирный, 700 - Жирный */
 }
-
-QLabel#infoLabel_2 {
-    color: #514638;
-    font-family: "Inter";
-    font-size: 14px;
-    font-weight: 400;
-}
-
-QLabel#infoLabel_3 {
-    color: #514638;
-    font-family: "Inter";
-    font-size: 14px;
+#infoPanel QLabel#infoLinks {
     font-weight: 600;
 }
 
-QLabel#infoLabel_4 {
+QLabel#vehicleListTitle,
+QLabel#objectListTitle,
+QLabel#matrixTitle,
+QLabel#wheelParametersTitle {
+    /*border: 1px solid #C3B39D; */
     color: #514638;
-    font-family: "Inter";
-    font-size: 14px;
-    font-weight: 400;
-}
-
-QLabel#listLabel,
-QLabel#listLabel_2,
-QLabel#listLabel_3,
-QLabel#listLabel_4 {
-    background-color: rgba(116, 91, 61, 22);
-    border: 1px solid #C3B39D;
-    color: #514638;
-    font-family: "Inter";
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 16px;
     font-weight: 600;
-    border-radius: 8px;
 }
 
 /* === Строки поиска === */
-QLineEdit#searchFile {
+#editTab QLineEdit#vehicleSearchEdit, #editTab QLineEdit#objectSearchEdit,
+#visTab QLineEdit#visSearch, #codeTab QLineEdit#codeSearch {
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
+    font-size: 14px;
+    font-weight: 400;
+    placeholder-text-color: #796D5C;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+QLineEdit#vehicleSearchEdit, QLineEdit#objectSearchEdit {
     background-color: rgba(116, 91, 61, 22);
     color: #514638;
-    font-family: "Inter";
-    font-size: 16px;
-    font-weight: 400;
     border-top-left-radius: 8px;
-    padding-left: 5px;
-    padding-right: 5px;
 }
-
-QLineEdit#searchObject {
-    background-color: rgba(116, 91, 61, 22);
-    color: #514638;
-    font-family: "Inter";
-    font-size: 16px;
-    font-weight: 400;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
-    padding-left: 5px;
-    padding-right: 5px;
-}
+QLineEdit#objectSearchEdit { border-top-right-radius: 8px; }
 
 /* === Значения матрицы === */
-QLineEdit#lineEditM1,
-QLineEdit#lineEditM2,
-QLineEdit#lineEditM3,
-QLineEdit#lineEditM4,
-QLineEdit#lineEditM5,
-QLineEdit#lineEditM6,
-QLineEdit#lineEditM7,
-QLineEdit#lineEditM8,
-QLineEdit#lineEditM9 {
+QLineEdit#matrixRow1Col1Edit,
+QLineEdit#matrixRow1Col2Edit,
+QLineEdit#matrixRow1Col3Edit,
+QLineEdit#matrixRow2Col1Edit,
+QLineEdit#matrixRow2Col2Edit,
+QLineEdit#matrixRow2Col3Edit,
+QLineEdit#matrixRow3Col1Edit,
+QLineEdit#matrixRow3Col2Edit,
+QLineEdit#matrixRow3Col3Edit {
     background-color: rgba(116, 91, 61, 22);
     color: #514638;
-    font-family: "Inter";
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 16px;
     font-weight: 400;
     border-radius: 8px;
@@ -285,15 +221,15 @@ QLineEdit[invalid="true"] {
 }
 
 /* === Доп значения === */
-QLabel#labelAdd1,
-QLabel#labelAdd2,
-QLabel#labelAdd3,
-QLineEdit#lineEditAdd1,
-QLineEdit#lineEditAdd2,
-QLineEdit#lineEditAdd3 {
+QLabel#wheelSizeLabel,
+QLabel#wheelStiffnessLabel,
+QLabel#wheelDampingLabel,
+QLineEdit#wheelSizeEdit,
+QLineEdit#wheelStiffnessEdit,
+QLineEdit#wheelDampingEdit {
     background-color: rgba(116, 91, 61, 22);
     color: #514638;
-    font-family: "Inter";
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 16px;
     font-weight: 400;
     border-radius: 8px;
@@ -301,10 +237,10 @@ QLineEdit#lineEditAdd3 {
 }
 
 /* === */
-QLabel#fileCount {
+QLabel#vehicleCountLabel {
     background: transparent;
     color: #514638;
-    font-family: "Inter";
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 12px;
     font-weight: 400;
     border-radius: 8px;
@@ -313,25 +249,26 @@ QLabel#fileCount {
 }
 
 /* === Кнопки === */
-QPushButton#btnClose,
-QPushButton#btnMinimize,
-QPushButton#btnHome,
-QPushButton#btnEdit,
-QPushButton#btnSettings {
+QPushButton, QToolButton { outline: none; }
+
+/* Одинаковая область значка 28 × 28 внутри кнопки 48 × 48. */
+#navigationBar QPushButton {
     border: none;
-    outline: none;
     background: transparent;
-    padding: 0;
-    min-width: 40px;
-    min-height: 40px;
-    max-width: 40px;
-    max-height: 40px;
+    border-radius: 9px;
+    padding: 10px;
+    min-width: 28px;
+    max-width: 28px;
+    min-height: 28px;
+    max-height: 28px;
 }
+#navigationBar QPushButton:hover { background-color: #F7F1E6; }
+#navigationBar QPushButton:pressed { background-color: #D9CDB9; }
 
 QPushButton#btnFilter {
+    image: url(assets/icons/filter-normal.svg);
     border: none;
-    outline: none;
-    background-color: rgba(116, 91, 61, 22);
+    background-color: #E7DFCF;
     color: #514638;
     padding: 0;
     border-top-right-radius: 8px;
@@ -340,124 +277,138 @@ QPushButton#btnFilter {
     max-width: 48px;
     max-height: 48px;
 }
-
-QPushButton#btnInfo {
-    border: none;
-    outline: none;
-    background: transparent;
-    padding: 0;
-    min-width: 40px;
-    min-height: 40px;
-    max-width: 40px;
-    max-height: 40px;
-    font-family: "Inter";
-    font-size: 22px;
-    font-weight: 600;
-    color: #514638;
+QPushButton#btnFilter:hover {
+    border: 1px solid #C4B49D;
+    border-top-right-radius: 9px;
+    /* Компенсируем рамку, чтобы область значка оставалась 48 × 48. */
+    padding: -1px;
+}
+QPushButton#btnFilter:pressed {
+    background-color: #B8AC9B;
+    border-color: #C3B39D;
 }
 
-QListWidget#listWidget {
+QListWidget#vehicleList {
     background-color: rgba(116, 91, 61, 22);
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
     outline: none;
     color: #514638;
-    font-family: "Inter";
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 14px;
     font-weight: 400;
     padding: 6px;
 }
 
-QListWidget#listWidget_2 {
+QListWidget#objectList {
     background-color: rgba(116, 91, 61, 22);
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
     outline: none;
     color: #514638;
-    font-family: "Inter";
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 14px;
     font-weight: 400;
     padding: 6px;
+}
+
+QLabel#coordinateXLabel,
+QLabel#coordinateYLabel,
+QLabel#coordinateZLabel {
+    background-color: rgba(116, 91, 61, 22);
+    border-radius: 8px;
+    outline: none;
+    color: #514638;
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
+    font-size: 14px;
+    font-weight: 400;
+    padding: 5px;
 }
 
 /* Настройка вертикального скроллбара */
-QListWidget#listWidget QScrollBar:vertical {
+QListWidget#vehicleList QScrollBar:vertical {
     background: transparent;   /* прозрачная дорожка */
     width: 10px;               /* ширина скроллбара */
     margin: 0px;
     border: none;
 }
 
-QListWidget#listWidget QScrollBar::handle:vertical {
+QListWidget#vehicleList QScrollBar::handle:vertical {
     background: #514638; /* Цвет ползунка */
     min-height: 20px;    /* Минимальная высота ползунка */
     border-radius: 5px;  /* Закругление */
 }
 
-QListWidget#listWidget_2 QScrollBar:vertical {
+QListWidget#objectList QScrollBar:vertical {
     background: transparent;   /* прозрачная дорожка */
     width: 10px;               /* ширина скроллбара */
     margin: 0px;
     border: none;
 }
 
-QListWidget#listWidget_2 QScrollBar::handle:vertical {
+QListWidget#objectList QScrollBar::handle:vertical {
     background: #514638; /* Цвет ползунка */
     min-height: 20px;    /* Минимальная высота ползунка */
     border-radius: 5px;  /* Закругление */
 }
 
 /* Настройка горизонтального скроллбара */
-QListWidget#listWidget QScrollBar:horizontal {
+QListWidget#vehicleList QScrollBar:horizontal {
     height: 0px;
     background: transparent;
 }
 
-QListWidget#listWidget_2 QScrollBar:horizontal {
+QListWidget#objectList QScrollBar:horizontal {
     height: 0px;
     background: transparent;
 }
 
 /* Выделенный элемент */
-QListWidget#listWidget::item:selected {
+QListWidget#vehicleList::item:selected {
     background-color: rgba(213, 190, 159, 220);
     color: #514638;
     border-radius: 5px;
 }
 
-QListWidget#listWidget_2::item:selected {
+QListWidget#objectList::item:selected {
     background-color: rgba(213, 190, 159, 220);
     color: #514638;
     border-radius: 5px;
 }
 
-QListWidget#listWidget::item:hover {
+QListWidget#vehicleList::item:hover {
     background-color: rgba(255, 248, 235, 110);
     border-radius: 5px;
 }
 
-QListWidget#listWidget_2::item:hover {
+QListWidget#objectList::item:hover {
     background-color: rgba(255, 248, 235, 110);
     border-radius: 5px;
 }
 
-QPushButton#btnOpenFolder {
-    background-color: rgba(116, 91, 61, 35);
+/* Сплошная заливка оставляет тень по контуру кнопки, без тени от букв. */
+QPushButton#btnOpenFolder, QPushButton#btnClearFolder {
+    background-color: #E1D7C7;
     color: #514638;
-    font-family: "Inter";
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 14px;
     font-weight: 600;
     border-radius: 8px;
-    padding: 8px 20px;
+    padding: 8px 12px;
 }
-QPushButton#btnOpenFolder:hover {
-    background-color: rgba(255, 248, 235, 110);
+QPushButton#btnClearFolder {
+    font-size: 24px;
+    font-weight: 500;
+    padding: 0 0 4px 0;
+}
+QPushButton#btnOpenFolder:hover, QPushButton#btnClearFolder:hover:enabled {
+    background-color: #F8F1E3;
 }
 
 QPushButton#btnSaveMatrix {
     background-color: rgba(46, 204, 113, 220);
-    color: #1E1E1;
-    font-family: "Inter";
+    color: #1E1E1E;
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 14px;
     font-weight: 600;
     border-radius: 8px;
@@ -466,35 +417,31 @@ QPushButton#btnSaveMatrix {
 
 QPushButton#btnSaveMatrix:hover {
     background-color: rgba(116, 255, 183, 255);
-    color: #1E1E1;
+    color: #1E1E1E;
 }
 
-/* Объект не выбран, сохранять нечего */
-QPushButton#btnSaveMatrix:disabled {
-    background-color: rgba(116, 91, 61, 22);
-    color: rgba(81, 70, 56, 120);
-}
 
 QPushButton#btnRestoreBackup {
-    background-color: rgba(116, 91, 61, 35);
+    background-color: #E1D7C7;
     color: #514638;
-    font-family: "Inter";
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 14px;
     font-weight: 600;
+    border: none;
     border-radius: 8px;
     padding: 8px 20px;
 }
 QPushButton#btnRestoreBackup:hover {
-    background-color: rgba(255, 248, 235, 110);
+    background-color: #F8F1E3;
 }
 
-QLabel#xmlIcon {
-    min-width: 250px;
-    min-height: 64px;
-    max-width: 250px;
-    max-height: 64px;
+/* Высоту заголовка и размеры кнопок задаёт form.ui. */
+QPushButton#btnClose,
+QPushButton#btnMinimize {
+    border: none;
+    background: transparent;
+    padding: 0;
 }
-
 QPushButton#btnClose {
     image: url(assets/icons/close-normal.svg);
 }
@@ -504,57 +451,23 @@ QPushButton#btnClose:hover {
 
 QPushButton#btnMinimize {
     image: url(assets/icons/minimize-normal.svg);
-    margin-right: 10px;
-    margin-left: 10px;
 }
 QPushButton#btnMinimize:hover {
     image: url(assets/icons/minimize-hover.svg);
 }
 
-QPushButton#btnHome {
-    image: url(assets/icons/home-normal.svg);
-    margin-left: 12px;
-    margin-top: 10px;
-    margin-bottom: 7px;
-}
-QPushButton#btnHome:hover {
-    image: url(assets/icons/home-hover.svg);
-}
-
-QPushButton#btnEdit {
-    image: url(assets/icons/edit-normal.svg);
-    margin-left: 12px;
-    margin-bottom: 7px;
-}
-QPushButton#btnEdit:hover {
-    image: url(assets/icons/edit-hover.svg);
-}
-
-QPushButton#btnInfo {
-    image: url(assets/icons/info-normal.svg);
-    margin-left: 12px;
-    margin-bottom: 7px;
-}
-QPushButton#btnInfo:hover {
-    image: url(assets/icons/info-hover.svg);
-}
-
-QPushButton#btnSettings {
-    image: url(assets/icons/settings-normal.svg);
-    margin-left: 12px;
-    margin-bottom: 10px;
-}
-QPushButton#btnSettings:hover {
-    image: url(assets/icons/settings-hover.svg);
-}
-
-/* --- */
-QPushButton#btnFilter {
-    image: url(assets/icons/filter-normal.svg);
-}
-QPushButton#btnFilter:hover {
-    image: url(assets/icons/filter-hover.svg);
-}
+QPushButton#btnHome { image: url(assets/icons/home-normal.svg); }
+QPushButton#btnHome:hover { image: url(assets/icons/home-hover.svg); }
+QPushButton#btnEdit { image: url(assets/icons/edit-normal.svg); }
+QPushButton#btnEdit:hover { image: url(assets/icons/edit-hover.svg); }
+QPushButton#btnVis { image: url(assets/icons/vis-normal.svg); }
+QPushButton#btnVis:hover { image: url(assets/icons/vis-hover.svg); }
+QPushButton#btnInfo { image: url(assets/icons/info-normal.svg); }
+QPushButton#btnInfo:hover { image: url(assets/icons/info-hover.svg); }
+QPushButton#btnSettings { image: url(assets/icons/settings-normal.svg); }
+QPushButton#btnSettings:hover { image: url(assets/icons/settings-hover.svg); }
+QPushButton#btnCode { image: url(assets/icons/code-normal.svg); }
+QPushButton#btnCode:hover { image: url(assets/icons/code-hover.svg); }
 
 /* Убираем стрелки */
 QScrollBar::add-line:vertical,
@@ -569,193 +482,30 @@ QScrollBar::sub-page:vertical {
     background: transparent;
 }
 
-
-
-
-
-/* ========================================= */
-/* === СТИЛИЗАЦИЯ ПРОВОДНИКА (QFileDialog) === */
-/* ========================================= */
-
-/* Фон и рамка самого окна диалога */
-QFileDialog {
-    background-color: #D2C1A8;
+/* === Всплывающие подсказки === */
+QToolTip {
+    /* При смене текста Qt может повторно использовать ту же метку. */
+    qproperty-alignment: AlignCenter;
+    qproperty-indent: 0;
+    qproperty-margin: 0;
+    background-color: #FFF8EB;
     color: #514638;
-    font-family: "Inter";
-    border: 1px solid #C9BBA7; /* Рамка для всего окна */
-}
-
-/* Убираем рамку у внутренних виджетов, чтобы не было двойных линий */
-QFileDialog > QWidget {
-    border: none;
-}
-
-/* Списки файлов и папок (внутри проводника) */
-QFileDialog QListView,
-QFileDialog QTreeView {
-    background-color: rgba(116, 91, 61, 35);
-    color: #514638;
-    border: 1px solid #C9BBA7;
-    outline: none;
-    font-family: "Inter";
+    border: 1px solid #A99172;
+    font-family: "Inter 18pt", "Inter", "Segoe UI";
     font-size: 14px;
+    font-weight: 400;
+    /* Рамка по размеру текста, без дополнительных отступов. */
+    padding: 0px;
 }
-
-/* Выделенный элемент в списке */
-QFileDialog QListView::item:selected,
-QFileDialog QTreeView::item:selected {
-    background-color: #DCCDB8;
-    color: #514638;
-}
-
-/* Наведение на элемент в списке */
-QFileDialog QListView::item:hover,
-QFileDialog QTreeView::item:hover {
-    background-color: rgba(255, 248, 235, 110);
-    border-radius: 4px;
-}
-
-/* Кнопки в диалоге (Открыть, Отмена, Назад, Вверх и т.д.) */
-QFileDialog QPushButton {
-    background-color: rgba(116, 91, 61, 35);
-    color: #514638;
-    border: 1px solid #C3B39D;
-    border-radius: 4px;
-    padding: 6px 15px;
-    font-family: "Inter";
-    font-size: 14px;
-    font-weight: 600;
-    min-width: 80px;
-    margin: 4px;
-}
-
-QFileDialog QPushButton:hover {
-    background-color: rgba(255, 248, 235, 110);
-}
-
-QFileDialog QPushButton:pressed {
-    background-color: #D2C1A8;
-}
-
-QFileDialog QComboBox QAbstractItemView {
-    background-color: #D2C1A8;
-    color: #514638;
-    border: 1px solid #C3B39D;
-    selection-background-color: #DCCDB8;
-    font-family: "Inter";
-    font-size: 14px;
-}
-
-/* Боковая панель */
-QFileDialog QToolButton {
-    background-color: transparent;
-    color: #514638;
-    border-radius: 4px;
-    padding: 6px;
-    font-family: "Inter";
-    font-size: 14px;
-    margin: 2px;
-}
-
-QFileDialog QToolButton:hover {
-    background-color: rgba(255, 248, 235, 110);
-}
-
-/* Поле ввода пути */
-QFileDialog QLineEdit {
-    background-color: rgba(116, 91, 61, 35);
-    color: #514638;
-    border: 1px solid #C3B39D;
-    border-radius: 4px;
-    padding: 4px 10px;
-    font-family: "Inter";
-    font-size: 14px;
-    margin: 4px;
-}
-
-/* Заголовки колонок */
-QFileDialog QHeaderView {
-    background-color: #D2C1A8;
-    border: none;
-}
-
-QFileDialog QHeaderView::section {
-    background-color: #D2C1A8;
-    color: #514638;
-    border: 1px solid #C9BBA7;
-    padding: 6px;
-    font-family: "Inter";
-    font-size: 14px;
-    font-weight: 600;
-}
-
-/* Текстовые метки */
-QFileDialog QLabel {
-    color: #514638;
-    font-family: "Inter";
-    font-size: 14px;
-    background: transparent;
-}
-
-/* Скроллбары */
-QFileDialog QScrollBar:vertical {
-    background: transparent;
-    width: 10px;
-    margin: 0px;
-}
-QFileDialog QScrollBar::handle:vertical {
-    background: #C3B39D;
-    border-radius: 5px;
-    min-height: 20px;
-}
-QFileDialog QScrollBar::add-line:vertical,
-QFileDialog QScrollBar::sub-line:vertical {
-    height: 0px;
-    background: transparent;
-}
-QFileDialog QScrollBar::add-page:vertical,
-QFileDialog QScrollBar::sub-page:vertical {
-    background: transparent;
-}
-
 
 /* === Уведомление об успешном действии === */
 QLabel#statusToast {
-    background-color: #2ECC71;
-    color: #1E1E1E;
-    font-family: "Inter";
-    font-size: 14px;
-    font-weight: 600;
-    border-radius: 8px;
-    padding: 8px 20px;
-}
-
-/* === Окно предупреждения === */
-QMessageBox {
-    background-color: #D2C1A8;
-}
-
-QMessageBox QLabel {
-    color: #514638;
-    font-family: "Inter";
-    font-size: 14px;
     background: transparent;
-}
-
-QMessageBox QPushButton {
-    background-color: rgba(116, 91, 61, 35);
-    color: #514638;
-    border: 1px solid #C3B39D;
-    border-radius: 4px;
-    padding: 6px 15px;
-    font-family: "Inter";
+    color: #1E1E1E;
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
     font-size: 14px;
     font-weight: 600;
-    min-width: 80px;
-}
-
-QMessageBox QPushButton:hover {
-    background-color: rgba(255, 248, 235, 110);
+    padding: 7px 17px 7px 41px;
 }
 
 /* === Состояние нажатия кнопок ===
@@ -764,8 +514,8 @@ QMessageBox QPushButton:hover {
 */
 
 /* Основные кнопки */
-QPushButton#btnOpenFolder:pressed {
-    background-color: rgba(190, 178, 158, 180);
+QPushButton#btnOpenFolder:pressed, QPushButton#btnClearFolder:pressed:enabled {
+    background-color: #CDC3B1;
 }
 
 QPushButton#btnSaveMatrix:pressed {
@@ -774,24 +524,195 @@ QPushButton#btnSaveMatrix:pressed {
 }
 
 QPushButton#btnRestoreBackup:pressed {
-    background-color: rgba(190, 178, 158, 180);
-}
-
-/* Кнопка фильтра */
-QPushButton#btnFilter:pressed {
-    background-color: rgba(86, 66, 43, 95);
-}
-
-/* Кнопки окна настроек */
-QPushButton#btnSaveSettings:pressed {
-    background-color: rgba(30, 170, 91, 255);
-}
-
-QPushButton#btnCancelSettings:pressed {
-    background-color: rgba(190, 178, 158, 180);
+    background-color: #CDC3B1;
 }
 
 /* Остальные стандартные кнопки, для которых не задан отдельный стиль */
 QPushButton:pressed {
     background-color: rgba(80, 65, 48, 75);
 }
+
+#editTab QLineEdit:disabled {
+    background-color: rgba(116, 91, 61, 12);
+    color: #837766;
+}
+QLabel#folderPathLabel {
+    color: #514638;
+    border: 1px dashed #AA9F8C;
+    border-radius: 8px;
+    background: rgba(255, 253, 247, 95);
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
+    font-size: 14px;
+}
+
+#editTab QLabel#folderPathLabel[empty="true"] {
+    background-color: #FBEDD2;
+    color: #854618;
+    border-color: #D6AE71;
+    font-weight: 600;
+}
+
+/* Предпросмотр матрицы */
+#visTab QLabel, #visTab QPushButton {
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
+    font-size: 15px;
+    color: #514638;
+}
+#visTab QLabel#visTitle { font-size: 24px; font-weight: 600; min-height: 36px; }
+#visTab QLabel#visBadge {
+    background: #E1ECDF;
+    color: #23573F;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 5px 12px;
+    max-height: 18px;
+}
+#visViewport { background: #FFF8EB; border: 1px solid #DFD1BA; border-radius: 12px; }
+#visTab QLabel#visOriginal { color: #776856; font-size: 13px; min-height: 26px; }
+#visTab QLabel#visLegendLine {
+    min-width: 24px; max-width: 24px; min-height: 0px; max-height: 0px;
+    border-top: 2px dashed #766953; margin-left: 10px;
+}
+#visDivider, #visMatrixDivider { background: #CBBDA7; }
+#visDivider { min-width: 1px; max-width: 1px; }
+#visMatrixDivider { min-height: 1px; max-height: 1px; }
+#visTab QLabel#visMatrixTitle { font-size: 17px; font-weight: 600; min-height: 36px; }
+#visTab QLabel#visScaleTitle, #visTab QLabel#visShearTitle {
+    font-size: 16px;
+    font-weight: 600;
+    min-height: 28px;
+}
+#visSliderScroll, #visSliderContent { border: none; background: transparent; }
+#visSliderScroll QScrollBar:vertical {
+    margin: 0;
+    border: none;
+    width: 8px;
+    border-radius: 4px;
+    background: #E5DCCC;
+}
+#visSliderScroll QScrollBar::handle:vertical {
+    min-height: 32px;
+    border-radius: 4px;
+    background: #98876E;
+}
+#visSliderScroll QScrollBar::handle:vertical:hover { background: #6D5E4B; }
+#visTab QLabel[role="number"] {
+    background: #E7DFCF;
+    border-radius: 8px;
+    min-height: 46px;
+    font-size: 16px;
+}
+#visTab QLabel[role="factor"] {
+    background: #DCEBDD;
+    color: #20583E;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+    min-height: 46px;
+}
+#visTab QLabel[activeCell="true"] {
+    border: 2px solid #27845D;
+    min-height: 42px;
+    background: #DCEBDD;
+    color: #20583E;
+}
+#visTab QLabel[role="scaleValue"] {
+    background: #E7DFCF;
+    border-radius: 7px;
+    min-width: 43px;
+    min-height: 36px;
+}
+#visTab QLabel[role="axis"] { min-width: 44px; font-weight: 600; }
+#visTab QLabel#visAxisX { color: #AF4D3D; }
+#visTab QLabel#visAxisY { color: #237853; }
+#visTab QLabel#visAxisZ { color: #366EA5; }
+#visSliderScroll QScrollBar::add-line:vertical,
+#visSliderScroll QScrollBar::sub-line:vertical,
+#visSliderScroll QScrollBar::up-arrow:vertical,
+#visSliderScroll QScrollBar::down-arrow:vertical {
+    width: 0;
+    height: 0;
+    background: transparent;
+    border: none;
+    image: none;
+}
+#visSliderScroll QScrollBar::add-page:vertical,
+#visSliderScroll QScrollBar::sub-page:vertical,
+#visTab QSlider::add-page:horizontal { background: transparent; border: none; }
+#visSliderContent QToolButton {
+    font-family: "Segoe UI";
+    font-size: 23px;
+    font-weight: 600;
+    padding: 0 0 4px 0;
+    border: none;
+    border-radius: 6px;
+    background: #E1D7C7;
+    color: #514638;
+}
+#visSliderContent QToolButton:hover { background: #C6E8D3; color: #185B40; }
+#visSliderContent QToolButton:pressed { background: #49D07F; }
+#visTab QSlider:horizontal { min-height: 26px; border: none; background: transparent; }
+#visTab QSlider::groove:horizontal { height: 5px; background: #D8CCB9; border-radius: 2px; }
+#visTab QSlider::handle:horizontal {
+    background: #FFFBF4;
+    border: 2px solid #514638;
+    width: 12px;
+    margin: -6px 0;
+    border-radius: 8px;
+}
+#visTab QSlider::sub-page:horizontal { background: #827159; border-radius: 2px; }
+#visTab QSlider[activeSlider="true"]::groove:horizontal { background: #A8CEB7; }
+#visTab QSlider[activeSlider="true"]::sub-page:horizontal { background: #27845D; }
+#visTab QSlider[activeSlider="true"]::handle:horizontal {
+    border-color: #1B6D4A;
+    background: #4BDB91;
+}
+#visTab QPushButton {
+    border: none;
+    border-radius: 8px;
+    min-height: 40px;
+    font-size: 14px;
+    font-weight: 600;
+    background: #E1D7C7;
+}
+#visTab QPushButton#btnVisRestore { background: #49D07F; color: #1E1E1E; }
+#visTab QPushButton#btnVisRestore:hover { background: #74FFB7; }
+#visTab QPushButton#btnVisRestore:pressed { background: #1EAA5B; }
+
+/* Просмотр компонентов из открытого XML */
+#editTab QLabel#objectSummaryLabel, #visTab QLabel#visSummary {
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 23px;
+}
+#objectSummaryLabel {
+    background: transparent;
+    color: #514638;
+    padding: 0 5px;
+}
+#visTab QLineEdit#visSearch, #visTab QListView#visObjects {
+    background: #FFF8EB;
+    color: #514638;
+    border: 1px solid #DFD1BA;
+    border-radius: 8px;
+    outline: none;
+}
+#visTab QListView#visObjects {
+    font-family: "Inter", "Segoe UI";
+    font-size: 14px;
+    padding: 5px;
+}
+#visTab QLineEdit#visSearch { padding-top: 8px; padding-bottom: 8px; }
+#visTab QLineEdit#visSearch:focus { border-color: #27845D; }
+#visTab QListView#visObjects::item { padding: 6px 8px; border-radius: 5px; }
+#visTab QListView#visObjects::item:hover { background: #F1E9DD; }
+#visTab QListView#visObjects::item:selected { background: #DCEBDD; color: #20583E; }
+#visObjects QScrollBar:vertical { width: 8px; background: transparent; border: none; margin: 0; }
+#visObjects QScrollBar::handle:vertical { min-height: 26px; background: #98876E; border-radius: 4px; }
+#visTab QPushButton#btnVisMode:hover { background: #F8F1E3; }
+#visTab QPushButton#btnVisMode:pressed { background: #CDC3B1; }
+#visTab QPushButton#btnVisIsolate { background: #49D07F; color: #1E1E1E; }
+#visTab QPushButton#btnVisIsolate:hover { background: #74FFB7; }
+#visTab QPushButton#btnVisIsolate:pressed { background: #1EAA5B; }

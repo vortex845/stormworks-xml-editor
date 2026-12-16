@@ -1,0 +1,2222 @@
+<?xml version="1.0" encoding="UTF-8"?><vehicle data_version="3" is_modded="true" bodies_id="2111"><editor_placement_offset x="-11.183037" y="-3.25" z="9.585889"/><authors/><bodies><body unique_id="2099"><components><c><o r="1,0,0,0,1,0,0,0,1" sc="6"/></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="-9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="-9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="-9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="-9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="-9"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-6"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-6"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="-9"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="-9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="6"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="6"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="6"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-9"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-6"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="-1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="6"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-6"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="-1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-5" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-4" z="9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-3" z="9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" z="9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" z="9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="1" z="9"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="5" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="4" z="9"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="3" z="9"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" z="9"/></o></c><c d="radar_advanced_phalanx"><o r="1,0,0,0,1,0,0,0,1" sc="9" m_fov_x="0.15" m_fov_y="0.15" m_sweep_mode="0"><vp y="1" z="8"/><logic_slots><slot editor_connected="1"/><slot/><slot/><slot/><slot/></logic_slots><m_sweep_limit text="0.01" value="0.01"/><m_sweep_speed text="1" value="1"/></o></c><c d="seat_compact"><o r="1,0,0,0,1,0,0,0,1" sc="7"><vp y="1" z="-3"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots><trim_x_display text="0"/><trim_y_display text="0"/><trim_z_display text="0"/><trim_w_display text="0"/><axis_sensitivity x="0.15"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp z="9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" y="1" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" y="2" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" y="3" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" y="1" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" y="2" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" y="3" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="2" y="4" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-2" y="4" z="8"/></o></c><c d="monitor_1_x3"><o r="1,0,0,0,0,-1,0,1,0" sc="5"><vp y="5"/><logic_slots><slot editor_connected="1"/><slot/><slot editor_connected="1"/></logic_slots></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="-1" y="4" z="8"/></o></c><c d="button_toggle"><o r="1,0,0,0,0,-1,0,1,0" sc="5" hold_duration="1"><vp y="4"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="gate_float_constant"><o r="1,0,0,0,1,0,0,0,1" sc="1" timer_scalar_1="0.183" timer_scalar_2="0.183"><vp y="1" z="6"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots><property_output_float_val text="15" value="15"/><min_threshold text="0"/><max_threshold text="0"/><pid_controller_ki text="1" value="1"/><pid_controller_kp text="1" value="1"/><pid_controller_kd text="1" value="1"/><pid_controller_max_error text="0"/><exp text="2" value="2"/><min_lever_value text="-1" value="-1"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="microprocessor"><o r="1,0,0,0,1,0,0,0,1" sc="6"><microprocessor_definition name="Composite reader" description="No description set." width="1" length="1" id_counter="14" id_counter_node="1" sym0="65535" sym1="32769" sym2="32769" sym3="40441" sym4="44749" sym5="44933" sym6="32769" sym7="36729" sym8="39545" sym9="37237" sym10="32769" sym11="38877" sym12="44125" sym13="39829" sym14="32769" sym15="65535"><nodes><n id="1" component_id="2"><node label="Input" mode="1" type="5" description="The input signal to be processed."/></n></nodes><group><data type="-1132218152"><inputs/><outputs/></data><components><c type="29"><object id="3"><pos y="1"/><in1 component_id="2"/></object></c><c type="29"><object id="4" i="1"><pos y="0.5"/><in1 component_id="2"/></object></c><c type="29"><object id="5" i="2"><in1 component_id="2"/></object></c><c type="31"><object id="6"><pos y="-0.5"/><in1 component_id="2"/></object></c><c type="31"><object id="7" i="1"><pos y="-1"/><in1 component_id="2"/></object></c><c type="31"><object id="8" i="2"><pos y="-1.5"/><in1 component_id="2"/></object></c><c type="44"><object id="9" l="1" on="on" off="off"><pos x="1.25" y="1"/><in1 component_id="3"/></object></c><c type="44"><object id="10" l="2" on="on" off="off"><pos x="1.25" y="0.5"/><in1 component_id="4"/></object></c><c type="44"><object id="11" l="2" on="on" off="off"><pos x="1.25"/><in1 component_id="5"/></object></c><c type="43"><object id="12" l="n1"><pos x="1.25" y="-0.75"/><in1 component_id="6"/></object></c><c type="43"><object id="13" l="n2"><pos x="1.25" y="-1.25"/><in1 component_id="8"/></object></c><c type="43"><object id="14" l="n3"><pos x="1.25" y="-1.75"/><in1 component_id="7"/></object></c></components><components_bridge><c type="4"><object id="2"><pos x="-1.5" y="-0.25"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="-1" y="1"/><logic_slots><slot/></logic_slots></o></c><c d="microprocessor"><o r="1,0,0,0,1,0,0,0,1" sc="6"><microprocessor_definition name="Composite reader" description="No description set." width="1" length="1" id_counter="14" id_counter_node="1" sym0="65535" sym1="32769" sym2="32769" sym3="40441" sym4="44749" sym5="44933" sym6="32769" sym7="36729" sym8="39545" sym9="37237" sym10="32769" sym11="38877" sym12="44125" sym13="39829" sym14="32769" sym15="65535"><nodes><n id="1" component_id="2"><node label="Input" mode="1" type="5" description="The input signal to be processed."/></n></nodes><group><data type="-1132218152"><inputs/><outputs/></data><components><c type="29"><object id="3"><pos y="1"/><in1 component_id="2"/></object></c><c type="29"><object id="4" i="1"><pos y="0.5"/><in1 component_id="2"/></object></c><c type="29"><object id="5" i="2"><in1 component_id="2"/></object></c><c type="31"><object id="6"><pos y="-0.5"/><in1 component_id="2"/></object></c><c type="31"><object id="7" i="1"><pos y="-1"/><in1 component_id="2"/></object></c><c type="31"><object id="8" i="2"><pos y="-1.5"/><in1 component_id="2"/></object></c><c type="44"><object id="9" l="1" on="on" off="off"><pos x="1.25" y="1"/><in1 component_id="3"/></object></c><c type="44"><object id="10" l="2" on="on" off="off"><pos x="1.25" y="0.5"/><in1 component_id="4"/></object></c><c type="44"><object id="11" l="2" on="on" off="off"><pos x="1.25"/><in1 component_id="5"/></object></c><c type="43"><object id="12" l="n1"><pos x="1.25" y="-0.75"/><in1 component_id="6"/></object></c><c type="43"><object id="13" l="n2"><pos x="1.25" y="-1.25"/><in1 component_id="8"/></object></c><c type="43"><object id="14" l="n3"><pos x="1.25" y="-1.75"/><in1 component_id="7"/></object></c></components><components_bridge><c type="4"><object id="2"><pos x="-1.5" y="-0.25"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="-2" y="5" z="8"/><logic_slots><slot/></logic_slots></o></c><c d="wheel_advanced_3"><o r="0,0,-1,-1,0,0,0,1,0" sc="1"><vp x="-6" z="9"/><logic_slots><slot/><slot/><slot/></logic_slots></o></c><c d="wheel_advanced_3" t="2"><o r="0,0,-1,-1,0,0,0,1,0" sc="1"><vp x="6" z="9"/><logic_slots><slot/><slot/><slot/></logic_slots></o></c><c d="wheel_advanced_3"><o r="0,0,-1,-1,0,0,0,1,0" sc="1"><vp x="-6" z="-9"/><logic_slots><slot/><slot/><slot/></logic_slots></o></c><c d="wheel_advanced_3" t="2"><o r="0,0,-1,-1,0,0,0,1,0" sc="1"><vp x="6" z="-9"/><logic_slots><slot/><slot/><slot/></logic_slots></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="4" z="8"/></o></c><c d="microprocessor"><o r="0,0,1,0,1,0,-1,0,0" sc="10"><microprocessor_definition name="ZE Kalman Filter for Radars" width="2" length="1" id_counter="135" id_counter_node="10" sym2="6824" sym3="10920" sym4="11160" sym5="10920" sym6="6968" sym9="17876" sym10="17492" sym11="21580" sym12="27732" sym13="17492"><nodes><n id="1" component_id="17"><node label="Radar" mode="1" type="5"/></n><n id="5" component_id="46"><node label="Filtered output" type="5" description="Channel numbering the same as for radar"><position x="1"/></node></n></nodes><group><data><inputs/><outputs/></data><components><c type="56"><object id="119" script='i,o,p,m=input,output,property,math
+pgn,pgb,gn,gb,sn,sb=p.getNumber,p.getBool,i.getNumber,i.getBool,o.setNumber,o.setBool
+abs,min,max,sqrt,atan,pi2=m.abs,m.min,m.max,m.sqrt,m.atan,m.pi*2
+
+function trn(mat)
+local out={}
+local lin,col=#mat,#mat[1]
+for i=1,col do
+	out[i]={}
+	for j=1,lin do
+		out[i][j]=mat[j][i]
+	end
+end
+return out
+end
+
+function sum(mat1,mat2,fac)
+local out={}
+local fac=fac or 1
+local lin,col=#mat1,#mat1[1]
+for i=1,lin do
+	out[i]={}
+	for j=1,col do
+		out[i][j]=mat1[i][j]+fac*mat2[i][j]
+	end
+end
+return out
+end
+
+function mul(mat1,mat2)
+local out={}
+local lin,col1,col2=#mat1,#mat1[1],#mat2[1]
+for i=1,lin do
+	out[i]={}
+	for j=1,col2 do
+		out[i][j]=0
+		for k=1,col1 do
+			out[i][j]=out[i][j]+mat1[i][k]*mat2[k][j]
+		end
+	end
+end
+return out
+end
+
+function blc(mat)
+local out={}
+local lin,col=#mat,#mat[1]
+for i=1,3*lin do
+	out[i]={}
+	for j=1,3*col do
+		out[i][j]=0
+	end
+end
+for i=1,3 do
+	for j=1,lin do
+		for k=1,col do
+			out[(i-1)*lin+j][(i-1)*col+k]=mat[j][k]
+		end
+	end
+end
+return out
+end
+
+function inv(a)
+local a1,a2,a3,a4,a5,a6,a7,a8,a9=a[1][1],a[1][2],a[1][3],a[2][1],a[2][2],a[2][3],a[3][1],a[3][2],a[3][3]
+local out={{a5*a9-a6*a8, a3*a8-a2*a9, a2*a6-a3*a5},
+		   {a6*a7-a4*a9, a1*a9-a3*a7, a3*a4-a1*a6},
+		   {a4*a8-a5*a7, a2*a7-a1*a8, a1*a5-a2*a4}}
+local det=a1*a5*a9+a2*a6*a7+a3*a4*a8-a3*a5*a7-a1*a6*a8-a2*a4*a9
+if det~=0 then
+	for i=1,3 do
+		for j=1,3 do
+			out[i][j]=out[i][j]/det
+		end
+	end
+else
+	return im
+end
+return out
+end
+
+del=pgn("Tick delay compensation")
+red=not pgb("Reduce noise for slow targets")
+out=pgn("Output")
+
+p0=0.001^2
+q0=0.00007^2
+
+rm={{0,0,0},
+	{0,p0,0},
+	{0,0,p0}}
+	
+qm={{0.25,0.5,0.5},
+	{0.5,1,1},
+	{0.5,1,1}}
+
+fm={{1,1,0.5},
+	{0,1,1},
+	{0,0,1}}
+
+qm=blc(qm)
+fm=blc(fm)
+ft=trn(fm)
+
+im,xp,xe,pe,pp,xd={},{},{},{},{},{}
+
+for i=1,9 do
+	im[i]={}
+	for j=1,9 do
+		im[i][j]=i==j and 1 or 0
+	end
+end
+
+function onTick()
+for i=1,8 do
+	if gb(i) then
+		zm={{gn(4*i-3)},{pi2*gn(4*i-2)},{pi2*gn(4*i-1)}}
+		rm[1][1]=(zm[1][1]*0.001)^2
+		if xp[i][1][1]==0 and xp[i][4][1]==0 and xp[i][7][1]==0 then
+			xp[i][1][1]=zm[1][1]*m.sin(zm[2][1])*m.cos(zm[3][1])
+			xp[i][4][1]=zm[1][1]*m.sin(zm[3][1])
+			xp[i][7][1]=zm[1][1]*m.cos(zm[2][1])*m.cos(zm[3][1])
+			pp[i]=sum(mul(mul(fm,im),ft),qm)
+		else
+			x,y,z=xp[i][1][1],xp[i][4][1],xp[i][7][1]
+			t1=sqrt(x^2+y^2+z^2)
+			t2=sqrt(x^2+z^2)
+			hm={{t1},{atan(x,z)},{atan(y,t2)}}
+			dh={{x/t1,0,0,y/t1,0,0,z/t1,0,0},
+				{z/t2^2,0,0,0,0,0,-x/t2^2,0,0},
+				{-x*y/(t1^2*t2),0,0,t2/t1^2,0,0,-y*z/(t1^2*t2),0,0}}
+			t3=trn(dh)	
+			kg=mul(mul(pp[i],t3),inv(sum(mul(mul(dh,pp[i]),t3),rm)))
+			xe[i]=sum(xp[i],mul(kg,sum(zm,hm,-1)))
+			t4=sum(im,mul(kg,dh),-1)
+			pe[i]=sum(mul(mul(t4,pp[i]),trn(t4)),mul(mul(kg,rm),trn(kg)))
+			xp[i]=mul(fm,xe[i])
+			qf=red and min(m.sqrt(xe[i][2][1]^2+xe[i][5][1]^2+xe[i][8][1]^2),1) or 1
+			pp[i]=sum(mul(mul(fm,pe[i]),ft),qm,q0*qf)
+		end
+	else		
+		xp[i]={{0},{0},{0},{0},{0},{0},{0},{0},{0}}
+		xd[i]={0,0,0,0,0,0,0,0,0}
+	end
+	for j=1,3 do
+		xd[i][j]=xp[i][3*j-2][1]+del*xp[i][3*j-1][1]+0.5*del^2*xp[i][3*j][1]
+	end
+	sn(4*i,gn(4*i))
+	sb(i,gb(i))
+	
+	if out==1 then
+		sn(4*i-3,sqrt(xd[i][1]^2+xd[i][2]^2+xd[i][3]^2))
+		sn(4*i-2,atan(xd[i][1],xd[i][3])/pi2)
+		sn(4*i-1,atan(xd[i][2],sqrt(xd[i][1]^2+xd[i][3]^2))/pi2)
+	elseif out==2 then
+		sn(4*i-3,xd[i][1])
+		sn(4*i-2,xd[i][2])
+		sn(4*i-1,xd[i][3])
+	elseif out==3 then
+		sn(4*i-3,3.6*60*xp[i][2][1])
+		sn(4*i-2,3.6*60*xp[i][5][1])
+		sn(4*i-1,3.6*60*xp[i][8][1])
+	end
+end
+end'><pos x="-0.5" y="-2.25"/><in1 component_id="17"/></object></c><c type="20"><object id="133" name="Output"><pos x="-0.5" y="-2.75"/><items><i l="Radar angles"><v text="1" value="1"/></i><i l="Cartesian coordinates"><v text="2" value="2"/></i><i l="Cartesian speed"><v text="3" value="3"/></i></items></object></c><c type="33"><object id="134" n="Reduce noise for slow targets" on="No" off="Yes"><pos x="-0.5" y="-3.25"/></object></c><c type="19"><object id="135" name="Tick delay compensation"><pos x="-0.5" y="-3.75"/><min text="0"/><max text="20" value="20"/><int text="1" value="1"/><v text="0"/></object></c></components><components_bridge><c type="4"><object id="17"><pos x="-1.75" y="-2"/></object></c><c type="5"><object id="46"><pos x="0.75" y="-2"/><in1 component_id="119"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp y="1" z="4"/><logic_slots><slot/><slot/></logic_slots></o></c><c d="microprocessor"><o r="1,0,0,0,1,0,0,0,1" sc="6"><microprocessor_definition name="Composite reader" description="No description set." width="1" length="1" id_counter="14" id_counter_node="1" sym0="65535" sym1="32769" sym2="32769" sym3="40441" sym4="44749" sym5="44933" sym6="32769" sym7="36729" sym8="39545" sym9="37237" sym10="32769" sym11="38877" sym12="44125" sym13="39829" sym14="32769" sym15="65535"><nodes><n id="1" component_id="2"><node label="Input" mode="1" type="5" description="The input signal to be processed."/></n></nodes><group><data type="-1132218152"><inputs/><outputs/></data><components><c type="29"><object id="3"><pos y="1"/><in1 component_id="2"/></object></c><c type="29"><object id="4" i="1"><pos y="0.5"/><in1 component_id="2"/></object></c><c type="29"><object id="5" i="2"><in1 component_id="2"/></object></c><c type="31"><object id="6"><pos y="-0.5"/><in1 component_id="2"/></object></c><c type="31"><object id="7" i="1"><pos y="-1"/><in1 component_id="2"/></object></c><c type="31"><object id="8" i="2"><pos y="-1.5"/><in1 component_id="2"/></object></c><c type="44"><object id="9" l="1" on="on" off="off"><pos x="1.25" y="1"/><in1 component_id="3"/></object></c><c type="44"><object id="10" l="2" on="on" off="off"><pos x="1.25" y="0.5"/><in1 component_id="4"/></object></c><c type="44"><object id="11" l="2" on="on" off="off"><pos x="1.25"/><in1 component_id="5"/></object></c><c type="43"><object id="12" l="n1"><pos x="1.25" y="-0.75"/><in1 component_id="6"/></object></c><c type="43"><object id="13" l="n2"><pos x="1.25" y="-1.25"/><in1 component_id="8"/></object></c><c type="43"><object id="14" l="n3"><pos x="1.25" y="-1.75"/><in1 component_id="7"/></object></c></components><components_bridge><c type="4"><object id="2"><pos x="-1.5" y="-0.25"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="-1" y="1" z="5"/><logic_slots><slot/></logic_slots></o></c><c d="gate_float_invert"><o r="-1,0,0,0,1,0,0,0,-1" sc="2" timer_scalar_1="0.183" timer_scalar_2="0.183"><vp x="5" y="1" z="9"/><logic_slots><slot/><slot/><slot editor_connected="1"/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots><property_output_float_val text="0"/><min_threshold text="0"/><max_threshold text="0"/><pid_controller_ki text="1" value="1"/><pid_controller_kp text="1" value="1"/><pid_controller_kd text="1" value="1"/><pid_controller_max_error text="0"/><exp text="2" value="2"/><min_lever_value text="-1" value="-1"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="motor_small"><o r="0,0,1,1,0,0,0,1,0" sc="6"><vp x="-5" z="9"/><logic_slots><slot editor_connected="1"/><slot/><slot/></logic_slots></o></c><c d="motor_small" t="2"><o r="0,0,1,1,0,0,0,1,0" sc="6"><vp x="5" z="9"/><logic_slots><slot editor_connected="1"/><slot/><slot/></logic_slots></o></c><c d="motor_small"><o r="0,0,-1,-1,0,0,0,1,0" sc="6"><vp x="5" z="-9"/><logic_slots><slot editor_connected="1"/><slot/><slot/></logic_slots></o></c><c d="motor_small"><o r="0,0,1,1,0,0,0,1,0" sc="6"><vp x="-5" z="-9"/><logic_slots><slot editor_connected="1"/><slot/><slot/></logic_slots></o></c><c d="microprocessor"><o r="1,0,0,0,1,0,0,0,1" sc="6"><microprocessor_definition name="Composite reader" description="No description set." width="1" length="1" id_counter="14" id_counter_node="1" sym0="65535" sym1="32769" sym2="32769" sym3="40441" sym4="44749" sym5="44933" sym6="32769" sym7="36729" sym8="39545" sym9="37237" sym10="32769" sym11="38877" sym12="44125" sym13="39829" sym14="32769" sym15="65535"><nodes><n id="1" component_id="2"><node label="Input" mode="1" type="5" description="The input signal to be processed."/></n></nodes><group><data type="-1132218152"><inputs/><outputs/></data><components><c type="29"><object id="3"><pos y="1"/><in1 component_id="2"/></object></c><c type="29"><object id="4" i="1"><pos y="0.5"/><in1 component_id="2"/></object></c><c type="29"><object id="5" i="2"><in1 component_id="2"/></object></c><c type="31"><object id="6"><pos y="-0.5"/><in1 component_id="2"/></object></c><c type="31"><object id="7" i="1"><pos y="-1"/><in1 component_id="2"/></object></c><c type="31"><object id="8" i="2"><pos y="-1.5"/><in1 component_id="2"/></object></c><c type="44"><object id="9" l="1" on="on" off="off"><pos x="1.25" y="1"/><in1 component_id="3"/></object></c><c type="44"><object id="10" l="2" on="on" off="off"><pos x="1.25" y="0.5"/><in1 component_id="4"/></object></c><c type="44"><object id="11" l="2" on="on" off="off"><pos x="1.25"/><in1 component_id="5"/></object></c><c type="43"><object id="12" l="n1"><pos x="1.25" y="-0.75"/><in1 component_id="6"/></object></c><c type="43"><object id="13" l="n2"><pos x="1.25" y="-1.25"/><in1 component_id="7"/></object></c><c type="43"><object id="14" l="n3"><pos x="1.25" y="-1.75"/><in1 component_id="8"/></object></c></components><components_bridge><c type="4"><object id="2"><pos x="-1.5" y="-0.25"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp y="6"/><logic_slots><slot/></logic_slots></o></c><c d="physics_sensor"><o r="1,0,0,0,1,0,0,0,1" sc="5" timer_scalar_1="0.183" timer_scalar_2="0.183"><vp y="5" z="8"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots><property_output_float_val text="0"/><min_threshold text="0"/><max_threshold text="0"/><pid_controller_ki text="1" value="1"/><pid_controller_kp text="1" value="1"/><pid_controller_kd text="1" value="1"/><pid_controller_max_error text="0"/><exp text="2" value="2"/><min_lever_value text="-1" value="-1"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="rx_huge_v2"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="5" y="1" z="4"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="rx_huge_v2"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="5" y="1" z="3"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="rx_huge_v2"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="5" y="1" z="2"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="rx_huge_v2"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="5" y="1" z="1"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="rx_huge_v2"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="4" y="1" z="4"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="rx_huge_v2"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="4" y="1" z="3"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="rx_huge_v2"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="4" y="1" z="2"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="microprocessor"><o r="1,0,0,0,1,0,0,0,1" sc="6"><microprocessor_definition name="Composite reader" description="No description set." width="1" length="1" id_counter="14" id_counter_node="1" sym0="65535" sym1="32769" sym2="32769" sym3="40441" sym4="44749" sym5="44933" sym6="32769" sym7="36729" sym8="39545" sym9="37237" sym10="32769" sym11="38877" sym12="44125" sym13="39829" sym14="32769" sym15="65535"><nodes><n id="1" component_id="2"><node label="Input" mode="1" type="5" description="The input signal to be processed."/></n></nodes><group><data type="-1132218152"><inputs/><outputs/></data><components><c type="29"><object id="3"><pos y="1"/><in1 component_id="2"/></object></c><c type="29"><object id="4" i="1"><pos y="0.5"/><in1 component_id="2"/></object></c><c type="29"><object id="5" i="2"><in1 component_id="2"/></object></c><c type="31"><object id="6"><pos y="-0.5"/><in1 component_id="2"/></object></c><c type="31"><object id="7" i="1"><pos y="-1"/><in1 component_id="2"/></object></c><c type="31"><object id="8" i="2"><pos y="-1.5"/><in1 component_id="2"/></object></c><c type="44"><object id="9" l="1" on="on" off="off"><pos x="1.25" y="1"/><in1 component_id="3"/></object></c><c type="44"><object id="10" l="2" on="on" off="off"><pos x="1.25" y="0.5"/><in1 component_id="4"/></object></c><c type="44"><object id="11" l="2" on="on" off="off"><pos x="1.25"/><in1 component_id="5"/></object></c><c type="43"><object id="12" l="n1"><pos x="1.25" y="-0.75"/><in1 component_id="6"/></object></c><c type="43"><object id="13" l="n2"><pos x="1.25" y="-1.25"/><in1 component_id="7"/></object></c><c type="43"><object id="14" l="n3"><pos x="1.25" y="-1.75"/><in1 component_id="8"/></object></c></components><components_bridge><c type="4"><object id="2"><pos x="-1.5" y="-0.25"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="2" y="5" z="8"/><logic_slots><slot/></logic_slots></o></c><c d="inventory_equipment_rifle"><o r="1,0,0,0,1,0,0,0,1" sc="11"><vp x="-4" y="1" z="7"/><logic_slots/></o></c><c d="inventory_equipment_rifle" t="1"><o r="1,0,0,0,1,0,0,0,1" sc="11"><vp x="4" y="1" z="7"/><logic_slots/></o></c><c d="inventory_equipment_rifle_ammo"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="-4" y="1" z="9"/><logic_slots/></o></c><c d="inventory_equipment_rifle_ammo" t="1"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="4" y="1" z="9"/><logic_slots/></o></c><c d="inventory_equipment_rifle_ammo"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="-5" y="1" z="9"/><logic_slots/></o></c><c d="inventory_equipment_rifle_ammo"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="-5" y="1" z="8"/><logic_slots/></o></c><c d="inventory_equipment_rifle_ammo"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="-5" y="1" z="7"/><logic_slots/></o></c><c d="inventory_equipment_rifle_ammo" t="1"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="5" y="1" z="7"/><logic_slots/></o></c><c d="inventory_equipment_rifle_ammo"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="-5" y="1" z="6"/><logic_slots/></o></c><c d="inventory_equipment_rifle_ammo" t="1"><o r="1,0,0,0,1,0,0,0,1" sc="5"><vp x="5" y="1" z="6"/><logic_slots/></o></c><c d="inventory_equipment_welding_torch"><o r="1,0,0,0,1,0,0,0,1" sc="11"><vp x="-4" y="1" z="4"/><logic_slots/></o></c><c d="inventory_medium"><o r="1,0,0,0,1,0,0,0,1" sc="11"><vp x="-5" y="1" z="4"/><logic_slots/></o></c><c d="button_keypad_small"><o r="1,0,0,0,1,0,0,0,1" sc="5" hold_duration="1"><vp x="6" y="1" z="1"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="button_keypad_small"><o r="1,0,0,0,1,0,0,0,1" sc="5" hold_duration="1"><vp x="6" y="1" z="2"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="button_keypad_small"><o r="1,0,0,0,1,0,0,0,1" sc="5" hold_duration="1"><vp x="6" y="1" z="3"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="button_keypad_small"><o r="1,0,0,0,1,0,0,0,1" sc="5" hold_duration="1"><vp x="6" y="1" z="4"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="gate_float_constant"><o r="1,0,0,0,1,0,0,0,1" sc="1" timer_scalar_1="0.183" timer_scalar_2="0.183"><vp x="1" y="1" z="6"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots><property_output_float_val text="0"/><min_threshold text="0"/><max_threshold text="0"/><pid_controller_ki text="1" value="1"/><pid_controller_kp text="1" value="1"/><pid_controller_kd text="1" value="1"/><pid_controller_max_error text="0"/><exp text="2" value="2"/><min_lever_value text="-1" value="-1"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="microprocessor"><o r="0,0,-1,0,1,0,1,0,0" sc="28"><microprocessor_definition name="2x1" description="No description set." width="4" length="2" id_counter="54" id_counter_node="8"><nodes><n id="1" component_id="26"><node label="1" mode="1" type="5" description="The input signal to be processed."/></n><n id="2" component_id="27"><node label="2" mode="1" type="5" description="The input signal to be processed."><position z="1"/></node></n><n id="3" component_id="28"><node label="3" mode="1" type="5" description="The input signal to be processed."><position x="1" z="1"/></node></n><n id="4" component_id="29"><node label="4" mode="1" type="5" description="The input signal to be processed."><position x="1"/></node></n><n id="5" component_id="30"><node label="5" mode="1" type="5" description="The input signal to be processed."><position x="2"/></node></n><n id="6" component_id="31"><node label="6" mode="1" type="5" description="The input signal to be processed."><position x="2" z="1"/></node></n><n id="7" component_id="32"><node label="7" mode="1" type="5" description="The input signal to be processed."><position x="3" z="1"/></node></n><n id="8" component_id="18"><node label="Output" type="5" description="The input signal to be processed."><position x="3"/></node></n></nodes><group><data type="-1291697840"><inputs/><outputs/></data><components><c type="31"><object id="33"><pos x="-1.5" y="-1"/><in1 component_id="32"/></object></c><c type="31"><object id="34" i="2"><pos x="-1.5" y="-1.5"/><in1 component_id="32"/></object></c><c type="31"><object id="35" i="1"><pos x="-1.5" y="-2"/><in1 component_id="32"/></object></c><c type="31"><object id="36"><pos x="-1.5" y="1"/><in1 component_id="31"/></object></c><c type="31"><object id="37" i="2"><pos x="-1.5" y="0.5"/><in1 component_id="31"/></object></c><c type="31"><object id="38" i="1"><pos x="-1.5"/><in1 component_id="31"/></object></c><c type="31"><object id="39"><pos x="-1.5" y="3"/><in1 component_id="30"/></object></c><c type="31"><object id="40" i="2"><pos x="-1.5" y="2.5"/><in1 component_id="30"/></object></c><c type="31"><object id="41" i="1"><pos x="-1.5" y="2"/><in1 component_id="30"/></object></c><c type="31"><object id="42"><pos x="-1.5" y="5"/><in1 component_id="29"/></object></c><c type="31"><object id="43" i="2"><pos x="-1.5" y="4.5"/><in1 component_id="29"/></object></c><c type="31"><object id="44" i="1"><pos x="-1.5" y="4"/><in1 component_id="29"/></object></c><c type="31"><object id="45"><pos x="-1.5" y="7"/><in1 component_id="28"/></object></c><c type="31"><object id="46" i="2"><pos x="-1.5" y="6.5"/><in1 component_id="28"/></object></c><c type="31"><object id="47" i="1"><pos x="-1.5" y="6"/><in1 component_id="28"/></object></c><c type="31"><object id="48"><pos x="-1.5" y="9"/><in1 component_id="27"/></object></c><c type="31"><object id="49" i="2"><pos x="-1.5" y="8.5"/><in1 component_id="27"/></object></c><c type="31"><object id="50" i="1"><pos x="-1.5" y="8"/><in1 component_id="27"/></object></c><c type="31"><object id="51"><pos x="-1.5" y="11"/><in1 component_id="26"/></object></c><c type="31"><object id="52" i="2"><pos x="-1.5" y="10.5"/><in1 component_id="26"/></object></c><c type="31"><object id="53" i="1"><pos x="-1.5" y="10"/><in1 component_id="26"/></object></c><c type="40"><object id="54" count="21"><pos x="2" y="2"/><in1 component_id="51"/><in2 component_id="52"/><in3 component_id="53"/><in4 component_id="48"/><in5 component_id="49"/><in6 component_id="50"/><in7 component_id="45"/><in8 component_id="46"/><in9 component_id="47"/><in10 component_id="42"/><in11 component_id="43"/><in12 component_id="44"/><in13 component_id="39"/><in14 component_id="40"/><in15 component_id="41"/><in16 component_id="36"/><in17 component_id="37"/><in18 component_id="38"/><in19 component_id="33"/><in20 component_id="34"/><in21 component_id="35"/></object></c></components><components_bridge><c type="5"><object id="18"><pos x="3.25" y="7.25"/><in1 component_id="54"/></object></c><c type="4"><object id="26"><pos x="-2.75" y="10.5"/></object></c><c type="4"><object id="27"><pos x="-2.75" y="8.5"/></object></c><c type="4"><object id="28"><pos x="-2.75" y="6.5"/></object></c><c type="4"><object id="29"><pos x="-2.75" y="4.5"/></object></c><c type="4"><object id="30"><pos x="-2.75" y="2.5"/></object></c><c type="4"><object id="31"><pos x="-2.75" y="0.5"/></object></c><c type="4"><object id="32"><pos x="-2.75" y="-1.5"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="2" y="1" z="4"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="microprocessor"><o r="1,0,0,0,1,0,0,0,1" sc="6"><microprocessor_definition name="Composite reader" description="No description set." width="1" length="1" id_counter="26" id_counter_node="1" sym0="65535" sym1="32769" sym2="32769" sym3="40441" sym4="44749" sym5="44933" sym6="32769" sym7="36729" sym8="39545" sym9="37237" sym10="32769" sym11="38877" sym12="44125" sym13="39829" sym14="32769" sym15="65535"><nodes><n id="1" component_id="2"><node label="Input" mode="1" type="5" description="The input signal to be processed."/></n></nodes><group><data type="-1132218152"><inputs/><outputs/></data><components><c type="29"><object id="3" i="24"><pos y="1"/><in1 component_id="2"/></object></c><c type="29"><object id="4" i="25"><pos y="0.5"/><in1 component_id="2"/></object></c><c type="29"><object id="5" i="26"><in1 component_id="2"/></object></c><c type="44"><object id="9" l="1" on="on" off="off"><pos x="1.25" y="1"/><in1 component_id="3"/></object></c><c type="44"><object id="10" l="2" on="on" off="off"><pos x="1.25" y="0.5"/><in1 component_id="4"/></object></c><c type="29"><object id="15" i="27"><pos y="-0.5"/><in1 component_id="2"/></object></c><c type="29"><object id="16" i="28"><pos y="-1"/><in1 component_id="2"/></object></c><c type="29"><object id="17" i="29"><pos y="-1.5"/><in1 component_id="2"/></object></c><c type="29"><object id="18" i="30"><pos y="-2"/><in1 component_id="2"/></object></c><c type="29"><object id="19" i="31"><pos y="-2.5"/><in1 component_id="2"/></object></c><c type="44"><object id="21" l="3" on="on" off="off"><pos x="1.25"/><in1 component_id="5"/></object></c><c type="44"><object id="22" l="4" on="on" off="off"><pos x="1.25" y="-0.5"/><in1 component_id="15"/></object></c><c type="44"><object id="23" l="5" on="on" off="off"><pos x="1.25" y="-1"/><in1 component_id="16"/></object></c><c type="44"><object id="24" l="6" on="on" off="off"><pos x="1.25" y="-1.5"/><in1 component_id="17"/></object></c><c type="44"><object id="25" l="7" on="on" off="off"><pos x="1.25" y="-2"/><in1 component_id="18"/></object></c><c type="44"><object id="26" l="8" on="on" off="off"><pos x="1.25" y="-2.5"/><in1 component_id="19"/></object></c></components><components_bridge><c type="4"><object id="2"><pos x="-2" y="-0.75"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="2" y="1"/><logic_slots><slot/></logic_slots></o></c><c d="microprocessor"><o r="1,0,0,0,1,0,0,0,1" sc="6"><microprocessor_definition name="Composite reader" description="No description set." width="1" length="1" id_counter="54" id_counter_node="1" sym0="65535" sym1="32769" sym2="32769" sym3="40441" sym4="44749" sym5="44933" sym6="32769" sym7="36729" sym8="39545" sym9="37237" sym10="32769" sym11="38877" sym12="44125" sym13="39829" sym14="32769" sym15="65535"><nodes><n id="1" component_id="2"><node label="Input" mode="1" type="5" description="The input signal to be processed."/></n></nodes><group><data type="-1132218152"><inputs/><outputs/></data><components><c type="31"><object id="8"><pos x="0.25" y="1.25"/><in1 component_id="2"/></object></c><c type="43"><object id="14" l="1"><pos x="1.5" y="1"/><in1 component_id="8"/></object></c><c type="31"><object id="15" i="1"><pos x="0.25" y="0.5"/><in1 component_id="2"/></object></c><c type="43"><object id="16" l="2"><pos x="1.5" y="0.25"/><in1 component_id="15"/></object></c><c type="31"><object id="17" i="2"><pos x="0.25" y="-0.25"/><in1 component_id="2"/></object></c><c type="43"><object id="18" l="3"><pos x="1.5" y="-0.5"/><in1 component_id="17"/></object></c><c type="31"><object id="19" i="3"><pos x="0.25" y="-1"/><in1 component_id="2"/></object></c><c type="43"><object id="20" l="4"><pos x="1.5" y="-1.25"/><in1 component_id="19"/></object></c><c type="31"><object id="21" i="4"><pos x="0.25" y="-1.75"/><in1 component_id="2"/></object></c><c type="43"><object id="22" l="5"><pos x="1.5" y="-2"/><in1 component_id="21"/></object></c><c type="31"><object id="23" i="5"><pos x="0.25" y="-2.5"/><in1 component_id="2"/></object></c><c type="43"><object id="24" l="6"><pos x="1.5" y="-2.75"/><in1 component_id="23"/></object></c><c type="31"><object id="25" i="6"><pos x="0.25" y="-3.25"/><in1 component_id="2"/></object></c><c type="43"><object id="26" l="7"><pos x="1.5" y="-3.5"/><in1 component_id="25"/></object></c><c type="31"><object id="27" i="7"><pos x="0.25" y="-4"/><in1 component_id="2"/></object></c><c type="43"><object id="28" l="8"><pos x="1.5" y="-4.25"/><in1 component_id="27"/></object></c><c type="31"><object id="29" i="8"><pos x="0.25" y="-4.75"/><in1 component_id="2"/></object></c><c type="43"><object id="30" l="9"><pos x="1.5" y="-5"/><in1 component_id="29"/></object></c><c type="31"><object id="31" i="9"><pos x="0.25" y="-5.5"/><in1 component_id="2"/></object></c><c type="43"><object id="32" l="10"><pos x="1.5" y="-5.75"/><in1 component_id="31"/></object></c><c type="31"><object id="33" i="10"><pos x="0.25" y="-6.25"/><in1 component_id="2"/></object></c><c type="43"><object id="34" l="11"><pos x="1.5" y="-6.5"/><in1 component_id="33"/></object></c><c type="31"><object id="35" i="11"><pos x="0.25" y="-7"/><in1 component_id="2"/></object></c><c type="43"><object id="36" l="12"><pos x="1.5" y="-7.25"/><in1 component_id="35"/></object></c><c type="31"><object id="37" i="12"><pos x="0.25" y="-7.75"/><in1 component_id="2"/></object></c><c type="43"><object id="38" l="13"><pos x="1.5" y="-8"/><in1 component_id="37"/></object></c><c type="31"><object id="39" i="13"><pos x="0.25" y="-8.5"/><in1 component_id="2"/></object></c><c type="43"><object id="40" l="14"><pos x="1.5" y="-8.75"/><in1 component_id="39"/></object></c><c type="31"><object id="41" i="14"><pos x="0.25" y="-9.25"/><in1 component_id="2"/></object></c><c type="43"><object id="42" l="15"><pos x="1.5" y="-9.5"/><in1 component_id="41"/></object></c><c type="31"><object id="43" i="15"><pos x="0.25" y="-10"/><in1 component_id="2"/></object></c><c type="43"><object id="44" l="16"><pos x="1.5" y="-10.25"/><in1 component_id="43"/></object></c><c type="31"><object id="45" i="16"><pos x="0.25" y="-10.75"/><in1 component_id="2"/></object></c><c type="43"><object id="46" l="17"><pos x="1.5" y="-11"/><in1 component_id="45"/></object></c><c type="31"><object id="47" i="17"><pos x="0.25" y="-11.5"/><in1 component_id="2"/></object></c><c type="43"><object id="48" l="18"><pos x="1.5" y="-11.75"/><in1 component_id="47"/></object></c><c type="31"><object id="49" i="18"><pos x="0.25" y="-12.25"/><in1 component_id="2"/></object></c><c type="43"><object id="50" l="19"><pos x="1.5" y="-12.5"/><in1 component_id="49"/></object></c><c type="31"><object id="51" i="19"><pos x="0.25" y="-13"/><in1 component_id="2"/></object></c><c type="43"><object id="52" l="20"><pos x="1.5" y="-13.25"/><in1 component_id="51"/></object></c><c type="31"><object id="53" i="20"><pos x="0.25" y="-13.75"/><in1 component_id="2"/></object></c><c type="43"><object id="54" l="21"><pos x="1.5" y="-14"/><in1 component_id="53"/></object></c></components><components_bridge><c type="4"><object id="2"><pos x="-4.5" y="-7.5"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="4" y="1" z="1"/><logic_slots><slot/></logic_slots></o></c><c d="indicator"><o r="1,0,0,0,1,0,0,0,1" sc="5" decimal_point_pos="3"><vp x="1" y="1"/><logic_slots><slot/><slot/><slot editor_connected="1"/></logic_slots><min_value text="-1.0" value="-1"/><max_value text="1.0" value="1"/></o></c><c d="microprocessor"><o r="1,0,0,0,1,0,0,0,1" sc="30"><microprocessor_definition name="RLS" description="No description set." width="3" length="3" id_counter="494" id_counter_node="8"><nodes><n id="1" component_id="2"><node label="rdr" mode="1" type="5" description="The input signal to be processed."/></n><n id="2" component_id="5"><node label="monitor" mode="1" type="5" description="The input signal to be processed."><position x="2"/></node></n><n id="3" component_id="6"><node label="Team rx" mode="1" type="5" description="The input signal to be processed."><position x="1"/></node></n><n id="4" component_id="9"><node label="physics sensor" mode="1" type="5" description="The input signal to be processed."><position z="1"/></node></n><n id="5" component_id="443"><node label="video" type="6" description="The input signal to be processed."><position x="2" z="1"/></node></n><n id="6" component_id="417"><node label="GPS" type="5" description="The input signal to be processed."><position x="1" z="1"/></node></n><n id="7" component_id="465"><node label="Input" type="5" description="The input signal to be processed."><position x="2" z="2"/></node></n><n id="8" component_id="486"><node label="Input" description="The input signal to be processed."><position x="1" z="2"/></node></n></nodes><group><data type="-1291697840"><inputs/><outputs/></data><components><c type="56"><object id="15" script='function iPiR(x, y, rectX, rectY, rectW, rectH)
+	return x &gt; rectX and y &gt; rectY and x &lt; rectX+rectW and y &lt; rectY+rectH
+end
+
+dr=screen.drawRect
+drf=screen.drawRectF
+dl=screen.drawLine
+sc=screen.setColor
+
+-- Tick function that will be executed every logic tick
+function onTick()
+	fov_x = property.getNumber("rdr fov x")
+	fov_y = property.getNumber("rdr fov y")
+	
+	
+	rdr_azimuth_1 = input.getNumber(2)
+	rdr_elevation_1 = input.getNumber(3)
+	rdr_distance_1 = input.getNumber(1)
+	
+	rdr_azimuth_2 = input.getNumber(6)
+	rdr_elevation_2 = input.getNumber(7)
+	rdr_distance_2 = input.getNumber(5)
+	
+	rdr_azimuth_3 = input.getNumber(10)
+	rdr_elevation_3 = input.getNumber(11)
+	rdr_distance_3 = input.getNumber(9)
+	
+	rdr_azimuth_4 = input.getNumber(14)
+	rdr_elevation_4 = input.getNumber(15)
+	rdr_distance_4 = input.getNumber(13)
+	
+	rdr_azimuth_5 = input.getNumber(18)
+	rdr_elevation_5 = input.getNumber(19)
+	rdr_distance_5 = input.getNumber(17)
+	
+	rdr_azimuth_6 = input.getNumber(22)
+	rdr_elevation_6 = input.getNumber(23)
+	rdr_distance_6 = input.getNumber(21)
+	
+	rdr_azimuth_7 = input.getNumber(26)
+	rdr_elevation_7 = input.getNumber(27)
+	rdr_distance_7 = input.getNumber(25)
+	
+	rdr_azimuth_8 = input.getNumber(30)
+	rdr_elevation_8 = input.getNumber(31)
+	rdr_distance_8 = input.getNumber(29)
+	
+	
+	rdr1 = input.getBool(1)
+	rdr2 = input.getBool(2)
+	rdr3 = input.getBool(3)
+	rdr4 = input.getBool(4)
+	rdr5 = input.getBool(5)
+	rdr6 = input.getBool(6)
+	rdr7 = input.getBool(7)
+	rdr8 = input.getBool(8)
+	
+	t1 = input.getBool(25)
+	t2 = input.getBool(26)
+	t3 = input.getBool(27)
+	t4 = input.getBool(28)
+	t5 = input.getBool(29)
+	t6 = input.getBool(30)
+	t7 = input.getBool(31)
+	t8 = input.getBool(32)
+	
+end
+
+-- Draw function that will be executed when this script renders to a screen
+function onDraw()
+	w = screen.getWidth()				  -- Get the screen&apos;s width and height
+	h = screen.getHeight()	
+					
+	sc(0,70,0)
+	
+	dr(0,0,w-1,h-1)
+	
+	sc(0,70,0,130)
+	
+	dr(w/2,0,w/2,h)
+	dr(0,h/2,w,h/2)
+	
+	sc(0,70,0,100)
+	
+	dr(w/2+w/4,0,w/2+w/4,h)
+	dr(w/2-w/4,0,w/2-w/4,h)
+	dr(0,h/2+h/4,w,h/2+h/4)
+	dr(0,h/2-h/4,w,h/2-h/4)
+	
+	sc(255,0,0)
+	
+	
+	if rdr1 then
+		if t1 then
+			sc(0,0,255)
+		else 
+			sc(255,0,0)
+		end
+		dx1 = (w / 2) * (rdr_azimuth_1 / (fov_x/2) )
+		dy1 = (w / 2) * (rdr_elevation_1 / (fov_y/2) )
+		drf((w/2-5)+dx1, (h/2-1)-dy1, 11, 2)
+	end
+	
+	if rdr2 then
+		if t2 then
+			sc(0,0,255)
+		else 
+			sc(255,0,0)
+		end
+		dx2 = (w / 2) * (rdr_azimuth_2 / (fov_x/2) )
+		dy2 = (w / 2) * (rdr_elevation_2 / (fov_y/2) )
+		drf((w/2-5)+dx2, (h/2-1)-dy2, 11, 2)
+	end
+	
+	if rdr3 then
+		if t3 then
+			sc(0,0,255)
+		else 
+			sc(255,0,0)
+		end
+		dx3 = (w / 2) * (rdr_azimuth_3 / (fov_x/2) )
+		dy3 = (w / 2) * (rdr_elevation_3 / (fov_y/2) )
+		drf((w/2-5)+dx3, (h/2-1)-dy3, 11, 2)
+	end
+	
+	if rdr4 then
+		if t4 then
+			sc(0,0,255)
+		else 
+			sc(255,0,0)
+		end
+		dx4 = (w / 2) * (rdr_azimuth_4 / (fov_x/2) )
+		dy4 = (w / 2) * (rdr_elevation_4 / (fov_y/2) )
+		drf((w/2-5)+dx4, (h/2-1)-dy4, 11, 2)
+	end
+	
+	if rdr5 then
+		if t5 then
+			sc(0,0,255)
+		else 
+			sc(255,0,0)
+		end
+		dx5 = (w / 2) * (rdr_azimuth_5 / (fov_x/2) )
+		dy5 = (w / 2) * (rdr_elevation_5 / (fov_y/2) )
+		drf((w/2-5)+dx5, (h/2-1)-dy5, 11, 2)
+	end
+	
+	if rdr6 then
+		if t6 then
+			sc(0,0,255)
+		else 
+			sc(255,0,0)
+		end
+		dx6 = (w / 2) * (rdr_azimuth_6 / (fov_x/2) )
+		dy6 = (w / 2) * (rdr_elevation_6 / (fov_y/2) )
+		drf((w/2-5)+dx6, (h/2-1)-dy6, 11, 2)
+	end
+	
+	if rdr7 then
+		if t7 then
+			sc(0,0,255)
+		else 
+			sc(255,0,0)
+		end
+		dx7 = (w / 2) * (rdr_azimuth_7 / (fov_x/2) )
+		dy7 = (w / 2) * (rdr_elevation_7 / (fov_y/2) )
+		drf((w/2-5)+dx7, (h/2-1)-dy7, 11, 2)
+	end
+	
+	if rdr8 then
+		if t8 then
+			sc(0,0,255)
+		else 
+			sc(255,0,0)
+		end
+		dx8 = (w / 2) * (rdr_azimuth_8 / (fov_x/2) )
+		dy8 = (w / 2) * (rdr_elevation_8 / (fov_y/2) )
+		drf((w/2-5)+dx8, (h/2-1)-dy8, 11, 2)
+	end
+	
+	
+end'><pos x="4.5" y="-2"/><in1 component_id="449"/></object></c><c type="31"><object id="23" i="4"><pos x="-17.25" y="11.5"/><in1 component_id="2"/></object></c><c type="31"><object id="24" i="5"><pos x="-17.25" y="11.25"/><in1 component_id="2"/></object></c><c type="31"><object id="25" i="6"><pos x="-17.25" y="11"/><in1 component_id="2"/></object></c><c type="31"><object id="27" i="8"><pos x="-17.25" y="7.25"/><in1 component_id="2"/></object></c><c type="31"><object id="28" i="9"><pos x="-17.25" y="7"/><in1 component_id="2"/></object></c><c type="31"><object id="29" i="10"><pos x="-17.25" y="6.75"/><in1 component_id="2"/></object></c><c type="31"><object id="31" i="12"><pos x="-17.25" y="3"/><in1 component_id="2"/></object></c><c type="31"><object id="32" i="13"><pos x="-17.25" y="2.75"/><in1 component_id="2"/></object></c><c type="31"><object id="33" i="14"><pos x="-17.25" y="2.5"/><in1 component_id="2"/></object></c><c type="31"><object id="35" i="16"><pos x="-17.25" y="-1.25"/><in1 component_id="2"/></object></c><c type="31"><object id="36" i="17"><pos x="-17.25" y="-1.5"/><in1 component_id="2"/></object></c><c type="31"><object id="37" i="18"><pos x="-17.25" y="-1.75"/><in1 component_id="2"/></object></c><c type="31"><object id="39" i="20"><pos x="-17.25" y="-5.5"/><in1 component_id="2"/></object></c><c type="31"><object id="40" i="21"><pos x="-17.25" y="-5.75"/><in1 component_id="2"/></object></c><c type="31"><object id="41" i="22"><pos x="-17.25" y="-6"/><in1 component_id="2"/></object></c><c type="31"><object id="43" i="24"><pos x="-17.25" y="-9.75"/><in1 component_id="2"/></object></c><c type="31"><object id="44" i="25"><pos x="-17.25" y="-10"/><in1 component_id="2"/></object></c><c type="40"><object id="56" count="5" offset="3"><pos x="-14.75" y="13.75"/><inc component_id="126"/><in1 component_id="78"/><in2 component_id="79"/><in3 component_id="80"/><in4 component_id="81"/><in5 component_id="82"/></object></c><c type="34"><object id="57" n="Altitude offset"><pos x="-14.75" y="15.5"/><v text="0"/></object></c><c type="34"><object id="58" n="Radar targeting range"><pos x="-14.75" y="16"/><v text="1500" value="1500"/></object></c><c type="56"><object id="59" script='bufferX = {}
+bufferY = {}
+bufferZ = {}
+
+smoothing = property.getNumber("Smoothing")
+
+xIn = 0
+yIn = 0
+zIn = 0
+
+function onTick()
+	table.insert(bufferX, 1, input.getNumber(1))
+	table.insert(bufferY, 1, input.getNumber(2))
+	table.insert(bufferZ, 1, input.getNumber(3))
+	
+	if #bufferX &gt; smoothing then
+		table.remove(bufferX, #bufferX)
+		table.remove(bufferY, #bufferY)
+		table.remove(bufferZ, #bufferZ)
+	end
+	
+	averageX = 0
+	averageY = 0
+	averageZ = 0
+	
+	for i=1, #bufferX do
+		averageX = averageX+bufferX[i]
+	end
+	
+	for i=1, #bufferY do
+		averageY = averageY+bufferY[i]
+	end
+	
+	for i=1, #bufferZ do
+		averageZ = averageZ+bufferZ[i]
+	end
+	
+	output.setNumber(1, averageX/#bufferX)
+	output.setNumber(2, averageY/#bufferY)
+	output.setNumber(3, averageZ/#bufferZ)
+end
+'><pos x="-12.25" y="14.75"/><in1 component_id="77"/></object></c><c type="34"><object id="60" n="Smoothing"><pos x="-12.25" y="15.75"/><v text="10" value="10"/></object></c><c type="56"><object id="61" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="15.75"/><in1 component_id="62"/></object></c><c type="40"><object id="62" count="1"><pos x="-9.75" y="15.75"/><in1 component_id="65"/></object></c><c type="34"><object id="63" n="Noise reduction"><pos x="-9.75" y="16.5"/><v text="500" value="500"/></object></c><c type="31"><object id="64" i="1"><pos x="-7.25" y="16"/><in1 component_id="61"/></object></c><c type="31"><object id="65"><pos x="-11" y="15.75"/><in1 component_id="59"/></object></c><c type="31"><object id="67" i="1"><pos x="-11" y="14.75"/><in1 component_id="59"/></object></c><c type="31"><object id="68" i="2"><pos x="-11" y="13.75"/><in1 component_id="59"/></object></c><c type="40"><object id="69" count="1"><pos x="-9.75" y="14.75"/><in1 component_id="67"/></object></c><c type="31"><object id="70" i="1"><pos x="-7.25" y="15"/><in1 component_id="73"/></object></c><c type="40"><object id="71" count="1"><pos x="-9.75" y="13.75"/><in1 component_id="68"/></object></c><c type="31"><object id="72" i="1"><pos x="-7.25" y="14"/><in1 component_id="74"/></object></c><c type="56"><object id="73" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="14.75"/><in1 component_id="69"/></object></c><c type="56"><object id="74" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="13.75"/><in1 component_id="71"/></object></c><c type="56"><object id="77" script='RR = 0
+RD = 0
+RH = 0
+RE = 0
+RRdeg = 0
+REdeg = 0
+GPSx = 0
+GPSy = 0
+x = 0
+y = 0
+z = 0
+HT = false
+ALT = 0
+COM = 0
+ELV = 0
+GR = 0
+
+ALTO = property.getNumber("Altitude offset")
+Rrng = property.getNumber("Radar targeting range")
+
+function onTick()
+	HT = input.getBool(1) --has target
+	RD = input.getNumber(1) --distance
+	RH = input.getNumber(2) --horizontal angle offset
+	RE = input.getNumber(3) --elevation angle offset
+	
+	gpsX = input.getNumber(4) --input GPS X
+	gpsY = input.getNumber(5) --input GPS Y
+	gpsZ = input.getNumber(6)+ALTO  --input GPS Z
+	COM = input.getNumber(7) --compass
+	ELV = input.getNumber(8) --Elevation tilt
+	
+	if HT and Rrng &gt;= RD then
+		output.setBool(1, true)
+		
+		--XY coordinates
+		GR = math.rad((RH*360) + (COM*-360)) --Global rotation
+	
+		X = RD * math.sin(GR) --gets relative x cordinate
+		Y = RD * math.cos(GR) --gets relative y cordinate
+		Z = RD * math.tan(math.rad((RE*360) + (ELV*360))) --gets relative altitude cordinate
+		
+		if X ~= 0 and Y ~= 0 and Z ~= 0 then
+			output.setNumber(1, X+gpsX)
+			output.setNumber(2, Y+gpsY)
+			output.setNumber(3, Z+gpsZ)
+		end
+	else
+		output.setBool(1, false)
+	end
+end
+'><pos x="-13.5" y="14.75"/><in1 component_id="56"/></object></c><c type="31"><object id="78"><pos x="-16" y="14.75"/><in1 component_id="9"/></object></c><c type="31"><object id="79" i="2"><pos x="-16" y="14.5"/><in1 component_id="9"/></object></c><c type="31"><object id="80" i="1"><pos x="-16" y="14.25"/><in1 component_id="9"/></object></c><c type="31"><object id="81" i="16"><pos x="-16" y="14"/><in1 component_id="9"/></object></c><c type="31"><object id="82" i="14"><pos x="-16" y="13.75"/><in1 component_id="9"/></object></c><c type="31"><object id="83" i="26"><pos x="-17.25" y="-10.25"/><in1 component_id="2"/></object></c><c type="31"><object id="85" i="28"><pos x="-17.25" y="-14"/><in1 component_id="2"/></object></c><c type="31"><object id="86" i="29"><pos x="-17.25" y="-14.25"/><in1 component_id="2"/></object></c><c type="31"><object id="87" i="30"><pos x="-17.25" y="-14.5"/><in1 component_id="2"/></object></c><c type="31"><object id="123"><pos x="-17.25" y="15.75"/><in1 component_id="2"/></object></c><c type="31"><object id="124" i="1"><pos x="-17.25" y="15.5"/><in1 component_id="2"/></object></c><c type="31"><object id="125" i="2"><pos x="-17.25" y="15.25"/><in1 component_id="2"/></object></c><c type="40"><object id="126" count="3"><pos x="-16" y="15.25"/><inc component_id="394"/><in1 component_id="123"/><in2 component_id="124"/><in3 component_id="125"/></object></c><c type="40"><object id="127" count="5" offset="3"><pos x="-14.75" y="9.5"/><inc component_id="157"/><in1 component_id="149"/><in2 component_id="150"/><in3 component_id="151"/><in4 component_id="152"/><in5 component_id="153"/></object></c><c type="34"><object id="128" n="Altitude offset"><pos x="-14.75" y="11.25"/><v text="0"/></object></c><c type="34"><object id="129" n="Radar targeting range"><pos x="-14.75" y="11.75"/><v text="1500" value="1500"/></object></c><c type="56"><object id="130" script='bufferX = {}
+bufferY = {}
+bufferZ = {}
+
+smoothing = property.getNumber("Smoothing")
+
+xIn = 0
+yIn = 0
+zIn = 0
+
+function onTick()
+	table.insert(bufferX, 1, input.getNumber(1))
+	table.insert(bufferY, 1, input.getNumber(2))
+	table.insert(bufferZ, 1, input.getNumber(3))
+	
+	if #bufferX &gt; smoothing then
+		table.remove(bufferX, #bufferX)
+		table.remove(bufferY, #bufferY)
+		table.remove(bufferZ, #bufferZ)
+	end
+	
+	averageX = 0
+	averageY = 0
+	averageZ = 0
+	
+	for i=1, #bufferX do
+		averageX = averageX+bufferX[i]
+	end
+	
+	for i=1, #bufferY do
+		averageY = averageY+bufferY[i]
+	end
+	
+	for i=1, #bufferZ do
+		averageZ = averageZ+bufferZ[i]
+	end
+	
+	output.setNumber(1, averageX/#bufferX)
+	output.setNumber(2, averageY/#bufferY)
+	output.setNumber(3, averageZ/#bufferZ)
+end
+'><pos x="-12.25" y="10.5"/><in1 component_id="148"/></object></c><c type="34"><object id="131" n="Smoothing"><pos x="-12.25" y="11.5"/><v text="10" value="10"/></object></c><c type="56"><object id="132" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="11.5"/><in1 component_id="133"/></object></c><c type="40"><object id="133" count="1"><pos x="-9.75" y="11.5"/><in1 component_id="136"/></object></c><c type="34"><object id="134" n="Noise reduction"><pos x="-9.75" y="12.25"/><v text="500" value="500"/></object></c><c type="31"><object id="135" i="1"><pos x="-7.25" y="11.75"/><in1 component_id="132"/></object></c><c type="31"><object id="136"><pos x="-11" y="11.5"/><in1 component_id="130"/></object></c><c type="31"><object id="138" i="1"><pos x="-11" y="10.5"/><in1 component_id="130"/></object></c><c type="31"><object id="139" i="2"><pos x="-11" y="9.5"/><in1 component_id="130"/></object></c><c type="40"><object id="140" count="1"><pos x="-9.75" y="10.5"/><in1 component_id="138"/></object></c><c type="31"><object id="141" i="1"><pos x="-7.25" y="10.75"/><in1 component_id="144"/></object></c><c type="40"><object id="142" count="1"><pos x="-9.75" y="9.5"/><in1 component_id="139"/></object></c><c type="31"><object id="143" i="1"><pos x="-7.25" y="9.75"/><in1 component_id="145"/></object></c><c type="56"><object id="144" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="10.5"/><in1 component_id="140"/></object></c><c type="56"><object id="145" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="9.5"/><in1 component_id="142"/></object></c><c type="56"><object id="148" script='RR = 0
+RD = 0
+RH = 0
+RE = 0
+RRdeg = 0
+REdeg = 0
+GPSx = 0
+GPSy = 0
+x = 0
+y = 0
+z = 0
+HT = false
+ALT = 0
+COM = 0
+ELV = 0
+GR = 0
+
+ALTO = property.getNumber("Altitude offset")
+Rrng = property.getNumber("Radar targeting range")
+
+function onTick()
+	HT = input.getBool(1) --has target
+	RD = input.getNumber(1) --distance
+	RH = input.getNumber(2) --horizontal angle offset
+	RE = input.getNumber(3) --elevation angle offset
+	
+	gpsX = input.getNumber(4) --input GPS X
+	gpsY = input.getNumber(5) --input GPS Y
+	gpsZ = input.getNumber(6)+ALTO  --input GPS Z
+	COM = input.getNumber(7) --compass
+	ELV = input.getNumber(8) --Elevation tilt
+	
+	if HT and Rrng &gt;= RD then
+		output.setBool(1, true)
+		
+		--XY coordinates
+		GR = math.rad((RH*360) + (COM*-360)) --Global rotation
+	
+		X = RD * math.sin(GR) --gets relative x cordinate
+		Y = RD * math.cos(GR) --gets relative y cordinate
+		Z = RD * math.tan(math.rad((RE*360) + (ELV*360))) --gets relative altitude cordinate
+		
+		if X ~= 0 and Y ~= 0 and Z ~= 0 then
+			output.setNumber(1, X+gpsX)
+			output.setNumber(2, Y+gpsY)
+			output.setNumber(3, Z+gpsZ)
+		end
+	else
+		output.setBool(1, false)
+	end
+end
+'><pos x="-13.5" y="10.5"/><in1 component_id="127"/></object></c><c type="31"><object id="149"><pos x="-16" y="10.5"/><in1 component_id="9"/></object></c><c type="31"><object id="150" i="2"><pos x="-16" y="10.25"/><in1 component_id="9"/></object></c><c type="31"><object id="151" i="1"><pos x="-16" y="10"/><in1 component_id="9"/></object></c><c type="31"><object id="152" i="16"><pos x="-16" y="9.75"/><in1 component_id="9"/></object></c><c type="31"><object id="153" i="14"><pos x="-16" y="9.5"/><in1 component_id="9"/></object></c><c type="40"><object id="157" count="3"><pos x="-16" y="11"/><inc component_id="396"/><in1 component_id="23"/><in2 component_id="24"/><in3 component_id="25"/></object></c><c type="40"><object id="158" count="5" offset="3"><pos x="-14.75" y="5.25"/><inc component_id="188"/><in1 component_id="180"/><in2 component_id="181"/><in3 component_id="182"/><in4 component_id="183"/><in5 component_id="184"/></object></c><c type="34"><object id="159" n="Altitude offset"><pos x="-14.75" y="7"/><v text="0"/></object></c><c type="34"><object id="160" n="Radar targeting range"><pos x="-14.75" y="7.5"/><v text="1500" value="1500"/></object></c><c type="56"><object id="161" script='bufferX = {}
+bufferY = {}
+bufferZ = {}
+
+smoothing = property.getNumber("Smoothing")
+
+xIn = 0
+yIn = 0
+zIn = 0
+
+function onTick()
+	table.insert(bufferX, 1, input.getNumber(1))
+	table.insert(bufferY, 1, input.getNumber(2))
+	table.insert(bufferZ, 1, input.getNumber(3))
+	
+	if #bufferX &gt; smoothing then
+		table.remove(bufferX, #bufferX)
+		table.remove(bufferY, #bufferY)
+		table.remove(bufferZ, #bufferZ)
+	end
+	
+	averageX = 0
+	averageY = 0
+	averageZ = 0
+	
+	for i=1, #bufferX do
+		averageX = averageX+bufferX[i]
+	end
+	
+	for i=1, #bufferY do
+		averageY = averageY+bufferY[i]
+	end
+	
+	for i=1, #bufferZ do
+		averageZ = averageZ+bufferZ[i]
+	end
+	
+	output.setNumber(1, averageX/#bufferX)
+	output.setNumber(2, averageY/#bufferY)
+	output.setNumber(3, averageZ/#bufferZ)
+end
+'><pos x="-12.25" y="6.25"/><in1 component_id="179"/></object></c><c type="34"><object id="162" n="Smoothing"><pos x="-12.25" y="7.25"/><v text="10" value="10"/></object></c><c type="56"><object id="163" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="7.25"/><in1 component_id="164"/></object></c><c type="40"><object id="164" count="1"><pos x="-9.75" y="7.25"/><in1 component_id="167"/></object></c><c type="34"><object id="165" n="Noise reduction"><pos x="-9.75" y="8"/><v text="500" value="500"/></object></c><c type="31"><object id="166" i="1"><pos x="-7.25" y="7.5"/><in1 component_id="163"/></object></c><c type="31"><object id="167"><pos x="-11" y="7.25"/><in1 component_id="161"/></object></c><c type="31"><object id="169" i="1"><pos x="-11" y="6.25"/><in1 component_id="161"/></object></c><c type="31"><object id="170" i="2"><pos x="-11" y="5.25"/><in1 component_id="161"/></object></c><c type="40"><object id="171" count="1"><pos x="-9.75" y="6.25"/><in1 component_id="169"/></object></c><c type="31"><object id="172" i="1"><pos x="-7.25" y="6.5"/><in1 component_id="175"/></object></c><c type="40"><object id="173" count="1"><pos x="-9.75" y="5.25"/><in1 component_id="170"/></object></c><c type="31"><object id="174" i="1"><pos x="-7.25" y="5.5"/><in1 component_id="176"/></object></c><c type="56"><object id="175" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="6.25"/><in1 component_id="171"/></object></c><c type="56"><object id="176" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="5.25"/><in1 component_id="173"/></object></c><c type="56"><object id="179" script='RR = 0
+RD = 0
+RH = 0
+RE = 0
+RRdeg = 0
+REdeg = 0
+GPSx = 0
+GPSy = 0
+x = 0
+y = 0
+z = 0
+HT = false
+ALT = 0
+COM = 0
+ELV = 0
+GR = 0
+
+ALTO = property.getNumber("Altitude offset")
+Rrng = property.getNumber("Radar targeting range")
+
+function onTick()
+	HT = input.getBool(1) --has target
+	RD = input.getNumber(1) --distance
+	RH = input.getNumber(2) --horizontal angle offset
+	RE = input.getNumber(3) --elevation angle offset
+	
+	gpsX = input.getNumber(4) --input GPS X
+	gpsY = input.getNumber(5) --input GPS Y
+	gpsZ = input.getNumber(6)+ALTO  --input GPS Z
+	COM = input.getNumber(7) --compass
+	ELV = input.getNumber(8) --Elevation tilt
+	
+	if HT and Rrng &gt;= RD then
+		output.setBool(1, true)
+		
+		--XY coordinates
+		GR = math.rad((RH*360) + (COM*-360)) --Global rotation
+	
+		X = RD * math.sin(GR) --gets relative x cordinate
+		Y = RD * math.cos(GR) --gets relative y cordinate
+		Z = RD * math.tan(math.rad((RE*360) + (ELV*360))) --gets relative altitude cordinate
+		
+		if X ~= 0 and Y ~= 0 and Z ~= 0 then
+			output.setNumber(1, X+gpsX)
+			output.setNumber(2, Y+gpsY)
+			output.setNumber(3, Z+gpsZ)
+		end
+	else
+		output.setBool(1, false)
+	end
+end
+'><pos x="-13.5" y="6.25"/><in1 component_id="158"/></object></c><c type="31"><object id="180"><pos x="-16" y="6.25"/><in1 component_id="9"/></object></c><c type="31"><object id="181" i="2"><pos x="-16" y="6"/><in1 component_id="9"/></object></c><c type="31"><object id="182" i="1"><pos x="-16" y="5.75"/><in1 component_id="9"/></object></c><c type="31"><object id="183" i="16"><pos x="-16" y="5.5"/><in1 component_id="9"/></object></c><c type="31"><object id="184" i="14"><pos x="-16" y="5.25"/><in1 component_id="9"/></object></c><c type="40"><object id="188" count="3"><pos x="-16" y="6.75"/><inc component_id="398"/><in1 component_id="27"/><in2 component_id="28"/><in3 component_id="29"/></object></c><c type="40"><object id="189" count="5" offset="3"><pos x="-14.75" y="1"/><inc component_id="219"/><in1 component_id="211"/><in2 component_id="212"/><in3 component_id="213"/><in4 component_id="214"/><in5 component_id="215"/></object></c><c type="34"><object id="190" n="Altitude offset"><pos x="-14.75" y="2.5"/><v text="0"/></object></c><c type="34"><object id="191" n="Radar targeting range"><pos x="-14.75" y="3"/><v text="1500" value="1500"/></object></c><c type="56"><object id="192" script='bufferX = {}
+bufferY = {}
+bufferZ = {}
+
+smoothing = property.getNumber("Smoothing")
+
+xIn = 0
+yIn = 0
+zIn = 0
+
+function onTick()
+	table.insert(bufferX, 1, input.getNumber(1))
+	table.insert(bufferY, 1, input.getNumber(2))
+	table.insert(bufferZ, 1, input.getNumber(3))
+	
+	if #bufferX &gt; smoothing then
+		table.remove(bufferX, #bufferX)
+		table.remove(bufferY, #bufferY)
+		table.remove(bufferZ, #bufferZ)
+	end
+	
+	averageX = 0
+	averageY = 0
+	averageZ = 0
+	
+	for i=1, #bufferX do
+		averageX = averageX+bufferX[i]
+	end
+	
+	for i=1, #bufferY do
+		averageY = averageY+bufferY[i]
+	end
+	
+	for i=1, #bufferZ do
+		averageZ = averageZ+bufferZ[i]
+	end
+	
+	output.setNumber(1, averageX/#bufferX)
+	output.setNumber(2, averageY/#bufferY)
+	output.setNumber(3, averageZ/#bufferZ)
+end
+'><pos x="-12.25" y="2"/><in1 component_id="210"/></object></c><c type="34"><object id="193" n="Smoothing"><pos x="-12.25" y="3"/><v text="10" value="10"/></object></c><c type="56"><object id="194" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="3"/><in1 component_id="195"/></object></c><c type="40"><object id="195" count="1"><pos x="-9.75" y="3"/><in1 component_id="198"/></object></c><c type="34"><object id="196" n="Noise reduction"><pos x="-9.75" y="3.75"/><v text="500" value="500"/></object></c><c type="31"><object id="197" i="1"><pos x="-7.25" y="3.25"/><in1 component_id="194"/></object></c><c type="31"><object id="198"><pos x="-11" y="3"/><in1 component_id="192"/></object></c><c type="31"><object id="200" i="1"><pos x="-11" y="2"/><in1 component_id="192"/></object></c><c type="31"><object id="201" i="2"><pos x="-11" y="1"/><in1 component_id="192"/></object></c><c type="40"><object id="202" count="1"><pos x="-9.75" y="2"/><in1 component_id="200"/></object></c><c type="31"><object id="203" i="1"><pos x="-7.25" y="2.25"/><in1 component_id="206"/></object></c><c type="40"><object id="204" count="1"><pos x="-9.75" y="1"/><in1 component_id="201"/></object></c><c type="31"><object id="205" i="1"><pos x="-7.25" y="1.25"/><in1 component_id="207"/></object></c><c type="56"><object id="206" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="2"/><in1 component_id="202"/></object></c><c type="56"><object id="207" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="1"/><in1 component_id="204"/></object></c><c type="56"><object id="210" script='RR = 0
+RD = 0
+RH = 0
+RE = 0
+RRdeg = 0
+REdeg = 0
+GPSx = 0
+GPSy = 0
+x = 0
+y = 0
+z = 0
+HT = false
+ALT = 0
+COM = 0
+ELV = 0
+GR = 0
+
+ALTO = property.getNumber("Altitude offset")
+Rrng = property.getNumber("Radar targeting range")
+
+function onTick()
+	HT = input.getBool(1) --has target
+	RD = input.getNumber(1) --distance
+	RH = input.getNumber(2) --horizontal angle offset
+	RE = input.getNumber(3) --elevation angle offset
+	
+	gpsX = input.getNumber(4) --input GPS X
+	gpsY = input.getNumber(5) --input GPS Y
+	gpsZ = input.getNumber(6)+ALTO  --input GPS Z
+	COM = input.getNumber(7) --compass
+	ELV = input.getNumber(8) --Elevation tilt
+	
+	if HT and Rrng &gt;= RD then
+		output.setBool(1, true)
+		
+		--XY coordinates
+		GR = math.rad((RH*360) + (COM*-360)) --Global rotation
+	
+		X = RD * math.sin(GR) --gets relative x cordinate
+		Y = RD * math.cos(GR) --gets relative y cordinate
+		Z = RD * math.tan(math.rad((RE*360) + (ELV*360))) --gets relative altitude cordinate
+		
+		if X ~= 0 and Y ~= 0 and Z ~= 0 then
+			output.setNumber(1, X+gpsX)
+			output.setNumber(2, Y+gpsY)
+			output.setNumber(3, Z+gpsZ)
+		end
+	else
+		output.setBool(1, false)
+	end
+end
+'><pos x="-13.5" y="2"/><in1 component_id="189"/></object></c><c type="31"><object id="211"><pos x="-16" y="2"/><in1 component_id="9"/></object></c><c type="31"><object id="212" i="2"><pos x="-16" y="1.75"/><in1 component_id="9"/></object></c><c type="31"><object id="213" i="1"><pos x="-16" y="1.5"/><in1 component_id="9"/></object></c><c type="31"><object id="214" i="16"><pos x="-16" y="1.25"/><in1 component_id="9"/></object></c><c type="31"><object id="215" i="14"><pos x="-16" y="1"/><in1 component_id="9"/></object></c><c type="40"><object id="219" count="3"><pos x="-16" y="2.5"/><inc component_id="400"/><in1 component_id="31"/><in2 component_id="32"/><in3 component_id="33"/></object></c><c type="40"><object id="220" count="5" offset="3"><pos x="-14.75" y="-3.25"/><inc component_id="250"/><in1 component_id="242"/><in2 component_id="243"/><in3 component_id="244"/><in4 component_id="245"/><in5 component_id="246"/></object></c><c type="34"><object id="221" n="Altitude offset"><pos x="-14.75" y="-1.75"/><v text="0"/></object></c><c type="34"><object id="222" n="Radar targeting range"><pos x="-14.75" y="-1.25"/><v text="1500" value="1500"/></object></c><c type="56"><object id="223" script='bufferX = {}
+bufferY = {}
+bufferZ = {}
+
+smoothing = property.getNumber("Smoothing")
+
+xIn = 0
+yIn = 0
+zIn = 0
+
+function onTick()
+	table.insert(bufferX, 1, input.getNumber(1))
+	table.insert(bufferY, 1, input.getNumber(2))
+	table.insert(bufferZ, 1, input.getNumber(3))
+	
+	if #bufferX &gt; smoothing then
+		table.remove(bufferX, #bufferX)
+		table.remove(bufferY, #bufferY)
+		table.remove(bufferZ, #bufferZ)
+	end
+	
+	averageX = 0
+	averageY = 0
+	averageZ = 0
+	
+	for i=1, #bufferX do
+		averageX = averageX+bufferX[i]
+	end
+	
+	for i=1, #bufferY do
+		averageY = averageY+bufferY[i]
+	end
+	
+	for i=1, #bufferZ do
+		averageZ = averageZ+bufferZ[i]
+	end
+	
+	output.setNumber(1, averageX/#bufferX)
+	output.setNumber(2, averageY/#bufferY)
+	output.setNumber(3, averageZ/#bufferZ)
+end
+'><pos x="-12.25" y="-2.25"/><in1 component_id="241"/></object></c><c type="34"><object id="224" n="Smoothing"><pos x="-12.25" y="-1.25"/><v text="10" value="10"/></object></c><c type="56"><object id="225" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-1.25"/><in1 component_id="226"/></object></c><c type="40"><object id="226" count="1"><pos x="-9.75" y="-1.25"/><in1 component_id="229"/></object></c><c type="34"><object id="227" n="Noise reduction"><pos x="-9.75" y="-0.5"/><v text="500" value="500"/></object></c><c type="31"><object id="228" i="1"><pos x="-7.25" y="-1"/><in1 component_id="225"/></object></c><c type="31"><object id="229"><pos x="-11" y="-1.25"/><in1 component_id="223"/></object></c><c type="31"><object id="231" i="1"><pos x="-11" y="-2.25"/><in1 component_id="223"/></object></c><c type="31"><object id="232" i="2"><pos x="-11" y="-3.25"/><in1 component_id="223"/></object></c><c type="40"><object id="233" count="1"><pos x="-9.75" y="-2.25"/><in1 component_id="231"/></object></c><c type="31"><object id="234" i="1"><pos x="-7.25" y="-2"/><in1 component_id="237"/></object></c><c type="40"><object id="235" count="1"><pos x="-9.75" y="-3.25"/><in1 component_id="232"/></object></c><c type="31"><object id="236" i="1"><pos x="-7.25" y="-3"/><in1 component_id="238"/></object></c><c type="56"><object id="237" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-2.25"/><in1 component_id="233"/></object></c><c type="56"><object id="238" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-3.25"/><in1 component_id="235"/></object></c><c type="56"><object id="241" script='RR = 0
+RD = 0
+RH = 0
+RE = 0
+RRdeg = 0
+REdeg = 0
+GPSx = 0
+GPSy = 0
+x = 0
+y = 0
+z = 0
+HT = false
+ALT = 0
+COM = 0
+ELV = 0
+GR = 0
+
+ALTO = property.getNumber("Altitude offset")
+Rrng = property.getNumber("Radar targeting range")
+
+function onTick()
+	HT = input.getBool(1) --has target
+	RD = input.getNumber(1) --distance
+	RH = input.getNumber(2) --horizontal angle offset
+	RE = input.getNumber(3) --elevation angle offset
+	
+	gpsX = input.getNumber(4) --input GPS X
+	gpsY = input.getNumber(5) --input GPS Y
+	gpsZ = input.getNumber(6)+ALTO  --input GPS Z
+	COM = input.getNumber(7) --compass
+	ELV = input.getNumber(8) --Elevation tilt
+	
+	if HT and Rrng &gt;= RD then
+		output.setBool(1, true)
+		
+		--XY coordinates
+		GR = math.rad((RH*360) + (COM*-360)) --Global rotation
+	
+		X = RD * math.sin(GR) --gets relative x cordinate
+		Y = RD * math.cos(GR) --gets relative y cordinate
+		Z = RD * math.tan(math.rad((RE*360) + (ELV*360))) --gets relative altitude cordinate
+		
+		if X ~= 0 and Y ~= 0 and Z ~= 0 then
+			output.setNumber(1, X+gpsX)
+			output.setNumber(2, Y+gpsY)
+			output.setNumber(3, Z+gpsZ)
+		end
+	else
+		output.setBool(1, false)
+	end
+end
+'><pos x="-13.5" y="-2.25"/><in1 component_id="220"/></object></c><c type="31"><object id="242"><pos x="-16" y="-2.25"/><in1 component_id="9"/></object></c><c type="31"><object id="243" i="2"><pos x="-16" y="-2.5"/><in1 component_id="9"/></object></c><c type="31"><object id="244" i="1"><pos x="-16" y="-2.75"/><in1 component_id="9"/></object></c><c type="31"><object id="245" i="16"><pos x="-16" y="-3"/><in1 component_id="9"/></object></c><c type="31"><object id="246" i="14"><pos x="-16" y="-3.25"/><in1 component_id="9"/></object></c><c type="40"><object id="250" count="3"><pos x="-16" y="-1.75"/><inc component_id="402"/><in1 component_id="35"/><in2 component_id="36"/><in3 component_id="37"/></object></c><c type="40"><object id="251" count="5" offset="3"><pos x="-14.75" y="-7.5"/><inc component_id="281"/><in1 component_id="273"/><in2 component_id="274"/><in3 component_id="275"/><in4 component_id="276"/><in5 component_id="277"/></object></c><c type="34"><object id="252" n="Altitude offset"><pos x="-14.75" y="-6"/><v text="0"/></object></c><c type="34"><object id="253" n="Radar targeting range"><pos x="-14.75" y="-5.5"/><v text="1500" value="1500"/></object></c><c type="56"><object id="254" script='bufferX = {}
+bufferY = {}
+bufferZ = {}
+
+smoothing = property.getNumber("Smoothing")
+
+xIn = 0
+yIn = 0
+zIn = 0
+
+function onTick()
+	table.insert(bufferX, 1, input.getNumber(1))
+	table.insert(bufferY, 1, input.getNumber(2))
+	table.insert(bufferZ, 1, input.getNumber(3))
+	
+	if #bufferX &gt; smoothing then
+		table.remove(bufferX, #bufferX)
+		table.remove(bufferY, #bufferY)
+		table.remove(bufferZ, #bufferZ)
+	end
+	
+	averageX = 0
+	averageY = 0
+	averageZ = 0
+	
+	for i=1, #bufferX do
+		averageX = averageX+bufferX[i]
+	end
+	
+	for i=1, #bufferY do
+		averageY = averageY+bufferY[i]
+	end
+	
+	for i=1, #bufferZ do
+		averageZ = averageZ+bufferZ[i]
+	end
+	
+	output.setNumber(1, averageX/#bufferX)
+	output.setNumber(2, averageY/#bufferY)
+	output.setNumber(3, averageZ/#bufferZ)
+end
+'><pos x="-12.25" y="-6.5"/><in1 component_id="272"/></object></c><c type="34"><object id="255" n="Smoothing"><pos x="-12.25" y="-5.5"/><v text="10" value="10"/></object></c><c type="56"><object id="256" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-5.5"/><in1 component_id="257"/></object></c><c type="40"><object id="257" count="1"><pos x="-9.75" y="-5.5"/><in1 component_id="260"/></object></c><c type="34"><object id="258" n="Noise reduction"><pos x="-9.75" y="-4.75"/><v text="500" value="500"/></object></c><c type="31"><object id="259" i="1"><pos x="-7.25" y="-5.25"/><in1 component_id="256"/></object></c><c type="31"><object id="260"><pos x="-11" y="-5.5"/><in1 component_id="254"/></object></c><c type="31"><object id="262" i="1"><pos x="-11" y="-6.5"/><in1 component_id="254"/></object></c><c type="31"><object id="263" i="2"><pos x="-11" y="-7.5"/><in1 component_id="254"/></object></c><c type="40"><object id="264" count="1"><pos x="-9.75" y="-6.5"/><in1 component_id="262"/></object></c><c type="31"><object id="265" i="1"><pos x="-7.25" y="-6.25"/><in1 component_id="268"/></object></c><c type="40"><object id="266" count="1"><pos x="-9.75" y="-7.5"/><in1 component_id="263"/></object></c><c type="31"><object id="267" i="1"><pos x="-7.25" y="-7.25"/><in1 component_id="269"/></object></c><c type="56"><object id="268" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-6.5"/><in1 component_id="264"/></object></c><c type="56"><object id="269" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-7.5"/><in1 component_id="266"/></object></c><c type="56"><object id="272" script='RR = 0
+RD = 0
+RH = 0
+RE = 0
+RRdeg = 0
+REdeg = 0
+GPSx = 0
+GPSy = 0
+x = 0
+y = 0
+z = 0
+HT = false
+ALT = 0
+COM = 0
+ELV = 0
+GR = 0
+
+ALTO = property.getNumber("Altitude offset")
+Rrng = property.getNumber("Radar targeting range")
+
+function onTick()
+	HT = input.getBool(1) --has target
+	RD = input.getNumber(1) --distance
+	RH = input.getNumber(2) --horizontal angle offset
+	RE = input.getNumber(3) --elevation angle offset
+	
+	gpsX = input.getNumber(4) --input GPS X
+	gpsY = input.getNumber(5) --input GPS Y
+	gpsZ = input.getNumber(6)+ALTO  --input GPS Z
+	COM = input.getNumber(7) --compass
+	ELV = input.getNumber(8) --Elevation tilt
+	
+	if HT and Rrng &gt;= RD then
+		output.setBool(1, true)
+		
+		--XY coordinates
+		GR = math.rad((RH*360) + (COM*-360)) --Global rotation
+	
+		X = RD * math.sin(GR) --gets relative x cordinate
+		Y = RD * math.cos(GR) --gets relative y cordinate
+		Z = RD * math.tan(math.rad((RE*360) + (ELV*360))) --gets relative altitude cordinate
+		
+		if X ~= 0 and Y ~= 0 and Z ~= 0 then
+			output.setNumber(1, X+gpsX)
+			output.setNumber(2, Y+gpsY)
+			output.setNumber(3, Z+gpsZ)
+		end
+	else
+		output.setBool(1, false)
+	end
+end
+'><pos x="-13.5" y="-6.5"/><in1 component_id="251"/></object></c><c type="31"><object id="273"><pos x="-16" y="-6.5"/><in1 component_id="9"/></object></c><c type="31"><object id="274" i="2"><pos x="-16" y="-6.75"/><in1 component_id="9"/></object></c><c type="31"><object id="275" i="1"><pos x="-16" y="-7"/><in1 component_id="9"/></object></c><c type="31"><object id="276" i="16"><pos x="-16" y="-7.25"/><in1 component_id="9"/></object></c><c type="31"><object id="277" i="14"><pos x="-16" y="-7.5"/><in1 component_id="9"/></object></c><c type="40"><object id="281" count="3"><pos x="-16" y="-6"/><inc component_id="404"/><in1 component_id="39"/><in2 component_id="40"/><in3 component_id="41"/></object></c><c type="40"><object id="282" count="5" offset="3"><pos x="-14.75" y="-11.75"/><inc component_id="312"/><in1 component_id="304"/><in2 component_id="305"/><in3 component_id="306"/><in4 component_id="307"/><in5 component_id="308"/></object></c><c type="34"><object id="283" n="Altitude offset"><pos x="-14.75" y="-10.25"/><v text="0"/></object></c><c type="34"><object id="284" n="Radar targeting range"><pos x="-14.75" y="-9.75"/><v text="1500" value="1500"/></object></c><c type="56"><object id="285" script='bufferX = {}
+bufferY = {}
+bufferZ = {}
+
+smoothing = property.getNumber("Smoothing")
+
+xIn = 0
+yIn = 0
+zIn = 0
+
+function onTick()
+	table.insert(bufferX, 1, input.getNumber(1))
+	table.insert(bufferY, 1, input.getNumber(2))
+	table.insert(bufferZ, 1, input.getNumber(3))
+	
+	if #bufferX &gt; smoothing then
+		table.remove(bufferX, #bufferX)
+		table.remove(bufferY, #bufferY)
+		table.remove(bufferZ, #bufferZ)
+	end
+	
+	averageX = 0
+	averageY = 0
+	averageZ = 0
+	
+	for i=1, #bufferX do
+		averageX = averageX+bufferX[i]
+	end
+	
+	for i=1, #bufferY do
+		averageY = averageY+bufferY[i]
+	end
+	
+	for i=1, #bufferZ do
+		averageZ = averageZ+bufferZ[i]
+	end
+	
+	output.setNumber(1, averageX/#bufferX)
+	output.setNumber(2, averageY/#bufferY)
+	output.setNumber(3, averageZ/#bufferZ)
+end
+'><pos x="-12.25" y="-10.75"/><in1 component_id="303"/></object></c><c type="34"><object id="286" n="Smoothing"><pos x="-12.25" y="-9.75"/><v text="10" value="10"/></object></c><c type="56"><object id="287" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-9.75"/><in1 component_id="288"/></object></c><c type="40"><object id="288" count="1"><pos x="-9.75" y="-9.75"/><in1 component_id="291"/></object></c><c type="34"><object id="289" n="Noise reduction"><pos x="-9.75" y="-9"/><v text="500" value="500"/></object></c><c type="31"><object id="290" i="1"><pos x="-7.25" y="-9.5"/><in1 component_id="287"/></object></c><c type="31"><object id="291"><pos x="-11" y="-9.75"/><in1 component_id="285"/></object></c><c type="31"><object id="293" i="1"><pos x="-11" y="-10.75"/><in1 component_id="285"/></object></c><c type="31"><object id="294" i="2"><pos x="-11" y="-11.75"/><in1 component_id="285"/></object></c><c type="40"><object id="295" count="1"><pos x="-9.75" y="-10.75"/><in1 component_id="293"/></object></c><c type="31"><object id="296" i="1"><pos x="-7.25" y="-10.5"/><in1 component_id="299"/></object></c><c type="40"><object id="297" count="1"><pos x="-9.75" y="-11.75"/><in1 component_id="294"/></object></c><c type="31"><object id="298" i="1"><pos x="-7.25" y="-11.5"/><in1 component_id="300"/></object></c><c type="56"><object id="299" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-10.75"/><in1 component_id="295"/></object></c><c type="56"><object id="300" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-11.75"/><in1 component_id="297"/></object></c><c type="56"><object id="303" script='RR = 0
+RD = 0
+RH = 0
+RE = 0
+RRdeg = 0
+REdeg = 0
+GPSx = 0
+GPSy = 0
+x = 0
+y = 0
+z = 0
+HT = false
+ALT = 0
+COM = 0
+ELV = 0
+GR = 0
+
+ALTO = property.getNumber("Altitude offset")
+Rrng = property.getNumber("Radar targeting range")
+
+function onTick()
+	HT = input.getBool(1) --has target
+	RD = input.getNumber(1) --distance
+	RH = input.getNumber(2) --horizontal angle offset
+	RE = input.getNumber(3) --elevation angle offset
+	
+	gpsX = input.getNumber(4) --input GPS X
+	gpsY = input.getNumber(5) --input GPS Y
+	gpsZ = input.getNumber(6)+ALTO  --input GPS Z
+	COM = input.getNumber(7) --compass
+	ELV = input.getNumber(8) --Elevation tilt
+	
+	if HT and Rrng &gt;= RD then
+		output.setBool(1, true)
+		
+		--XY coordinates
+		GR = math.rad((RH*360) + (COM*-360)) --Global rotation
+	
+		X = RD * math.sin(GR) --gets relative x cordinate
+		Y = RD * math.cos(GR) --gets relative y cordinate
+		Z = RD * math.tan(math.rad((RE*360) + (ELV*360))) --gets relative altitude cordinate
+		
+		if X ~= 0 and Y ~= 0 and Z ~= 0 then
+			output.setNumber(1, X+gpsX)
+			output.setNumber(2, Y+gpsY)
+			output.setNumber(3, Z+gpsZ)
+		end
+	else
+		output.setBool(1, false)
+	end
+end
+'><pos x="-13.5" y="-10.75"/><in1 component_id="282"/></object></c><c type="31"><object id="304"><pos x="-16" y="-10.75"/><in1 component_id="9"/></object></c><c type="31"><object id="305" i="2"><pos x="-16" y="-11"/><in1 component_id="9"/></object></c><c type="31"><object id="306" i="1"><pos x="-16" y="-11.25"/><in1 component_id="9"/></object></c><c type="31"><object id="307" i="16"><pos x="-16" y="-11.5"/><in1 component_id="9"/></object></c><c type="31"><object id="308" i="14"><pos x="-16" y="-11.75"/><in1 component_id="9"/></object></c><c type="40"><object id="312" count="3"><pos x="-16" y="-10.25"/><inc component_id="406"/><in1 component_id="43"/><in2 component_id="44"/><in3 component_id="83"/></object></c><c type="40"><object id="313" count="5" offset="3"><pos x="-14.75" y="-16"/><inc component_id="343"/><in1 component_id="335"/><in2 component_id="336"/><in3 component_id="337"/><in4 component_id="338"/><in5 component_id="339"/></object></c><c type="34"><object id="314" n="Altitude offset"><pos x="-14.75" y="-14.5"/><v text="0"/></object></c><c type="34"><object id="315" n="Radar targeting range"><pos x="-14.75" y="-14"/><v text="1500" value="1500"/></object></c><c type="56"><object id="316" script='bufferX = {}
+bufferY = {}
+bufferZ = {}
+
+smoothing = property.getNumber("Smoothing")
+
+xIn = 0
+yIn = 0
+zIn = 0
+
+function onTick()
+	table.insert(bufferX, 1, input.getNumber(1))
+	table.insert(bufferY, 1, input.getNumber(2))
+	table.insert(bufferZ, 1, input.getNumber(3))
+	
+	if #bufferX &gt; smoothing then
+		table.remove(bufferX, #bufferX)
+		table.remove(bufferY, #bufferY)
+		table.remove(bufferZ, #bufferZ)
+	end
+	
+	averageX = 0
+	averageY = 0
+	averageZ = 0
+	
+	for i=1, #bufferX do
+		averageX = averageX+bufferX[i]
+	end
+	
+	for i=1, #bufferY do
+		averageY = averageY+bufferY[i]
+	end
+	
+	for i=1, #bufferZ do
+		averageZ = averageZ+bufferZ[i]
+	end
+	
+	output.setNumber(1, averageX/#bufferX)
+	output.setNumber(2, averageY/#bufferY)
+	output.setNumber(3, averageZ/#bufferZ)
+end
+'><pos x="-12.25" y="-15"/><in1 component_id="334"/></object></c><c type="34"><object id="317" n="Smoothing"><pos x="-12.25" y="-14"/><v text="10" value="10"/></object></c><c type="56"><object id="318" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-14"/><in1 component_id="319"/></object></c><c type="40"><object id="319" count="1"><pos x="-9.75" y="-14"/><in1 component_id="322"/></object></c><c type="34"><object id="320" n="Noise reduction"><pos x="-9.75" y="-13.25"/><v text="500" value="500"/></object></c><c type="31"><object id="321" i="1"><pos x="-7.25" y="-13.75"/><in1 component_id="318"/></object></c><c type="31"><object id="322"><pos x="-11" y="-14"/><in1 component_id="316"/></object></c><c type="31"><object id="324" i="1"><pos x="-11" y="-15"/><in1 component_id="316"/></object></c><c type="31"><object id="325" i="2"><pos x="-11" y="-16"/><in1 component_id="316"/></object></c><c type="40"><object id="326" count="1"><pos x="-9.75" y="-15"/><in1 component_id="324"/></object></c><c type="31"><object id="327" i="1"><pos x="-7.25" y="-14.75"/><in1 component_id="330"/></object></c><c type="40"><object id="328" count="1"><pos x="-9.75" y="-16"/><in1 component_id="325"/></object></c><c type="31"><object id="329" i="1"><pos x="-7.25" y="-15.75"/><in1 component_id="331"/></object></c><c type="56"><object id="330" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-15"/><in1 component_id="326"/></object></c><c type="56"><object id="331" script='local x = {0,0,0,25,100,50,property.getNumber("Noise reduction")}
+local y = {0,0,0}
+local a, b, c, d, e, k1, k2
+
+for i=1,100 do
+	a=4000*x[4]
+	b=4000*x[5]
+	c=8000*x[6]
+	d=1+a+b+c
+	e=d+4000*x[7]
+
+	y[1]=d*x[7]/e
+	y[2]=(x[5]+x[4]*(4+b)+4000*x[5]*x[7]+4*(x[6]-1000*x[6]*x[6]+x[7]))/e
+	y[3]=2*(1+2000*x[5]+2000*x[6])*x[7]/e
+	x[4],x[5],x[6]=y[1],y[2],y[3]
+end
+
+a=x[4]+x[7]
+k1=x[4]/a
+k2=x[6]/a
+
+
+function onTick()
+	x[1] = input.getNumber(1)
+	a=x[1]-x[2]-x[3]
+	x[2]=x[2]+k1*a+x[3]
+	x[3]=k2*a+x[3]
+	output.setNumber(1, x[1])
+	output.setNumber(2, x[2])
+	output.setNumber(3, x[3])
+end'><pos x="-8.5" y="-16"/><in1 component_id="328"/></object></c><c type="56"><object id="334" script='RR = 0
+RD = 0
+RH = 0
+RE = 0
+RRdeg = 0
+REdeg = 0
+GPSx = 0
+GPSy = 0
+x = 0
+y = 0
+z = 0
+HT = false
+ALT = 0
+COM = 0
+ELV = 0
+GR = 0
+
+ALTO = property.getNumber("Altitude offset")
+Rrng = property.getNumber("Radar targeting range")
+
+function onTick()
+	HT = input.getBool(1) --has target
+	RD = input.getNumber(1) --distance
+	RH = input.getNumber(2) --horizontal angle offset
+	RE = input.getNumber(3) --elevation angle offset
+	
+	gpsX = input.getNumber(4) --input GPS X
+	gpsY = input.getNumber(5) --input GPS Y
+	gpsZ = input.getNumber(6)+ALTO  --input GPS Z
+	COM = input.getNumber(7) --compass
+	ELV = input.getNumber(8) --Elevation tilt
+	
+	if HT and Rrng &gt;= RD then
+		output.setBool(1, true)
+		
+		--XY coordinates
+		GR = math.rad((RH*360) + (COM*-360)) --Global rotation
+	
+		X = RD * math.sin(GR) --gets relative x cordinate
+		Y = RD * math.cos(GR) --gets relative y cordinate
+		Z = RD * math.tan(math.rad((RE*360) + (ELV*360))) --gets relative altitude cordinate
+		
+		if X ~= 0 and Y ~= 0 and Z ~= 0 then
+			output.setNumber(1, X+gpsX)
+			output.setNumber(2, Y+gpsY)
+			output.setNumber(3, Z+gpsZ)
+		end
+	else
+		output.setBool(1, false)
+	end
+end
+'><pos x="-13.5" y="-15"/><in1 component_id="313"/></object></c><c type="31"><object id="335"><pos x="-16" y="-15"/><in1 component_id="9"/></object></c><c type="31"><object id="336" i="2"><pos x="-16" y="-15.25"/><in1 component_id="9"/></object></c><c type="31"><object id="337" i="1"><pos x="-16" y="-15.5"/><in1 component_id="9"/></object></c><c type="31"><object id="338" i="16"><pos x="-16" y="-15.75"/><in1 component_id="9"/></object></c><c type="31"><object id="339" i="14"><pos x="-16" y="-16"/><in1 component_id="9"/></object></c><c type="40"><object id="343" count="3"><pos x="-16" y="-14.5"/><inc component_id="408"/><in1 component_id="85"/><in2 component_id="86"/><in3 component_id="87"/></object></c><c type="40"><object id="66" count="3"><pos x="-4.5" y="14.75"/><in1 component_id="64"/><in2 component_id="70"/><in3 component_id="72"/></object></c><c type="41"><object id="75" count="1"><pos x="-3.25" y="15.25"/><inc component_id="66"/><in1 component_id="76"/></object></c><c type="29"><object id="76"><pos x="-3.25" y="14.75"/><in1 component_id="77"/></object></c><c type="40"><object id="137" count="3"><pos x="-4.5" y="10.5"/><in1 component_id="135"/><in2 component_id="141"/><in3 component_id="143"/></object></c><c type="41"><object id="146" count="1"><pos x="-3.25" y="11"/><inc component_id="137"/><in1 component_id="147"/></object></c><c type="29"><object id="147"><pos x="-3.25" y="10.5"/><in1 component_id="148"/></object></c><c type="40"><object id="168" count="3"><pos x="-4.5" y="6.25"/><in1 component_id="166"/><in2 component_id="172"/><in3 component_id="174"/></object></c><c type="41"><object id="177" count="1"><pos x="-3.25" y="6.75"/><inc component_id="168"/><in1 component_id="178"/></object></c><c type="29"><object id="178"><pos x="-3.25" y="6.25"/><in1 component_id="179"/></object></c><c type="40"><object id="199" count="3"><pos x="-4.5" y="2"/><in1 component_id="197"/><in2 component_id="203"/><in3 component_id="205"/></object></c><c type="41"><object id="208" count="1"><pos x="-3.25" y="2.5"/><inc component_id="199"/><in1 component_id="209"/></object></c><c type="29"><object id="209"><pos x="-3.25" y="2"/><in1 component_id="210"/></object></c><c type="40"><object id="230" count="3"><pos x="-4.5" y="-2.25"/><in1 component_id="228"/><in2 component_id="234"/><in3 component_id="236"/></object></c><c type="41"><object id="239" count="1"><pos x="-3.25" y="-1.75"/><inc component_id="230"/><in1 component_id="240"/></object></c><c type="29"><object id="240"><pos x="-3.25" y="-2.25"/><in1 component_id="241"/></object></c><c type="40"><object id="261" count="3"><pos x="-4.5" y="-6.5"/><in1 component_id="259"/><in2 component_id="265"/><in3 component_id="267"/></object></c><c type="41"><object id="270" count="1"><pos x="-3.25" y="-6"/><inc component_id="261"/><in1 component_id="271"/></object></c><c type="29"><object id="271"><pos x="-3.25" y="-6.5"/><in1 component_id="272"/></object></c><c type="40"><object id="292" count="3"><pos x="-4.5" y="-10.75"/><in1 component_id="290"/><in2 component_id="296"/><in3 component_id="298"/></object></c><c type="41"><object id="301" count="1"><pos x="-3.25" y="-10.25"/><inc component_id="292"/><in1 component_id="302"/></object></c><c type="29"><object id="302"><pos x="-3.25" y="-10.75"/><in1 component_id="303"/></object></c><c type="40"><object id="323" count="3"><pos x="-4.5" y="-15"/><in1 component_id="321"/><in2 component_id="327"/><in3 component_id="329"/></object></c><c type="41"><object id="332" count="1"><pos x="-3.25" y="-14.5"/><inc component_id="323"/><in1 component_id="333"/></object></c><c type="29"><object id="333"><pos x="-3.25" y="-15"/><in1 component_id="334"/></object></c><c type="31"><object id="347"><pos x="-2" y="15.75"/><in1 component_id="75"/></object></c><c type="31"><object id="348" i="1"><pos x="-2" y="15.5"/><in1 component_id="75"/></object></c><c type="31"><object id="349" i="2"><pos x="-2" y="15.25"/><in1 component_id="75"/></object></c><c type="31"><object id="356"><pos x="-2" y="11.5"/><in1 component_id="146"/></object></c><c type="31"><object id="357" i="1"><pos x="-2" y="11.25"/><in1 component_id="146"/></object></c><c type="31"><object id="358" i="2"><pos x="-2" y="11"/><in1 component_id="146"/></object></c><c type="31"><object id="359"><pos x="-2" y="7.25"/><in1 component_id="177"/></object></c><c type="31"><object id="360" i="1"><pos x="-2" y="7"/><in1 component_id="177"/></object></c><c type="31"><object id="361" i="2"><pos x="-2" y="6.75"/><in1 component_id="177"/></object></c><c type="31"><object id="362"><pos x="-2" y="3"/><in1 component_id="208"/></object></c><c type="31"><object id="363" i="1"><pos x="-2" y="2.75"/><in1 component_id="208"/></object></c><c type="31"><object id="364" i="2"><pos x="-2" y="2.5"/><in1 component_id="208"/></object></c><c type="31"><object id="365"><pos x="-2" y="-1.25"/><in1 component_id="239"/></object></c><c type="31"><object id="366" i="1"><pos x="-2" y="-1.5"/><in1 component_id="239"/></object></c><c type="31"><object id="367" i="2"><pos x="-2" y="-1.75"/><in1 component_id="239"/></object></c><c type="31"><object id="368"><pos x="-2" y="-5.5"/><in1 component_id="270"/></object></c><c type="31"><object id="369" i="1"><pos x="-2" y="-5.75"/><in1 component_id="270"/></object></c><c type="31"><object id="370" i="2"><pos x="-2" y="-6"/><in1 component_id="270"/></object></c><c type="31"><object id="371"><pos x="-2" y="-9.75"/><in1 component_id="301"/></object></c><c type="31"><object id="372" i="1"><pos x="-2" y="-10"/><in1 component_id="301"/></object></c><c type="31"><object id="373" i="2"><pos x="-2" y="-10.25"/><in1 component_id="301"/></object></c><c type="31"><object id="374"><pos x="-2" y="-14"/><in1 component_id="332"/></object></c><c type="31"><object id="375" i="1"><pos x="-2" y="-14.25"/><in1 component_id="332"/></object></c><c type="31"><object id="376" i="2"><pos x="-2" y="-14.5"/><in1 component_id="332"/></object></c><c type="41"><object id="394" count="1"><pos x="-16" y="16.25"/><in1 component_id="395"/></object></c><c type="29"><object id="395"><pos x="-17.25" y="16.25"/><in1 component_id="2"/></object></c><c type="41"><object id="396" count="1"><pos x="-16" y="12"/><in1 component_id="397"/></object></c><c type="29"><object id="397" i="1"><pos x="-17.25" y="12"/><in1 component_id="2"/></object></c><c type="41"><object id="398" count="1"><pos x="-16" y="7.75"/><in1 component_id="399"/></object></c><c type="29"><object id="399" i="2"><pos x="-17.25" y="7.75"/><in1 component_id="2"/></object></c><c type="41"><object id="400" count="1"><pos x="-16" y="3.5"/><in1 component_id="401"/></object></c><c type="29"><object id="401" i="3"><pos x="-17.25" y="3.5"/><in1 component_id="2"/></object></c><c type="41"><object id="402" count="1"><pos x="-16" y="-0.75"/><in1 component_id="403"/></object></c><c type="29"><object id="403" i="4"><pos x="-17.25" y="-0.75"/><in1 component_id="2"/></object></c><c type="41"><object id="404" count="1"><pos x="-16" y="-5"/><in1 component_id="405"/></object></c><c type="29"><object id="405" i="5"><pos x="-17.25" y="-5"/><in1 component_id="2"/></object></c><c type="41"><object id="406" count="1"><pos x="-16" y="-9.25"/><in1 component_id="407"/></object></c><c type="29"><object id="407" i="6"><pos x="-17.25" y="-9.25"/><in1 component_id="2"/></object></c><c type="41"><object id="408" count="1"><pos x="-16" y="-13.5"/><in1 component_id="409"/></object></c><c type="29"><object id="409" i="7"><pos x="-17.25" y="-13.5"/><in1 component_id="2"/></object></c><c type="29"><object id="420"><pos x="-2" y="14.25"/><in1 component_id="462"/></object></c><c type="40"><object id="421" count="3" offset="29"><pos x="-4.5" y="13.5"/><inc component_id="6"/><in1 component_id="64"/><in2 component_id="70"/><in3 component_id="72"/></object></c><c type="29"><object id="423"><pos x="-2" y="10"/><in1 component_id="487"/></object></c><c type="40"><object id="424" count="3" offset="29"><pos x="-4.5" y="9.25"/><inc component_id="6"/><in1 component_id="135"/><in2 component_id="141"/><in3 component_id="143"/></object></c><c type="29"><object id="426"><pos x="-2" y="5.75"/><in1 component_id="488"/></object></c><c type="40"><object id="427" count="3" offset="29"><pos x="-4.5" y="5"/><inc component_id="6"/><in1 component_id="166"/><in2 component_id="172"/><in3 component_id="174"/></object></c><c type="29"><object id="429"><pos x="-2" y="1.5"/><in1 component_id="489"/></object></c><c type="40"><object id="430" count="3" offset="29"><pos x="-4.5" y="0.75"/><inc component_id="6"/><in1 component_id="197"/><in2 component_id="203"/><in3 component_id="205"/></object></c><c type="29"><object id="432"><pos x="-2" y="-2.75"/><in1 component_id="490"/></object></c><c type="40"><object id="433" count="3" offset="29"><pos x="-4.5" y="-3.5"/><inc component_id="6"/><in1 component_id="228"/><in2 component_id="234"/><in3 component_id="236"/></object></c><c type="29"><object id="435"><pos x="-2" y="-7"/><in1 component_id="492"/></object></c><c type="40"><object id="436" count="3" offset="29"><pos x="-4.5" y="-7.75"/><inc component_id="6"/><in1 component_id="259"/><in2 component_id="265"/><in3 component_id="267"/></object></c><c type="29"><object id="438"><pos x="-2" y="-11.25"/><in1 component_id="493"/></object></c><c type="40"><object id="439" count="3" offset="29"><pos x="-4.5" y="-12"/><inc component_id="6"/><in1 component_id="290"/><in2 component_id="296"/><in3 component_id="298"/></object></c><c type="29"><object id="441"><pos x="-2" y="-15.5"/><in1 component_id="494"/></object></c><c type="40"><object id="442" count="3" offset="29"><pos x="-4.5" y="-16.25"/><inc component_id="6"/><in1 component_id="321"/><in2 component_id="327"/><in3 component_id="329"/></object></c><c type="34"><object id="446" n="rdr fov x"><pos x="4.5" y="-0.5"/><v text="0.15" value="0.15"/></object></c><c type="34"><object id="447" n="rdr fov y"><pos x="4.5" y="-1"/><v text="0.15" value="0.15"/></object></c><c type="56"><object id="448" script="function onTick()
+	-- Read the touchscreen data from the script's composite input
+	inputX = input.getNumber(3)
+	inputY = input.getNumber(4)
+	isPressed = input.getBool(1)
+
+	-- Check if the player is pressing the rectangle at (10, 10) with width and height of 20px
+	isPressingRectangle = isPressed and isPointInRectangle(inputX, inputY, 40, 57, 6, 6)
+
+	-- Set the composite output, on/off channel 1
+	output.setBool(1, isPressingRectangle)
+end
+
+-- Returns true if the point (x, y) is inside the rectangle at (rectX, rectY) with width rectW and height rectH
+function iPiR(x, y, rectX, rectY, rectW, rectH)
+	return x &gt; rectX and y &gt; rectY and x &lt; rectX+rectW and y &lt; rectY+rectH
+end
+
+function onDraw()
+
+	w = screen.getWidth()
+	h = screen.getHeight()
+
+	-- Draw a rectangle that fills in when the player is pressing it
+
+	if isPressingRectangle then
+		screen.setColor(200, 0, 0, 150)
+		screen.drawText(42, 58, '+')
+		
+		screen.setColor(0, 100, 0, 150)
+		screen.drawRectF(40, 57, 6, 6)
+	else
+		screen.setColor(200, 0, 0, 150)
+		screen.drawText(42, 58, '+')
+		
+		screen.setColor(0, 100, 0, 150)
+		screen.drawRect(40, 57, 6, 6)
+	end
+end"><pos x="6.25" y="-4"/></object></c><c type="41"><object id="449" count="8" offset="24"><pos x="3" y="-3.75"/><inc component_id="2"/><in1 component_id="420"/><in2 component_id="423"/><in3 component_id="426"/><in4 component_id="429"/><in5 component_id="432"/><in6 component_id="435"/><in7 component_id="438"/><in8 component_id="441"/></object></c><c type="31"><object id="450" i="2"><pos x="4.25" y="-5.5"/><in1 component_id="5"/></object></c><c type="31"><object id="451" i="3"><pos x="4.25" y="-6"/><in1 component_id="5"/></object></c><c type="29"><object id="452"><pos x="4.25" y="-5"/><in1 component_id="5"/></object></c><c type="41"><object id="453" count="1"><pos x="5.5" y="-5"/><in1 component_id="452"/></object></c><c type="40"><object id="454" count="1" offset="3"><pos x="5.5" y="-5.5"/><inc component_id="453"/><in1 component_id="450"/></object></c><c type="40"><object id="455" count="1" offset="7"><pos x="5.5" y="-6"/><inc component_id="454"/><in1 component_id="451"/></object></c><c type="56"><object id="480" script="igN=input.getNumber
+matrix={}
+function onTick()
+	for i1=1,7 do
+		al={}
+		for i2=1,3 do
+			al[i2]=igN(i2*i1)
+		end
+		matrix[i1]=al
+	end
+
+tx = input.getNumber(30)
+ty = input.getNumber(31)
+tz = input.getNumber(32)
+
+target_array = {tx, ty, tz}
+
+for i=1,#matrix do
+if matrix[i][1] &gt;= target_array[1]-25 and matrix[i][1] &lt;= target_array[1]+25 and matrix[i][2] &gt;= target_array[2]-25 and matrix[i][2] &lt;= target_array[2]+25 and matrix[i][3] &gt;= target_array[3]-25 and matrix[i][3] &lt;= target_array[3]+25 then alb=true else alb=false end
+end
+output.setBool(1,alb)
+end
+"><pos x="-3.25" y="17.5"/></object></c><c type="56"><object id="462" script="function check_coordinates(matrix, check_array)
+  for i = 1, #matrix do
+    local match = true
+    for j = 1, 3 do
+      if math.abs(matrix[i][j] - check_array[j]) &gt; 25 then
+        match = false
+        break
+      end
+    end
+    if match then
+      return true
+    end
+  end
+  return false
+end
+
+igN=input.getNumber
+
+function onTick()
+--	for i1=1,7 do
+--		al={}
+--		for i2=1,3 do
+--			al[i2]=igN(i2*i1)
+--		end
+--		matrix[i1]=al
+--	end
+
+matr = {{igN(1),igN(2),igN(3)}, {igN(4),igN(5),igN(6)}, {igN(7),igN(8),igN(9)}, {igN(10),igN(11),igN(12)}, {igN(13),igN(14),igN(15)}, {igN(16),igN(17),igN(18)}, {igN(19),igN(20),igN(21)}}
+
+
+tx = input.getNumber(30)
+ty = input.getNumber(31)
+tz = input.getNumber(32)
+
+ta = {tx, ty, tz}
+
+
+output.setBool(1,check_coordinates(matr,ta))
+
+end
+"><pos x="-3.25" y="14"/><in1 component_id="421"/></object></c><c type="56"><object id="487" script="function check_coordinates(matrix, check_array)
+  for i = 1, #matrix do
+    local match = true
+    for j = 1, 3 do
+      if math.abs(matrix[i][j] - check_array[j]) &gt; 25 then
+        match = false
+        break
+      end
+    end
+    if match then
+      return true
+    end
+  end
+  return false
+end
+
+igN=input.getNumber
+
+function onTick()
+--	for i1=1,7 do
+--		al={}
+--		for i2=1,3 do
+--			al[i2]=igN(i2*i1)
+--		end
+--		matrix[i1]=al
+--	end
+
+matr = {{igN(1),igN(2),igN(3)}, {igN(4),igN(5),igN(6)}, {igN(7),igN(8),igN(9)}, {igN(10),igN(11),igN(12)}, {igN(13),igN(14),igN(15)}, {igN(16),igN(17),igN(18)}, {igN(19),igN(20),igN(21)}}
+
+
+tx = input.getNumber(30)
+ty = input.getNumber(31)
+tz = input.getNumber(32)
+
+ta = {tx, ty, tz}
+
+
+output.setBool(1,check_coordinates(matr,ta))
+
+end
+"><pos x="-3.25" y="9.75"/><in1 component_id="424"/></object></c><c type="56"><object id="488" script="function check_coordinates(matrix, check_array)
+  for i = 1, #matrix do
+    local match = true
+    for j = 1, 3 do
+      if math.abs(matrix[i][j] - check_array[j]) &gt; 25 then
+        match = false
+        break
+      end
+    end
+    if match then
+      return true
+    end
+  end
+  return false
+end
+
+igN=input.getNumber
+
+function onTick()
+--	for i1=1,7 do
+--		al={}
+--		for i2=1,3 do
+--			al[i2]=igN(i2*i1)
+--		end
+--		matrix[i1]=al
+--	end
+
+matr = {{igN(1),igN(2),igN(3)}, {igN(4),igN(5),igN(6)}, {igN(7),igN(8),igN(9)}, {igN(10),igN(11),igN(12)}, {igN(13),igN(14),igN(15)}, {igN(16),igN(17),igN(18)}, {igN(19),igN(20),igN(21)}}
+
+
+tx = input.getNumber(30)
+ty = input.getNumber(31)
+tz = input.getNumber(32)
+
+ta = {tx, ty, tz}
+
+
+output.setBool(1,check_coordinates(matr,ta))
+
+end
+"><pos x="-3.25" y="5.5"/><in1 component_id="427"/></object></c><c type="56"><object id="489" script="function check_coordinates(matrix, check_array)
+  for i = 1, #matrix do
+    local match = true
+    for j = 1, 3 do
+      if math.abs(matrix[i][j] - check_array[j]) &gt; 25 then
+        match = false
+        break
+      end
+    end
+    if match then
+      return true
+    end
+  end
+  return false
+end
+
+igN=input.getNumber
+
+function onTick()
+--	for i1=1,7 do
+--		al={}
+--		for i2=1,3 do
+--			al[i2]=igN(i2*i1)
+--		end
+--		matrix[i1]=al
+--	end
+
+matr = {{igN(1),igN(2),igN(3)}, {igN(4),igN(5),igN(6)}, {igN(7),igN(8),igN(9)}, {igN(10),igN(11),igN(12)}, {igN(13),igN(14),igN(15)}, {igN(16),igN(17),igN(18)}, {igN(19),igN(20),igN(21)}}
+
+
+tx = input.getNumber(30)
+ty = input.getNumber(31)
+tz = input.getNumber(32)
+
+ta = {tx, ty, tz}
+
+
+output.setBool(1,check_coordinates(matr,ta))
+
+end
+"><pos x="-3.25" y="1.25"/><in1 component_id="430"/></object></c><c type="56"><object id="490" script="function check_coordinates(matrix, check_array)
+  for i = 1, #matrix do
+    local match = true
+    for j = 1, 3 do
+      if math.abs(matrix[i][j] - check_array[j]) &gt; 25 then
+        match = false
+        break
+      end
+    end
+    if match then
+      return true
+    end
+  end
+  return false
+end
+
+igN=input.getNumber
+
+function onTick()
+--	for i1=1,7 do
+--		al={}
+--		for i2=1,3 do
+--			al[i2]=igN(i2*i1)
+--		end
+--		matrix[i1]=al
+--	end
+
+matr = {{igN(1),igN(2),igN(3)}, {igN(4),igN(5),igN(6)}, {igN(7),igN(8),igN(9)}, {igN(10),igN(11),igN(12)}, {igN(13),igN(14),igN(15)}, {igN(16),igN(17),igN(18)}, {igN(19),igN(20),igN(21)}}
+
+
+tx = input.getNumber(30)
+ty = input.getNumber(31)
+tz = input.getNumber(32)
+
+ta = {tx, ty, tz}
+
+
+output.setBool(1,check_coordinates(matr,ta))
+
+end
+"><pos x="-3.25" y="-3"/><in1 component_id="433"/></object></c><c type="56"><object id="491" script="function check_coordinates(matrix, check_array)
+  for i = 1, #matrix do
+    local match = true
+    for j = 1, 3 do
+      if math.abs(matrix[i][j] - check_array[j]) &gt; 25 then
+        match = false
+        break
+      end
+    end
+    if match then
+      return true
+    end
+  end
+  return false
+end
+
+igN=input.getNumber
+
+function onTick()
+--	for i1=1,7 do
+--		al={}
+--		for i2=1,3 do
+--			al[i2]=igN(i2*i1)
+--		end
+--		matrix[i1]=al
+--	end
+
+matr = {{igN(1),igN(2),igN(3)}, {igN(4),igN(5),igN(6)}, {igN(7),igN(8),igN(9)}, {igN(10),igN(11),igN(12)}, {igN(13),igN(14),igN(15)}, {igN(16),igN(17),igN(18)}, {igN(19),igN(20),igN(21)}}
+
+
+tx = input.getNumber(30)
+ty = input.getNumber(31)
+tz = input.getNumber(32)
+
+ta = {tx, ty, tz}
+
+
+output.setBool(1,check_coordinates(matr,ta))
+
+end
+"><pos x="-3.25" y="-3"/></object></c><c type="56"><object id="492" script="function check_coordinates(matrix, check_array)
+  for i = 1, #matrix do
+    local match = true
+    for j = 1, 3 do
+      if math.abs(matrix[i][j] - check_array[j]) &gt; 25 then
+        match = false
+        break
+      end
+    end
+    if match then
+      return true
+    end
+  end
+  return false
+end
+
+igN=input.getNumber
+
+function onTick()
+--	for i1=1,7 do
+--		al={}
+--		for i2=1,3 do
+--			al[i2]=igN(i2*i1)
+--		end
+--		matrix[i1]=al
+--	end
+
+matr = {{igN(1),igN(2),igN(3)}, {igN(4),igN(5),igN(6)}, {igN(7),igN(8),igN(9)}, {igN(10),igN(11),igN(12)}, {igN(13),igN(14),igN(15)}, {igN(16),igN(17),igN(18)}, {igN(19),igN(20),igN(21)}}
+
+
+tx = input.getNumber(30)
+ty = input.getNumber(31)
+tz = input.getNumber(32)
+
+ta = {tx, ty, tz}
+
+
+output.setBool(1,check_coordinates(matr,ta))
+
+end
+"><pos x="-3.25" y="-7.25"/><in1 component_id="436"/></object></c><c type="56"><object id="493" script="function check_coordinates(matrix, check_array)
+  for i = 1, #matrix do
+    local match = true
+    for j = 1, 3 do
+      if math.abs(matrix[i][j] - check_array[j]) &gt; 25 then
+        match = false
+        break
+      end
+    end
+    if match then
+      return true
+    end
+  end
+  return false
+end
+
+igN=input.getNumber
+
+function onTick()
+--	for i1=1,7 do
+--		al={}
+--		for i2=1,3 do
+--			al[i2]=igN(i2*i1)
+--		end
+--		matrix[i1]=al
+--	end
+
+matr = {{igN(1),igN(2),igN(3)}, {igN(4),igN(5),igN(6)}, {igN(7),igN(8),igN(9)}, {igN(10),igN(11),igN(12)}, {igN(13),igN(14),igN(15)}, {igN(16),igN(17),igN(18)}, {igN(19),igN(20),igN(21)}}
+
+
+tx = input.getNumber(30)
+ty = input.getNumber(31)
+tz = input.getNumber(32)
+
+ta = {tx, ty, tz}
+
+
+output.setBool(1,check_coordinates(matr,ta))
+
+end
+"><pos x="-3.25" y="-11.5"/><in1 component_id="439"/></object></c><c type="56"><object id="494" script="function check_coordinates(matrix, check_array)
+  for i = 1, #matrix do
+    local match = true
+    for j = 1, 3 do
+      if math.abs(matrix[i][j] - check_array[j]) &gt; 25 then
+        match = false
+        break
+      end
+    end
+    if match then
+      return true
+    end
+  end
+  return false
+end
+
+igN=input.getNumber
+
+function onTick()
+--	for i1=1,7 do
+--		al={}
+--		for i2=1,3 do
+--			al[i2]=igN(i2*i1)
+--		end
+--		matrix[i1]=al
+--	end
+
+matr = {{igN(1),igN(2),igN(3)}, {igN(4),igN(5),igN(6)}, {igN(7),igN(8),igN(9)}, {igN(10),igN(11),igN(12)}, {igN(13),igN(14),igN(15)}, {igN(16),igN(17),igN(18)}, {igN(19),igN(20),igN(21)}}
+
+
+tx = input.getNumber(30)
+ty = input.getNumber(31)
+tz = input.getNumber(32)
+
+ta = {tx, ty, tz}
+
+
+output.setBool(1,check_coordinates(matr,ta))
+
+end
+"><pos x="-3.25" y="-15.75"/><in1 component_id="442"/></object></c></components><components_bridge><c type="4"><object id="2"><pos x="-32" y="-6"/></object></c><c type="4"><object id="5"><pos x="3" y="-5.25"/></object></c><c type="4"><object id="6"><pos x="-7.25"/></object></c><c type="4"><object id="9"><pos x="-32" y="-6.5"/></object></c><c type="5"><object id="417"><pos x="-2" y="17"/><in1 component_id="75"/></object></c><c type="7"><object id="443"><pos x="6.75" y="-2.25"/><in1 component_id="15" node_index="1"/></object></c><c type="5"><object id="465"><pos x="3" y="-1.25"/><in1 component_id="449"/></object></c><c type="1"><object id="486"><pos x="-0.75" y="14.25"/><in1 component_id="420"/></object></c></components_bridge><groups/></group></microprocessor_definition><vp x="-1" y="1" z="1"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c></components></body><body unique_id="2111"><components><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16"/></o></c><c d="gate_pid_controller"><o r="1,0,0,0,1,0,0,0,1" bc="969696" ac="969696" sc="4" timer_scalar_1="0.183" timer_scalar_2="0.183"><vp x="16" y="1"/><logic_slots><slot editor_connected="1"/><slot/><slot editor_connected="1"/><slot editor_connected="1"/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots><property_output_float_val text="0"/><min_threshold text="0"/><max_threshold text="0"/><pid_controller_ki text="1" value="1"/><pid_controller_kp text="1" value="1"/><pid_controller_kd text="1" value="1"/><pid_controller_max_error text="0"/><exp text="2" value="2"/><min_lever_value text="-1" value="-1"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="-1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="-2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="-3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="-4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="-1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="-1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="-2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="-2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="-3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="-3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="-4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="-4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="5"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="1"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="2"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="3"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="4"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="6"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="6"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="1"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="2"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="3"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="4"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="6"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="13" z="10"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="14" z="10"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="10"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="7"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="8"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="9"/></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="16" z="10"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="9"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="19" z="10"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="9"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="18" z="10"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="7"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="8"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="9"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="10"/></o></c><c d="1x1_jet_turbine"><o r="-1,0,0,0,0,-1,0,-1,0" sc="6"><vp x="16" y="1" z="6"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="1x1_jet_compressor"><o r="1,0,0,0,0,1,0,-1,0" sc="10"><vp x="16" y="1" z="8"/><logic_slots><slot editor_connected="1"/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="1x1_jet_intake"><o r="1,0,0,0,0,1,0,-1,0" sc="6"><vp x="16" y="1" z="10"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="15" z="5"/></o></c><c t="1"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp x="17" z="5"/></o></c><c d="button_throttle_lever"><o r="1,0,0,0,1,0,0,0,1" sc="8" hold_duration="1" sensitivity="0.25"><vp x="14" y="1" z="5"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="250" value="250"/><starting_lever_value text="0"/></o></c><c d="button_toggle"><o r="1,0,0,0,1,0,0,0,1" sc="5" hold_duration="1"><vp x="13" y="1" z="5"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="1x1_jet_combustion_chamber"><o r="1,0,0,0,0,1,0,-1,0" sc="6"><vp x="16" y="1" z="7"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="torque_crank"><o r="1,0,0,0,1,0,0,0,1" sc="6" gear_ratio_2="1"><vp x="19" y="1" z="8"/><logic_slots><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="modular_engine_gearbox_1x1"><o r="1,0,0,0,1,0,0,0,1" sc="6" gear_ratio_2="1"><vp x="19" y="1" z="7"/><logic_slots><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="modular_engine_gearbox_1x1"><o r="1,0,0,0,1,0,0,0,1" sc="6" gear_ratio_2="7"><vp x="16" y="2" z="6"/><logic_slots><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="button_push"><o r="1,0,0,0,1,0,0,0,1" sc="5" hold_duration="1"><vp x="13" y="1" z="9"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="button_toggle"><o r="1,0,0,0,1,0,0,0,1" sc="5" hold_duration="1"><vp x="13" y="1" z="6"/><logic_slots><slot/><slot/><slot/><slot/><slot/></logic_slots><min_lever_value text="0"/><max_lever_value text="1" value="1"/><starting_lever_value text="0"/></o></c><c d="1x1_jet_duct_90"><o r="1,0,0,0,-1,0,0,0,-1" sc="6"><vp x="16" y="1" z="2"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="1x1_jet_exhaust"><o r="0,0,1,0,1,0,-1,0,0" sc="6"><vp x="16" y="2" z="2"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="1x1_jet_duct_straight"><o r="1,0,0,0,0,-1,0,1,0" sc="6"><vp x="16" y="1" z="5"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="1x1_jet_duct_straight"><o r="1,0,0,0,0,-1,0,1,0" sc="6"><vp x="16" y="1" z="4"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="1x1_jet_duct_straight"><o r="1,0,0,0,0,-1,0,1,0" sc="6"><vp x="16" y="1" z="3"/><logic_slots><slot/><slot/><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="modular_engine_gearbox_1x1"><o r="1,0,0,0,1,0,0,0,1" sc="6" gear_ratio_2="7"><vp x="16" y="3" z="6"/><logic_slots><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="torque_crank"><o r="1,0,0,0,1,0,0,0,1" sc="6" gear_ratio_2="1"><vp x="16" y="7" z="6"/><logic_slots><slot/><slot/><slot/><slot/></logic_slots></o></c><c d="modular_engine_clutch_3x3"><o r="-1,0,0,0,-1,0,0,0,1" sc="2"><vp x="16" y="4" z="6"/><logic_slots><slot/></logic_slots></o></c><c d="modular_engine_flywheel_3x3"><o r="1,0,0,0,1,0,0,0,1" sc="2"><vp x="16" y="5" z="6"/><logic_slots><slot/></logic_slots></o></c><c d="modular_engine_clutch_3x3"><o r="1,0,0,0,1,0,0,0,1" sc="2"><vp x="16" y="6" z="6"/><logic_slots><slot/></logic_slots></o></c></components></body></bodies><logic_node_links><logic_node_link><voxel_pos_0 y="4"/><voxel_pos_1 y="5"/></logic_node_link><logic_node_link><voxel_pos_0 y="4"/><voxel_pos_1 y="1" z="8"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 y="1" z="8"/><voxel_pos_1 y="1" z="4"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 y="1" z="5"/><voxel_pos_1 x="-1" y="1" z="5"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="5" y="1" z="9"/><voxel_pos_1 x="7" y="1" z="9"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="5" y="1" z="9"/><voxel_pos_1 x="-7" y="1" z="-9"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="-1" y="2" z="-3"/><voxel_pos_1 x="5" y="1" z="8"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="-1" y="2" z="-3"/><voxel_pos_1 x="-7" y="1" z="9"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="-1" y="2" z="-3"/><voxel_pos_1 x="7" y="1" z="-9"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="1" y="2" z="-3"/><voxel_pos_1 x="5" z="9"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="1" y="2" z="-3"/><voxel_pos_1 x="-5" z="9"/></logic_node_link><logic_node_link><voxel_pos_0 y="3" z="-2"/><voxel_pos_1 x="6" z="-9"/></logic_node_link><logic_node_link><voxel_pos_0 y="3" z="-2"/><voxel_pos_1 x="-6" z="-9"/></logic_node_link><logic_node_link><voxel_pos_0 y="3" z="-2"/><voxel_pos_1 x="-6" z="9"/></logic_node_link><logic_node_link><voxel_pos_0 y="3" z="-2"/><voxel_pos_1 x="6" z="9"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="1" y="2" z="-3"/><voxel_pos_1 x="5" z="-9"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="1" y="2" z="-3"/><voxel_pos_1 x="-5" z="-9"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 y="5" z="8"/><voxel_pos_1 x="-2" y="5" z="8"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 y="1" z="6"/><voxel_pos_1 x="4" y="2" z="4"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="4" y="2" z="4"/><voxel_pos_1 x="-1" y="1"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 y="1" z="8"/><voxel_pos_1 x="2" y="5" z="8"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="6" y="1" z="4"/><voxel_pos_1 x="5" y="2" z="4"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="6" y="1" z="3"/><voxel_pos_1 x="5" y="2" z="3"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="6" y="1" z="2"/><voxel_pos_1 x="5" y="2" z="2"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="6" y="1" z="1"/><voxel_pos_1 x="5" y="2" z="1"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="5" y="2" z="1"/><voxel_pos_1 x="3" y="1" z="1"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="4" y="2" z="3"/><voxel_pos_1 x="2" y="1" z="3"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="5" y="2" z="2"/><voxel_pos_1 x="3" y="1" z="2"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="4" y="2" z="2"/><voxel_pos_1 x="2" y="1" z="2"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="5" y="2" z="3"/><voxel_pos_1 x="3" y="1" z="3"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="5" y="2" z="4"/><voxel_pos_1 x="3" y="1" z="4"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="4" y="2" z="4"/><voxel_pos_1 x="2" y="1" z="4"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="2" y="1" z="1"/><voxel_pos_1 x="4" y="1" z="1"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 y="5"/><voxel_pos_1 x="1" y="1" z="1"/></logic_node_link><logic_node_link type="6"><voxel_pos_0 x="1" y="1" z="2"/><voxel_pos_1 y="5"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 y="5" z="8"/><voxel_pos_1 x="-1" y="1" z="2"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 y="1" z="2"/><voxel_pos_1 y="6"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 y="1" z="5"/><voxel_pos_1 x="-1" y="1" z="1"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="2" y="1" z="1"/><voxel_pos_1 y="1" z="1"/></logic_node_link><logic_node_link type="5"><voxel_pos_0 x="1" y="1" z="3"/><voxel_pos_1 x="2" y="1"/></logic_node_link><logic_node_link><voxel_pos_0 y="1" z="3"/><voxel_pos_1 x="1" y="1"/></logic_node_link><logic_node_link><voxel_pos_0 x="13" y="1" z="5"/><voxel_pos_1 x="16" y="1"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="14" y="1" z="5"/><voxel_pos_1 x="17" y="1" z="1"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="16" y="1" z="8"/><voxel_pos_1 x="16" y="1" z="1"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="17" y="1"/><voxel_pos_1 x="16" y="1" z="7"/></logic_node_link><logic_node_link><voxel_pos_0 x="13" y="1" z="6"/><voxel_pos_1 x="16" y="2" z="6"/></logic_node_link><logic_node_link><voxel_pos_0 x="13" y="1" z="9"/><voxel_pos_1 x="16" y="1" z="9"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="14" y="1" z="5"/><voxel_pos_1 x="16" y="4" z="6"/></logic_node_link><logic_node_link type="1"><voxel_pos_0 x="14" y="1" z="5"/><voxel_pos_1 x="16" y="6" z="6"/></logic_node_link><logic_node_link><voxel_pos_0 x="13" y="1" z="6"/><voxel_pos_1 x="16" y="3" z="6"/></logic_node_link></logic_node_links></vehicle>

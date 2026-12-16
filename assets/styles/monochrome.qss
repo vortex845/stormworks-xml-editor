@@ -1,0 +1,145 @@
+/* Чёрно-белая тема подключается после main.qss. */
+#windowBackground, #windowBackground[editMode="true"] {
+    background-color: #FFFFFF;
+    border-image: url(assets/images/background2.png) 0 0 0 0 stretch stretch;
+}
+#workspace { background-color: #FFFFFF; }
+#navigationBar, #homeTab #startPanel, #homeTab #shortcutsPanel {
+    background-color: #F7F7F7;
+    border: 1px solid #DDDDDD;
+}
+#titleBar QLabel, #homeTab QLabel, #homeTab QLabel#homeIntro,
+#infoPanel QLabel, #editTab QLabel {
+    color: #111111;
+}
+#homeTab QLabel[role="keyBadge"], #homeTab QLabel#savePath {
+    background-color: #FFFFFF;
+    border-color: #D4D4D4;
+}
+QPushButton#btnHomeOpen, QPushButton#btnOpenFolder {
+    qproperty-icon: url(assets/icons/folder-mono.svg);
+}
+#homeTab QLabel[role="stepNumber"], #homeTab QPushButton#btnHomeOpen,
+QPushButton#btnSaveMatrix {
+    background-color: #111111;
+    color: #FFFFFF;
+}
+#homeTab QPushButton#btnHomeOpen:hover, QPushButton#btnSaveMatrix:hover {
+    background-color: #383838;
+    color: #FFFFFF;
+}
+#homeTab QPushButton#btnHomeOpen:pressed, QPushButton#btnSaveMatrix:pressed { background-color: #000000; }
+
+/* Редактор */
+#editTab QPushButton#btnFilter {
+    image: url(assets/icons/filter-mono.svg);
+    border: none;
+    border-top-right-radius: 8px;
+    padding: 0;
+}
+#editTab QLineEdit, #editTab QListWidget, #editTab QPushButton#btnFilter,
+QLabel#coordinateXLabel, QLabel#coordinateYLabel, QLabel#coordinateZLabel,
+QLabel#wheelSizeLabel, QLabel#wheelStiffnessLabel, QLabel#wheelDampingLabel {
+    background-color: #F1F1F1;
+    color: #111111;
+    selection-background-color: #222222;
+    selection-color: #FFFFFF;
+}
+#editTab QLineEdit#vehicleSearchEdit, #editTab QLineEdit#objectSearchEdit,
+#visTab QLineEdit#visSearch, #codeTab QLineEdit#codeSearch {
+    placeholder-text-color: #707070;
+}
+#editTab QLineEdit:disabled { background-color: #F8F8F8; color: #777777; }
+#editTab QLineEdit[invalid="true"] { border: 2px dashed #000000; }
+QFrame#folderDivider, QFrame#propertiesDivider { background: #BBBBBB; }
+#editTab QListWidget QScrollBar::handle:vertical { background: #444444; }
+#editTab QListWidget::item:hover, #editTab QPushButton#btnFilter:hover {
+    background-color: #E0E0E0;
+    color: #111111;
+}
+#editTab QListWidget::item:selected {
+    background-color: #222222;
+    color: #FFFFFF;
+}
+
+/* Справка и сообщения */
+#infoPanel {
+    background-color: #FFFFFF;
+    color: #111111;
+    border-color: #BBBBBB;
+    selection-background-color: #222222;
+    selection-color: #FFFFFF;
+}
+QWidget#settingsOverlay { background-color: rgba(0, 0, 0, 90); }
+QToolTip { background-color: #FFFFFF; color: #000000; border-color: #333333; }
+#homeTab QPushButton, QPushButton#btnOpenFolder, QPushButton#btnClearFolder, QPushButton#btnRestoreBackup {
+    background-color: #EAEAEA;
+    color: #111111;
+    border-color: #CCCCCC;
+}
+#homeTab QPushButton:hover, QPushButton#btnOpenFolder:hover, QPushButton#btnClearFolder:hover:enabled,
+QPushButton#btnRestoreBackup:hover {
+    background-color: #DCDCDC;
+    border-color: #999999;
+}
+#homeTab QPushButton:pressed, QPushButton#btnOpenFolder:pressed, QPushButton#btnClearFolder:pressed:enabled,
+QPushButton#btnRestoreBackup:pressed, #editTab QPushButton#btnFilter:pressed {
+    background-color: #CCCCCC;
+    border-color: #666666;
+}
+
+#navigationBar QPushButton:hover { background-color: #E8E8E8; }
+#navigationBar QPushButton:pressed { background-color: #DADADA; }
+#editTab QLabel#folderPathLabel {
+    border-color: #AAAAAA;
+    background: #FAFAFA;
+}
+#editTab QLabel#folderPathLabel[empty="true"] {
+    background-color: #F5F5F5;
+    color: #222222;
+    border-color: #888888;
+}
+
+/* Предпросмотр матрицы */
+#visTab QLabel, #visTab QPushButton, #visTab QLabel#visOriginal,
+#visTab QLabel#visAxisX, #visTab QLabel#visAxisY, #visTab QLabel#visAxisZ { color: #111111; }
+#visViewport { background: #FAFAFA; border-color: #DDDDDD; }
+#visDivider, #visMatrixDivider { background: #D4D4D4; }
+#visTab QLabel#visLegendLine { border-color: #666666; }
+#visTab QLabel[role="number"], #visTab QLabel[role="scaleValue"] { background: #F1F1F1; }
+#visTab QLabel[role="factor"], #visTab QLabel#visBadge { background: #DEDEDE; color: #111111; }
+#visTab QLabel[activeCell="true"] { border-color: #333333; background: #DEDEDE; color: #111111; }
+#visSliderScroll QScrollBar:vertical { background: #EEEEEE; }
+#visSliderScroll QScrollBar::handle:vertical { background: #777777; }
+#visSliderScroll QScrollBar::handle:vertical:hover { background: #333333; }
+#visSliderContent QToolButton { background: #E6E6E6; color: #111111; }
+#visSliderContent QToolButton:hover { background: #D1D1D1; color: #111111; }
+#visSliderContent QToolButton:pressed { background: #111111; color: white; }
+#visTab QSlider::groove:horizontal { background: #DEDEDE; }
+#visTab QSlider::handle:horizontal { background: white; border-color: #111111; }
+#visTab QSlider::sub-page:horizontal { background: #444444; }
+#visTab QSlider[activeSlider="true"]::groove:horizontal { background: #AEAEAE; }
+#visTab QSlider[activeSlider="true"]::sub-page:horizontal { background: #111111; }
+#visTab QSlider[activeSlider="true"]::handle:horizontal {
+    background: #111111;
+    border-color: #111111;
+}
+#visTab QPushButton { background: #EAEAEA; }
+#visTab QPushButton#btnVisRestore { background: #111111; color: white; }
+#visTab QPushButton#btnVisRestore:hover { background: #333333; }
+#visTab QPushButton#btnVisRestore:pressed { background: #000000; }
+
+#visTab QLineEdit#visSearch, #visTab QListView#visObjects {
+    color: #111111;
+    background: #FAFAFA;
+    border-color: #DDDDDD;
+}
+#visTab QLineEdit#visSearch:focus { border-color: #111111; }
+#visTab QListView#visObjects::item:hover { background: #EEEEEE; }
+#visTab QListView#visObjects::item:selected { background: #DCDCDC; color: #111111; }
+#visObjects QScrollBar::handle:vertical { background: #777777; }
+#visTab QPushButton#btnVisMode:hover { background: #DDDDDD; }
+#visTab QPushButton#btnVisMode:pressed { background: #CCCCCC; }
+#visTab QPushButton#btnVisIsolate { background: #111111; color: white; }
+#visTab QPushButton#btnVisIsolate:hover { background: #333333; }
+#visTab QPushButton#btnVisIsolate:pressed { background: #000000; }

@@ -13,13 +13,14 @@ import datetime
 
 # Импорт пользовательских модулей и окон
 from settingswindow import SettingsWindow
+from filterwindow import FilterWindow
 from locales import TEXTS
-from custom_widgets import ShadowContainer
+from ui_design import MainWindowDesign, resource_path
+from visualization import iter_vehicle_components
 
-# Импорт компонентов PySide6
-from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QFileDialog, QListWidgetItem, QDialog, QMessageBox, QLabel
-from PySide6.QtGui import QDesktopServices, QIcon, QFontDatabase
-from PySide6.QtCore import Qt, QPoint, QUrl, QPropertyAnimation, QEasingCurve, QTimer, QSettings, QTranslator, QLibraryInfo, QSignalBlocker
+from PySide6.QtWidgets import QApplication, QDialog, QListWidgetItem
+from PySide6.QtGui import QIcon
+from PySide6.QtCore import QFileSystemWatcher, QSettings, QSignalBlocker, Qt, QTimer
 
 # Обработчик логов с ротацией по дате
 from logging.handlers import TimedRotatingFileHandler
@@ -31,7 +32,8 @@ from PySide6.QtUiTools import loadUiType
 # Компилируем регулярку один раз на уровне модуля.
 # Подходит любая обычная запись числа, включая экспоненту: 1, -0.5, .5, -4.37E-08.
 # [0-9] вместо \d, потому что \d пропускает и нелатинские цифры, например "１".
-NUMBER_RE = re.compile(r"^[+-]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)([eE][+-]?[0-9]+)?$")
+NUMBER_RE = re.compile(
+    r"^[+-]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)([eE][+-]?[0-9]+)?$")
 
 # Атрибуты параметров колеса (единый список для всех методов)
 WHEEL_ATTRS = ("wheel_size", "stiffness_factor", "damping_factor")
@@ -116,11 +118,13 @@ def patch_attributes(data, changes):
                 continue
             quoted = '"' + escape(value, {'"': "&quot;"}) + '"'
             if name in spans:
-                edits.append((*spans[name][1], quoted.encode("ascii", "xmlcharrefreplace")))
+                edits.append(
+                    (*spans[name][1], quoted.encode("ascii", "xmlcharrefreplace")))
             else:
                 new_attribute = f" {name}={quoted}"
                 edits.append(
-                    (position, position, new_attribute.encode("ascii", "xmlcharrefreplace"))
+                    (position, position, new_attribute.encode(
+                        "ascii", "xmlcharrefreplace"))
                 )
 
         for start, end, text in sorted(edits, key=lambda edit: edit[0], reverse=True):
@@ -129,37 +133,36 @@ def patch_attributes(data, changes):
     return data
 
 
-# Роль элемента списка, в которой лежит ключ перевода служебной строки,
-# например "(объекты не найдены)". По нему строка переводится при смене языка.
-PLACEHOLDER_ROLE = Qt.UserRole + 1
-
-
-def resource_path(relative_path):
-    """Возвращает абсолютный путь к ресурсу (работает в PyInstaller и при запуске из скрипта)."""
-    try:
-        base_path = sys._MEIPASS
-    except Exception:
-        base_path = os.path.abspath(".")
-    return os.path.join(base_path, relative_path)
-
+Ui_MainWindow, _ = loadUiType(resource_path("form.ui"))
 
 # Слова перед номером версии: "boat v2", "tank mk3"
 VERSION_WORDS = frozenset((
-    "v", "ver", "version", "mk", "mark", "rev", "в", "версия",
+    "v", "ver", "version", "mk", "mark", "rev"
 ))
 
-# Пометки в конце названия, которые не делают постройку другой. Первая строка -
-# то, что добавляет к имени копии Windows на языках приложения.
+# Пометки в конце названия, которые можно выбрать в окне фильтра.
 VERSION_MARKS = frozenset((
-    "copy", "копия", "kopie", "copia", "copie", "コピー", "副本", "複製", "複本",
-    "old", "new", "final", "backup", "test", "wip", "fixed", "alpha", "beta",
-    "старый", "старая", "старое", "новый", "новая", "новое", "финал", "тест",
-    "save"
+    "copy", "old", "new", "final", "backup", "test", "wip", "fixed", "alpha", "beta", "save"
 ))
 
 
-def base_vehicle_name(file_name):
+# Переводы учитываем только при проверке пометки или слова перед номером.
+# Один флажок управляет всеми написаниями, независимо от языка интерфейса.
+FILTER_WORD_ALIASES = {
+    "копия": "copy", "kopie": "copy", "copia": "copy", "copie": "copy",
+    "コピー": "copy", "副本": "copy", "複製": "copy", "複本": "copy",
+    "в": "v", "версия": "version",
+}
+
+
+def is_filter_word(word, selected):
+    return word in selected or FILTER_WORD_ALIASES.get(word) in selected
+
+
+def base_vehicle_name(file_name, marks=VERSION_MARKS, version_words=VERSION_WORDS):
     """Возвращает название постройки без версии, номера и пометок вроде "copy".
+
+    marks и version_words - пометки и слова версии, которые выбраны в фильтре.
 
     Две постройки похожи, если эти названия совпали. Сходство строк (difflib)
     не подходит: у "fire truck" и "dump truck" оно выше, чем у файла и его копии.
@@ -172,7 +175,7 @@ def base_vehicle_name(file_name):
     words = re.findall(r"[^\W\d_]+|\d+", name)
 
     while len(words) > 1:
-        if words[-1] in VERSION_MARKS:
+        if is_filter_word(words[-1], marks):
             words.pop()
             continue
 
@@ -184,7 +187,7 @@ def base_vehicle_name(file_name):
         if not numbers:
             break
 
-        if start > 1 and words[start - 1] in VERSION_WORDS:
+        if start > 1 and is_filter_word(words[start - 1], version_words):
             words = words[:start - 1]
             continue
 
@@ -217,6 +220,16 @@ def list_files(folder_path, name_pattern):
         if re.search(name_pattern, name, flags=re.IGNORECASE)
     ]
     return [path for path in paths if os.path.isfile(path)]
+
+
+def read_words_setting(app_settings, key, allowed):
+    """Читает выбранные слова фильтра. Если их ещё не сохраняли, выбраны все."""
+    value = app_settings.value(key)
+    if value is None:
+        return frozenset(allowed)
+    if isinstance(value, (list, tuple)):
+        value = "|".join(value)
+    return frozenset(word for word in str(value).split("|") if word in allowed)
 
 
 def read_int_setting(app_settings, key, default, minimum, maximum):
@@ -278,8 +291,6 @@ def setup_logging(retention_weeks=1):
     handler.setFormatter(formatter)
     logger.addHandler(handler)
 
-    logging.info("Application is running")
-
     # Удаляем устаревшие файлы логов независимо от того, в какой день
     # они были созданы (приложение использует отдельное имя файла на день).
     cutoff_timestamp = datetime.datetime.now().timestamp() - retention_days * 86400
@@ -291,163 +302,70 @@ def setup_logging(retention_weeks=1):
             logging.warning(f"Failed to delete old log {file_path}: {e}")
 
 
-Ui_MainWindow, _ = loadUiType(resource_path("form.ui"))
-
-
-class MainWindow(QMainWindow, Ui_MainWindow):
+class MainWindow(MainWindowDesign, Ui_MainWindow):
     def __init__(self, parent=None, app_settings=None):
         super().__init__(parent)
-        self.app_settings = app_settings or QSettings("Vortex845", "StormworksXMLEditor")
-
-        QFontDatabase.addApplicationFont(resource_path("assets/fonts/Inter_18pt-Regular.ttf"))
-        QFontDatabase.addApplicationFont(resource_path("assets/fonts/Inter_18pt-SemiBold.ttf"))
+        self.app_settings = app_settings or QSettings(
+            "Vortex845", "StormworksXMLEditor")
 
         self.load_settings()
-        self.qt_translator = QTranslator(self)  # надписи самого Qt
 
         self.current_data = None  # содержимое выбранного файла, байты
+        self.preview_only = False
         self.current_tree = None
         self.current_object_element = None
+        self._component_positions = None
         self.wheel_elements = []  # элементы, в которых лежат параметры колеса
         self.loaded_values = {}  # поле -> (текст в поле, значение в файле)
         self.current_file_path = None
         self.current_folder_path = None
 
-        self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setWindowFlag(Qt.FramelessWindowHint)
+        # Отслеживаем и замену XML через временный файл, и запись по месту.
+        self._file_watcher = QFileSystemWatcher(self)
+        self._reload_timer = QTimer(self)
+        self._reload_timer.setSingleShot(True)
+        self._reload_timer.timeout.connect(self._sync_selected_file)
+        self._file_watcher.fileChanged.connect(self._schedule_reload)
+        self._file_watcher.directoryChanged.connect(self._schedule_reload)
+        self._deferred_revision = None
+        self._reload_retries = 0
 
         self.setupUi(self)
-
-        # === Общие коллекции полей ===
-        self.matrix_edits = [
-            self.lineEditM1, self.lineEditM2, self.lineEditM3,
-            self.lineEditM4, self.lineEditM5, self.lineEditM6,
-            self.lineEditM7, self.lineEditM8, self.lineEditM9
-        ]
-        self.add_edits = [self.lineEditAdd1, self.lineEditAdd2, self.lineEditAdd3]
-        self.add_labels = [self.labelAdd1, self.labelAdd2, self.labelAdd3]
-        for label, edit in zip(self.add_labels, self.add_edits):
-            label.hide()
-            edit.hide()
-        # Отметка об ошибке снимается, как только поле исправляют
-        for edit in self.matrix_edits + self.add_edits:
-            edit.textChanged.connect(lambda _text, e=edit: self._mark_invalid(e, False))
-
-        # === ОСТАЛЬНОЙ КОД ===
-        self.overlay = QWidget(self.contentWidget)
-        self.overlay.setObjectName("overlay")
-        self.overlay.setAttribute(Qt.WA_StyledBackground, True)
-        self.overlay.setGeometry(0, 0, self.width(), self.height() - 85)
-        self.overlay.setStyleSheet("""
-            QWidget#overlay {
-                background-color: rgba(0, 0, 0, 150);
-                margin: 8px;
-                border-radius: 16px;
-            }
-        """)
-        self.overlay.hide()
-        self.overlay.raise_()
-        self.overlay.mousePressEvent = self.overlay_clicked
-
-        self.setFixedSize(1024, 720)
-        self.move(100, 100)
-
-        self.panelContainer = ShadowContainer(self.infoPanel, self.centralwidget)
-        self.panelContainer.setGeometry(1000, 1000, 300, 400)
-        self.panelContainer.raise_()
-        self.infoPanel_x = 1024
-
-        self.settingsOverlay = QWidget(self.centralwidget)
-        self.settingsOverlay.setObjectName("settingsOverlay")
-        self.settingsOverlay.setAttribute(Qt.WA_StyledBackground, True)
-        self.settingsOverlay.hide()
-
-        # Уведомление об успешном действии, само исчезает через 4 секунды
-        self.statusToast = QLabel(self.centralwidget)
-        self.statusToast.setObjectName("statusToast")
-        self.statusToast.setAttribute(Qt.WA_TransparentForMouseEvents, True)
-        self.statusToast.hide()
-        self._toast_timer = QTimer(self)
-        self._toast_timer.setSingleShot(True)
-        self._toast_timer.setInterval(4000)
-        self._toast_timer.timeout.connect(self.statusToast.hide)
-
-        self.filterPanel.hide()
-        self.btnFilter.clicked.connect(self.toggle_filter_panel)
-
-        self.tabWidget.tabBar().hide()
-
-        self.filterOverlay = QWidget(self.editTab)
-        self.filterOverlay.setObjectName("filterOverlay")
-        self.filterOverlay.setAttribute(Qt.WA_StyledBackground, True)
-        self.filterOverlay.setGeometry(self.editTab.rect())
-        self.filterOverlay.setStyleSheet("background-color: transparent;")
-        self.filterOverlay.hide()
-        self.filterOverlay.mousePressEvent = self.filter_overlay_clicked
-        self.filterOverlay.setAttribute(Qt.WA_TransparentForMouseEvents, True)
-
-        self.listWidget.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.listWidget_2.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.listWidget.setTextElideMode(Qt.ElideRight)
-        self.listWidget_2.setTextElideMode(Qt.ElideRight)
-
-        self.anim = QPropertyAnimation(self.panelContainer, b"pos")
-        self.anim.setDuration(300)
-        self.anim.setEasingCurve(QEasingCurve.InOutQuad)
-
-        self._drag_pos = QPoint()
+        self.setup_design()
+        for edit in self.matrix_edits + self.wheel_edits:
+            edit.textEdited.connect(self._resume_deferred_reload)
 
         # === Debounce для фильтров поиска ===
         self._file_filter_timer = QTimer(self)
         self._file_filter_timer.setSingleShot(True)
         self._file_filter_timer.setInterval(200)
         self._file_filter_timer.timeout.connect(self.filter_files)
-        self.searchFile.textChanged.connect(lambda: self._file_filter_timer.start())
+        self.vehicleSearchEdit.textChanged.connect(
+            lambda: self._file_filter_timer.start())
 
         self._object_filter_timer = QTimer(self)
         self._object_filter_timer.setSingleShot(True)
         self._object_filter_timer.setInterval(200)
         self._object_filter_timer.timeout.connect(
-            lambda: self.filter_objects(self.searchObject.text())
+            lambda: self.filter_objects(self.objectSearchEdit.text())
         )
-        self.searchObject.textChanged.connect(lambda: self._object_filter_timer.start())
+        self.objectSearchEdit.textChanged.connect(
+            lambda: self._object_filter_timer.start())
 
-        self.btnInfo.clicked.connect(self.toggle_btnInfo)
-        self.btnClose.clicked.connect(self.close)
-        self.btnMinimize.clicked.connect(self.showMinimized)
+        self.btnFilter.clicked.connect(self.open_filter_settings)
         self.btnOpenFolder.clicked.connect(self.open_folder_and_load_xml)
-        self.btnHome.clicked.connect(lambda: self.tabWidget.setCurrentWidget(self.homeTab))
-        self.btnEdit.clicked.connect(lambda: self.tabWidget.setCurrentWidget(self.editTab))
+        self.btnClearFolder.clicked.connect(self.clear_folder_selection)
         self.btnSettings.clicked.connect(self.open_settings)
         self.btnSaveMatrix.clicked.connect(self.save_matrix_changes)
-        # Кнопка становится доступной только после выбора объекта
-        self.btnSaveMatrix.setEnabled(False)
         self.btnRestoreBackup.clicked.connect(self.restore_backup)
-
-        self.fileCount.setText(TEXTS[self.current_lang]["file_count"].format(0))
 
         # itemClicked не срабатывает при выборе с клавиатуры, поэтому следим
         # и за выделением: сохраняться должен тот объект, который выделен.
-        self.listWidget.itemClicked.connect(self.on_file_selected)
-        self.listWidget.itemSelectionChanged.connect(self.on_file_selection_changed)
-        self.listWidget_2.itemSelectionChanged.connect(self.on_object_selection_changed)
-
-        self.tabWidget.currentChanged.connect(self.on_tab_changed)
-
-        self.chkRemoveSimilar.toggled.connect(self.filter_files)
-
-        self.titleBar.mousePressEvent = self.titleBar_mouse_press
-        self.titleBar.mouseMoveEvent = self.titleBar_mouse_move
-
-        self.infoLabel_4.setOpenExternalLinks(True)
-
-        self.rightContainer.setProperty("editMode", "false")
-
-        qss_path = resource_path("assets/styles/main.qss")
-        with open(qss_path, "r", encoding="utf-8") as f:
-            self.setStyleSheet(f.read())
-
-        self.apply_background_style()
+        self.vehicleList.itemClicked.connect(self.on_file_selected)
+        self.vehicleList.itemSelectionChanged.connect(
+            self.on_file_selection_changed)
+        self.objectList.itemSelectionChanged.connect(
+            self.on_object_selection_changed)
 
         # Применяем язык при старте (чтобы подписи полей сразу получили локализованный текст)
         self.apply_language()
@@ -458,52 +376,60 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.current_lang = saved_lang if saved_lang in TEXTS else "en"
 
         saved_bg = self.app_settings.value("background", "gradient")
-        self.current_bg = saved_bg if saved_bg in ("gradient", "white") else "gradient"
+        self.current_bg = saved_bg if saved_bg in (
+            "gradient", "white") else "gradient"
 
         # Храним как 0 или 1: логические значения QSettings возвращает строкой
         # "false", а непустая строка в Python считается истиной.
         self.autosave_enabled = bool(
             read_int_setting(self.app_settings, "autosave_enabled", 1, 0, 1)
         )
-        self.backup_count = read_int_setting(self.app_settings, "backup_count", 3, 3, 10)
+        self.backup_count = read_int_setting(
+            self.app_settings, "backup_count", 3, 3, 10)
         self.log_retention_weeks = read_int_setting(
             self.app_settings, "log_retention_weeks", 1, 1, 4
         )
+
+        # Фильтр похожих построек
+        self.hide_similar = bool(
+            read_int_setting(self.app_settings, "hide_similar", 0, 0, 1))
+        self.filter_marks = read_words_setting(
+            self.app_settings, "filter_marks", VERSION_MARKS)
+        self.filter_version_words = read_words_setting(
+            self.app_settings, "filter_version_words", VERSION_WORDS)
 
     def store_settings(self):
         """Сохраняет настройки для следующего запуска."""
         self.app_settings.setValue("language", self.current_lang)
         self.app_settings.setValue("background", self.current_bg)
-        self.app_settings.setValue("autosave_enabled", int(self.autosave_enabled))
+        self.app_settings.setValue(
+            "autosave_enabled", int(self.autosave_enabled))
         self.app_settings.setValue("backup_count", self.backup_count)
-        self.app_settings.setValue("log_retention_weeks", self.log_retention_weeks)
+        self.app_settings.setValue(
+            "log_retention_weeks", self.log_retention_weeks)
+        self.app_settings.setValue("hide_similar", int(self.hide_similar))
+        # Слова храним одной строкой: пустой список QSettings не отличает
+        # от отсутствующего значения
+        self.app_settings.setValue(
+            "filter_marks", "|".join(sorted(self.filter_marks)))
+        self.app_settings.setValue(
+            "filter_version_words", "|".join(sorted(self.filter_version_words)))
         self.app_settings.sync()
         if self.app_settings.status() != QSettings.NoError:
-            logging.error("Failed to store settings: they will be lost after restart.")
-
-    def apply_background_style(self):
-        """Применяет выбранный стиль фона к rightContainer."""
-        self.rightContainer.setProperty("bgStyle", self.current_bg)
-        self.rightContainer.style().unpolish(self.rightContainer)
-        self.rightContainer.style().polish(self.rightContainer)
+            logging.error(
+                "Failed to store settings: they will be lost after restart.")
 
     def open_settings(self):
         """Открывает окно настроек по центру главного окна."""
-        self.settingsOverlay.setGeometry(self.centralwidget.rect())
-        self.settingsOverlay.show()
-        self.settingsOverlay.raise_()
-
         settings = SettingsWindow(
             self, self.current_lang, self.autosave_enabled, self.current_bg,
             self.backup_count, self.log_retention_weeks,
-            confirm_clear_backups=self._confirm_clear_backups
         )
+        # Очистка выполняется отдельно, выбранные настройки применяем только по «Сохранить».
+        settings.btn_clear_backups.clicked.connect(lambda: self.clear_all_backups(settings))
+        settings.btn_clear_logs.clicked.connect(lambda: self.clear_all_logs(settings))
 
-        center_x = self.geometry().center().x() - settings.width() // 2
-        center_y = self.geometry().center().y() - settings.height() // 2
-        settings.move(center_x, center_y)
-
-        if settings.exec() == QDialog.Accepted:
+        if self._exec_dialog(settings) == QDialog.Accepted:
             new_lang_code = settings.get_selected_lang_code()
             if new_lang_code != self.current_lang:
                 self.current_lang = new_lang_code
@@ -512,16 +438,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.autosave_enabled = settings.chk_autosave.isChecked()
             self.backup_count = settings.get_backup_count()
             new_log_retention_weeks = settings.get_log_retention_weeks()
-            self.log_retention_weeks = max(1, min(4, int(new_log_retention_weeks)))
+            self.log_retention_weeks = max(
+                1, min(4, int(new_log_retention_weeks)))
             # Повторно применяем срок хранения, даже если он не изменился:
             # это также удалит файлы, срок которых уже истёк.
             setup_logging(self.log_retention_weeks)
 
-            if settings.combo_bg.currentIndex() == 1:
-                self.current_bg = "white"
-            else:
-                self.current_bg = "gradient"
-            self.apply_background_style()
+            if settings.combo_bg.currentData() != self.current_bg:
+                self.current_bg = settings.combo_bg.currentData()
+                self.apply_theme()
 
             self.store_settings()
             logging.info(
@@ -531,51 +456,86 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 f"LogRetentionWeeks={self.log_retention_weeks}"
             )
 
-            # Кнопки очистки тоже закрывают окно, поэтому остальные настройки
-            # к этому моменту уже сохранены и не теряются.
-            if settings.clear_backups_requested:
-                self.clear_all_backups()
-            elif settings.clear_logs_requested:
-                self.clear_all_logs()
+        settings.deleteLater()
 
-        self.settingsOverlay.hide()
+    def open_filter_settings(self):
+        """Открывает окно фильтра построек по центру главного окна."""
+        dialog = FilterWindow(
+            self, self.current_lang, self.hide_similar,
+            VERSION_MARKS, VERSION_WORDS,
+            self.filter_marks, self.filter_version_words
+        )
+        if self._exec_dialog(dialog) == QDialog.Accepted:
+            self.hide_similar = dialog.get_hide_similar()
+            self.filter_marks = dialog.get_marks()
+            self.filter_version_words = dialog.get_version_words()
+            self.store_settings()
+            self.filter_files()
+            logging.info(
+                f"Filter saved: HideSimilar={self.hide_similar}, "
+                f"Marks={sorted(self.filter_marks)}, "
+                f"VersionWords={sorted(self.filter_version_words)}"
+            )
 
     def reset_object_selection(self):
         """Забывает выбранный объект, очищает поля и запрещает сохранение."""
         self.current_object_element = None
         self.wheel_elements = []
         self.loaded_values = {}
-        self.btnSaveMatrix.setEnabled(False)
+        self._set_save_enabled(False)
+        self._show_coordinates()
+        self._update_edit_summary()
 
         for le in self.matrix_edits:
             le.clear()
-        for label, edit in zip(self.add_labels, self.add_edits):
+        for edit in self.wheel_edits:
             edit.clear()
             edit.setEnabled(False)
-            label.hide()
-            edit.hide()
 
     def reset_file_selection(self):
         """Забывает выбранный файл вместе с его объектами."""
+        self._reload_timer.stop()
+        paths = self._file_watcher.files() + self._file_watcher.directories()
+        if paths:
+            self._file_watcher.removePaths(paths)
+        self._deferred_revision = None
         self.current_file_path = None
         self.current_data = None
         self.current_tree = None
-        self.listWidget_2.clear()
-        self.searchObject.clear()
+        self._component_positions = None
+        self._set_preview_only(False)
+        self.visualization.clear_file()
+        self.code_editor.refresh()
+        self.objectList.clear()
+        self.objectSearchEdit.clear()
         self.reset_object_selection()
 
     def on_file_selection_changed(self):
         """Реагирует на смену выделения в списке построек."""
+        if self.code_editor.modified:
+            selected = self.vehicleList.selectedItems()
+            if selected and selected[0].data(Qt.UserRole) == self.current_file_path:
+                return
+            if not self.code_editor.confirm_discard():
+                with QSignalBlocker(self.vehicleList):
+                    for row in range(self.vehicleList.count()):
+                        item = self.vehicleList.item(row)
+                        if item.data(Qt.UserRole) == self.current_file_path:
+                            self.vehicleList.setCurrentItem(item)
+                            break
+                return
         self.reset_file_selection()
 
         # При клике мышью файл загрузит itemClicked, второй раз его не читаем
-        selected = self.listWidget.selectedItems()
+        selected = self.vehicleList.selectedItems()
         if selected and QApplication.mouseButtons() == Qt.NoButton:
             self.on_file_selected(selected[0])
 
     def on_object_selection_changed(self):
         """Реагирует на смену выделения в списке объектов."""
-        selected = self.listWidget_2.selectedItems()
+        if self._deferred_revision is not None:
+            self._schedule_reload()
+        selected = self.objectList.selectedItems()
         if selected:
             self.on_object_selected(selected[0])
         else:
@@ -583,6 +543,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def on_file_selected(self, item):
         """Заполняет второй список объектами из выбранного XML-файла."""
+        # После отмены смены файла может прийти запоздалый itemClicked.
+        if self.code_editor.modified:
+            return
         self.reset_file_selection()
 
         file_path = item.data(Qt.UserRole)
@@ -592,98 +555,210 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # Путь запоминаем, даже если файл удалён с диска: его ещё можно
         # восстановить из бэкапа.
         self.current_file_path = file_path
-
+        self._file_watcher.addPath(os.path.dirname(file_path))
+        self._watch_current_file()
         try:
             with open(file_path, "rb") as f:
                 data = f.read()
-            root = ET.fromstring(data)
-            # Нулевые байты в исправном XML бывают только в UTF-16. Точечная
-            # запись (patch_attributes) на неё не рассчитана и испортила бы файл.
-            if b"\0" in data:
-                raise LookupError("UTF-16 is not supported")
-            self.current_data = data
-            self.current_tree = ET.ElementTree(root)
+            root, preview_only = self._parse_for_display(data)
         except Exception as e:
             logging.error(f"Failed to open {file_path}: {e}")
             self._show_open_error(e)
             return
+        self._display_vehicle(data, root, preview_only=preview_only)
 
+    @staticmethod
+    def _parse_vehicle(data):
+        root = ET.fromstring(data)
+        # Точечная запись patch_attributes не поддерживает UTF-16.
+        if b"\0" in data:
+            raise LookupError("UTF-16 is not supported")
+        return root
+
+    def _parse_for_display(self, data):
+        try:
+            return self._parse_vehicle(data), False
+        except ET.ParseError:
+            # В версии 2 есть числовые имена полей трансформаций и каналов value.
+            # Разбираем копию в памяти, не передаём её в механизм записи.
+            if not re.search(rb"""<vehicle\b[^>]*\bdata_version=["']2["']""", data):
+                raise
+            copy, count = re.subn(
+                rb"<(?:(?:initial_)?local_transform|value)\b[^>]*>",
+                lambda m: re.sub(rb"(\s)([0-9]{2})(?=\s*=)", rb"\1m_\2", m[0]),
+                data)
+            if not count:
+                raise
+            return self._parse_vehicle(copy), True
+
+    def _set_preview_only(self, enabled):
+        self.preview_only = enabled
+        for edit in self.matrix_edits + self.wheel_edits:
+            edit.setReadOnly(enabled or self.code_editor.modified)
+        self.btnRestoreBackup.setEnabled(not enabled)
+
+    def _watch_current_file(self):
+        # После os.replace Qt снимает наблюдение за прежним файлом.
+        path = self.current_file_path
+        if path and not self._file_watcher.files() and os.path.isfile(path):
+            self._file_watcher.addPath(path)
+
+    def _schedule_reload(self):
+        if self.current_file_path:
+            self._reload_retries = 0
+            self._reload_timer.start(180)
+
+    def _has_pending_edits(self):
+        return self.code_editor.modified or self._has_field_edits()
+
+    def _has_field_edits(self):
+        return any(edit.text() != shown for edit, (shown, _) in self.loaded_values.items())
+
+    def _resume_deferred_reload(self):
+        if self._deferred_revision is not None and not self._has_pending_edits():
+            self._schedule_reload()
+
+    def _sync_selected_file(self, *, for_save=False):
+        """Возвращает True только если байты на диске совпадают с открытой версией."""
+        path = self.current_file_path
+        if not path:
+            return False
+        if not for_save and QApplication.activeModalWidget():
+            self._reload_timer.start(300)
+            return False
+
+        self._watch_current_file()
+        texts = TEXTS[self.current_lang]
+        try:
+            with open(path, "rb") as source:
+                data = source.read()
+            if data == self.current_data:
+                self._deferred_revision = None
+                return True
+            dirty = self._has_pending_edits()
+            if dirty and not for_save and hash(data) == self._deferred_revision:
+                return False
+            root, preview_only = self._parse_for_display(data)
+        except (OSError, ET.ParseError, LookupError, ValueError) as error:
+            # Игра может ненадолго заблокировать, обнулить или удалить файл.
+            # Оставляем на экране последнюю целую версию до окончания записи.
+            if for_save:
+                self._show_message(texts["save_failed_text"].format(self._error_reason(error))
+                                   + "\n\n" + texts["save_failed_hint"])
+            elif self._reload_retries < 5:
+                self._reload_timer.start(200 * 2 ** self._reload_retries)
+                self._reload_retries += 1
+            else:
+                logging.warning("Cannot refresh %s: %s", path, error)
+            return False
+
+        if dirty and not self._ask(texts["external_change"], texts["reload_file"], texts["tip_reload_file"]):
+            # События от других файлов в папке не должны повторять тот же вопрос.
+            self._deferred_revision = hash(data)
+            return False
+
+        self._deferred_revision = None
+        self._display_vehicle(data, root, preview_only=preview_only)
+        logging.info("Reloaded externally modified file: %s", path)
+        return False
+
+    def _matching_object_row(self, elements):
+        """Ищет прежний объект даже после вставки или перестановки строк игрой."""
+        selected = self.objectList.selectedItems()
+        if not selected:
+            return -1
+        old = selected[0].data(Qt.UserRole)
+        if old is None:
+            return -1
+
+        def key(element):
+            return element.tag, element.get("d", "").strip(), element.get("id")
+
+        def position(element):
+            return self._object_coordinates(element, self.find_matrix_element(element))
+
+        old_key = key(old)
+        rows = [i for i, element in enumerate(elements) if key(element) == old_key]
+        if not rows:
+            return -1
+        old_position = position(old)
+        matches = [i for i in rows if position(elements[i]) == old_position]
+        if len(matches) == 1:
+            return matches[0]
+        # При изменении позиции у объекта с уникальным именем оставляем выбор.
+        if len(rows) == 1 and len(self.objectList.findItems(selected[0].text(), Qt.MatchExactly)) == 1:
+            return rows[0]
+        previous = self.objectList.row(selected[0])
+        return previous if previous in matches else -1
+
+    def _display_vehicle(self, data, root, *, preview_only=False):
+        """Заменяет список и значения полей только после успешного разбора XML."""
         # Матрица именованного объекта лежит во вложенном <o>. Это тот же самый
         # объект, поэтому отдельной строкой такой <o> не показываем.
-        matrix_parts = {
-            id(self.find_matrix_element(el)) for el in root.iter("c") if el.get("d")
-        }
+        matrix_parts = set()
         titles = []
         elements = []
         for tag in ("c", "o"):
             for el in root.iter(tag):
-                if id(el) in matrix_parts and not el.get("d"):
+                title = self._object_title(el, matrix_parts)
+                if title is None:
                     continue
-                title = self._object_title(el)
-                if title is not None:
-                    titles.append(title)
-                    elements.append(el)
+                if tag == "c":
+                    matrix_parts.add(self.find_matrix_element(el))
+                titles.append(title)
+                elements.append(el)
 
+        row = self._matching_object_row(elements)
+        self.current_data = data
+        self.current_tree = ET.ElementTree(root)
+        self._component_positions = None
+        self._set_preview_only(preview_only)
+        with QSignalBlocker(self.objectList):
+            self.objectList.clear()
+        if row < 0:
+            self.reset_object_selection()
         if not titles:
-            self._add_placeholder(self.listWidget_2, "no_objects")
+            self._add_placeholder(self.objectList, "no_objects")
+            self.code_editor.refresh()
+            self.visualization.file_changed()
             return
 
         # В большой постройке десятки тысяч объектов. Добавлять строки по одной
         # в несколько раз дольше, чем все сразу.
-        self.listWidget_2.addItems(titles)
-        with QSignalBlocker(self.listWidget_2.model()):
+        self.objectList.addItems(titles)
+        with QSignalBlocker(self.objectList.model()):
             for i, el in enumerate(elements):
-                self.listWidget_2.item(i).setData(Qt.UserRole, el)
+                self.objectList.item(i).setData(Qt.UserRole, el)
+        if self.objectSearchEdit.text():
+            self.filter_objects(self.objectSearchEdit.text())
+        if row >= 0:
+            self.objectList.setCurrentRow(row)
+        self.code_editor.refresh()
+        self.visualization.file_changed()
 
-    def _object_title(self, element):
-        """Возвращает название для списка объектов или None, если показывать нечего."""
-        name = element.get("d")
-        if name:
+    @staticmethod
+    def _object_title(element, matrix_parts=()):
+        """Возвращает имя самостоятельного объекта или None для служебного элемента."""
+        name = element.get("d", "")
+        if name.strip():
             return name
-        if element.tag != "o" or not element.get("r"):
-            return None
+        if element.tag == "o" and element.get("r") and element not in matrix_parts:
+            return "object"
+        return None
 
-        texts = TEXTS[self.current_lang]
+    @staticmethod
+    def _object_coordinates(element, matrix_element):
+        """Для выбранного объекта отсутствующие координаты считаем нулевыми."""
         vp = element.find("vp")
-        if vp is None:
-            return texts["unnamed_object_no_coords"]
-        return texts["unnamed_object"].format(
-            x=vp.get("x", "0"), y=vp.get("y", "0"), z=vp.get("z", "0")
-        )
-
-    def _add_placeholder(self, list_widget, key):
-        """Добавляет в список служебную строку вместо файлов или объектов."""
-        item = QListWidgetItem(TEXTS[self.current_lang][key])
-        item.setData(PLACEHOLDER_ROLE, key)
-        list_widget.addItem(item)
-
-    def _retranslate_lists(self):
-        """Переводит строки, которые уже показаны в списках."""
-        texts = TEXTS[self.current_lang]
-        for list_widget in (self.listWidget, self.listWidget_2):
-            for i in range(list_widget.count()):
-                item = list_widget.item(i)
-                key = item.data(PLACEHOLDER_ROLE)
-                if key:
-                    item.setText(texts[key])
-
-        for i in range(self.listWidget_2.count()):
-            item = self.listWidget_2.item(i)
-            element = item.data(Qt.UserRole)
-            if element is not None:
-                item.setText(self._object_title(element))
-
-        # Названия изменились, поэтому поиск по ним применяем заново
-        self.filter_objects(self.searchObject.text())
-
-    def _apply_qt_language(self):
-        """Переводит надписи самого Qt, например в окне выбора папки."""
-        QApplication.removeTranslator(self.qt_translator)
-        folder_path = QLibraryInfo.path(QLibraryInfo.TranslationsPath)
-        if self.qt_translator.load(f"qtbase_{self.current_lang}", folder_path):
-            QApplication.installTranslator(self.qt_translator)
-        elif self.current_lang != "en":  # английский встроен в Qt
-            logging.warning(f"Qt translation not found: {self.current_lang}")
+        if vp is None and element.tag == "c":
+            # У одной постройки может быть несколько <o>. Не берём позицию
+            # соседнего объекта, если у выбранного элемента матрицы нет <vp>.
+            if matrix_element is element:
+                matrix_element = element.find("o")
+            if matrix_element is not None:
+                vp = matrix_element.find("vp")
+        attrs = vp.attrib if vp is not None else {}
+        return {axis: attrs.get(axis) or "0" for axis in "xyz"}
 
     def find_matrix_element(self, element):
         """Возвращает элемент, в котором лежит матрица объекта.
@@ -712,16 +787,39 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         return None
 
-    def _remember_loaded_values(self, matrix_values, add_values):
+    def _remember_loaded_values(self, matrix_values, wheel_values):
         """Запоминает значения из файла, чтобы отличать правки пользователя."""
-        edits = self.matrix_edits + self.add_edits
+        edits = self.matrix_edits + self.wheel_edits
         self.loaded_values = {
             edit: (edit.text(), value)
-            for edit, value in zip(edits, matrix_values + add_values)
+            for edit, value in zip(edits, matrix_values + wheel_values)
         }
 
+    def _update_edit_summary(self):
+        selected = self.objectList.selectedItems()
+        if self.current_object_element is None or not selected:
+            self.objectSummaryLabel.clear()
+            self.objectSummaryLabel.setToolTip("")
+            return
+
+        # Edit группирует имена и безымянные объекты, а 3D идёт по XML.
+        # Строим индекс один раз при первом выборе, без создания 3D-модели.
+        if self._component_positions is None:
+            components = list(iter_vehicle_components(self.current_tree.getroot()))
+            self._component_positions = {}
+            for number, (element, obj, body_id) in enumerate(components, 1):
+                position = (number, len(components), body_id)
+                self._component_positions[element] = self._component_positions[obj] = position
+
+        item = selected[0]
+        position = self._component_positions.get(item.data(Qt.UserRole))
+        if position is None:
+            # В упрощённых XML бывают отдельные <o> вне компонентов транспорта.
+            position = (self.objectList.row(item) + 1, self.objectList.count(), "")
+        self._set_object_summary(self.objectSummaryLabel, *position)
+
     def on_object_selected(self, item):
-        """Заполняет 9 LineEdit значениями матрицы и доп. параметрами колеса."""
+        """Показывает координаты, матрицу и параметры колеса выбранного объекта."""
         target = item.data(Qt.UserRole)
         if target is None:
             self.reset_object_selection()
@@ -730,7 +828,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # 1. Ищем матрицу (r). Если её нет в файле, показываем единичную, но
         # запишем, только если пользователь её изменит.
         self.current_object_element = self.find_matrix_element(target)
-        self.btnSaveMatrix.setEnabled(True)
+        self._update_edit_summary()
+        self._show_coordinates(self._object_coordinates(target, self.current_object_element))
+        self._set_save_enabled(True)
         r_str = self.current_object_element.get("r") or "1,0,0,0,1,0,0,0,1"
 
         values = r_str.split(",")
@@ -744,35 +844,27 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.wheel_elements = [
             self.find_attribute_owner(target, attribute) for attribute in WHEEL_ATTRS
         ]
-        add_values = []
-        for edit, label, owner, attribute in zip(
-            self.add_edits, self.add_labels, self.wheel_elements, WHEEL_ATTRS
-        ):
-            if owner is not None:
-                add_values.append(owner.get(attribute))
-                edit.setText(owner.get(attribute))
-                edit.setEnabled(True)
-                label.show()
-                edit.show()
-            else:
-                add_values.append("")
-                edit.clear()
-                edit.setEnabled(False)
-                label.hide()
-                edit.hide()
+        wheel_values = []
+        for edit, owner, attribute in zip(self.wheel_edits, self.wheel_elements, WHEEL_ATTRS):
+            value = owner.get(attribute) if owner is not None else ""
+            wheel_values.append(value)
+            edit.setText(value)
+            edit.setEnabled(owner is not None)
 
-        self._remember_loaded_values(values, add_values)
+        self._remember_loaded_values(values, wheel_values)
 
-        logging.debug("Matrix loaded: %s", [le.text() for le in self.matrix_edits])
-        logging.debug("Wheel params loaded: %s", [le.text() for le in self.add_edits])
+        logging.debug("Matrix loaded: %s", [le.text()
+                      for le in self.matrix_edits])
+        logging.debug("Wheel params loaded: %s", [
+                      le.text() for le in self.wheel_edits])
 
     def filter_files(self, *_):
         """Фильтрует файлы по тексту и опционально скрывает похожие названия."""
-        search_text = self.searchFile.text().lower().strip()
-        remove_similar = self.chkRemoveSimilar.isChecked()
+        search_text = self.vehicleSearchEdit.text().lower().strip()
+        remove_similar = self.hide_similar
 
-        for i in range(self.listWidget.count()):
-            item = self.listWidget.item(i)
+        for i in range(self.vehicleList.count()):
+            item = self.vehicleList.item(i)
             if search_text in item.text().lower():
                 item.setHidden(False)
             else:
@@ -781,11 +873,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if remove_similar:
             # Из каждой группы похожих оставляем первый подходящий под поиск файл
             shown_names = set()
-            for i in range(self.listWidget.count()):
-                item = self.listWidget.item(i)
+            for i in range(self.vehicleList.count()):
+                item = self.vehicleList.item(i)
                 if item.isHidden():
                     continue
-                name = base_vehicle_name(item.text())
+                name = base_vehicle_name(
+                    item.text(), self.filter_marks, self.filter_version_words)
                 if name in shown_names:
                     item.setHidden(True)
                 else:
@@ -794,36 +887,31 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         total_count = 0
         hidden_count = 0
 
-        for i in range(self.listWidget.count()):
-            item = self.listWidget.item(i)
+        for i in range(self.vehicleList.count()):
+            item = self.vehicleList.item(i)
             if item.text() in NO_FILES_TEXTS:
                 continue
             total_count += 1
             if item.isHidden():
                 hidden_count += 1
 
-        if hidden_count > 0:
-            text = TEXTS[self.current_lang]["file_count_filtered"].format(total_count, hidden_count)
-        else:
-            text = TEXTS[self.current_lang]["file_count"].format(total_count)
-
-        self.fileCount.setText(text)
+        self._show_vehicle_count(total_count, hidden_count)
 
     def filter_objects(self, text):
         """Скрывает объекты, не подходящие под поиск."""
         search_text = text.lower().strip()
-        for i in range(self.listWidget_2.count()):
-            item = self.listWidget_2.item(i)
+        for i in range(self.objectList.count()):
+            item = self.objectList.item(i)
             if search_text in item.text().lower():
                 item.setHidden(False)
             else:
                 item.setHidden(True)
 
-    def _validate_and_collect(self, edits, label_prefix, allow_empty=False):
+    def _validate_and_collect(self, edits, allow_empty=False):
         """Проверяет значения QLineEdit. Возвращает список строк и список неверных полей."""
         result = []
         invalid_edits = []
-        for i, le in enumerate(edits, start=1):
+        for le in edits:
             # Поле не трогали: оставляем значение ровно таким, как в файле
             shown_text, file_value = self.loaded_values.get(le, (None, None))
             if le.text() == shown_text:
@@ -838,7 +926,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 raw = "0"
             if not NUMBER_RE.match(raw):
                 logging.error(
-                    f"Save aborted: invalid value in {label_prefix}{i}: '{le.text()}' "
+                    f"Save aborted: invalid value in {le.objectName()}: '{le.text()}' "
                     f"(only numbers allowed)"
                 )
                 self._mark_invalid(le, True)
@@ -849,75 +937,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             result.append(raw.replace(",", "."))
         return result, invalid_edits
 
-    def _mark_invalid(self, edit, invalid):
-        """Выделяет поле с неверным значением или снимает выделение."""
-        value = "true" if invalid else "false"
-        if edit.property("invalid") == value:
-            return
-        edit.setProperty("invalid", value)
-        edit.style().unpolish(edit)
-        edit.style().polish(edit)
-
-    def _show_invalid_fields(self, invalid_edits):
-        """Перечисляет неверные поля и ставит курсор в первое из них."""
-        texts = TEXTS[self.current_lang]
-        names = [
-            texts["field_matrix"].format(i)
-            for i, edit in enumerate(self.matrix_edits, start=1) if edit in invalid_edits
-        ]
-        names += [
-            label.text()
-            for label, edit in zip(self.add_labels, self.add_edits) if edit in invalid_edits
-        ]
-        self._show_message(texts["invalid_values_text"].format("\n".join(names)))
-        invalid_edits[0].setFocus()
-        invalid_edits[0].selectAll()
-
-    def _show_success(self, text):
-        """Показывает короткое уведомление, которое не нужно закрывать."""
-        self.statusToast.setText(text)
-        self.statusToast.adjustSize()
-        x = (self.centralwidget.width() - self.statusToast.width()) // 2
-        self.statusToast.move(x, 20)
-        self.statusToast.show()
-        self.statusToast.raise_()
-        self._toast_timer.start()
-
-    def _create_message_box(self, text, parent=None):
-        """Создаёт окно предупреждения без кнопок."""
-        box = QMessageBox(parent or self)
-        box.setIcon(QMessageBox.Warning)
-        box.setWindowTitle(TEXTS[self.current_lang]["title"])
-        box.setTextFormat(Qt.PlainText)
-        box.setText(text)
-        return box
-
-    def _show_message(self, text, parent=None):
-        """Показывает предупреждение, которое пользователь закрывает сам."""
-        # Прежнее уведомление об успехе рядом с ошибкой сбивало бы с толку
-        self.statusToast.hide()
-        box = self._create_message_box(text, parent)
-        box.addButton(QMessageBox.Ok)
-        box.exec()
-
-    def _ask(self, text, accept_text, parent=None):
-        """Спрашивает согласие. Возвращает True, только если нажата кнопка accept_text."""
-        self.statusToast.hide()
-        box = self._create_message_box(text, parent)
-        btn_accept = box.addButton(accept_text, QMessageBox.AcceptRole)
-        btn_cancel = box.addButton(
-            TEXTS[self.current_lang]["settings_cancel"], QMessageBox.RejectRole
-        )
-        # Enter, Esc и закрытие окна не должны означать согласие
-        box.setDefaultButton(btn_cancel)
-        box.setEscapeButton(btn_cancel)
-        box.exec()
-        return box.clickedButton() == btn_accept
-
     def _show_open_error(self, error):
         """Объясняет, почему выбранная постройка не открылась."""
         texts = TEXTS[self.current_lang]
-        self._add_placeholder(self.listWidget_2, "file_not_opened")
+        self._add_placeholder(self.objectList, "file_not_opened")
 
         # При разборе файла эти исключения означают незнакомую кодировку
         if isinstance(error, (LookupError, ValueError)):
@@ -995,49 +1018,53 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 pass
             raise
 
-        logging.info(f"Backup created in {bak1}; retention limit={self.backup_count}")
+        logging.info(
+            f"Backup created in {bak1}; retention limit={self.backup_count}")
 
     def _confirm_save_without_backup(self, error):
         """Показывает причину сбоя бэкапа и спрашивает, сохранять ли без него."""
         texts = TEXTS[self.current_lang]
         return self._ask(
             texts["backup_failed_text"].format(self._error_reason(error)),
-            texts["backup_failed_save"]
+            texts["backup_failed_save"], texts["tip_save_without_backup"]
         )
 
     def save_matrix_changes(self):
         """Записывает значения матрицы и параметров колеса в XML-элемент."""
         texts = TEXTS[self.current_lang]
 
+        if self.preview_only or self.code_editor.modified:
+            return
         if self.current_object_element is None:
             logging.warning("No object selected")
             return
         if not self.current_file_path or not os.path.exists(self.current_file_path):
             logging.error("Save failed: File not found.")
-            self._show_message(texts["save_failed_text"].format(texts["reason_no_file"]))
+            self._show_message(
+                texts["save_failed_text"].format(texts["reason_no_file"]))
             return
         if self.current_tree is None:
             logging.error("Save failed: XML tree is not loaded.")
             return
 
-        matrix_values, invalid_matrix = self._validate_and_collect(
-            self.matrix_edits, "matrix cell M"
+        matrix_values, invalid_matrix = self._validate_and_collect(self.matrix_edits)
+        wheel_values, invalid_wheel = self._validate_and_collect(
+            self.wheel_edits, allow_empty=True
         )
-        add_values, invalid_add = self._validate_and_collect(
-            self.add_edits, "additional field Add", allow_empty=True
-        )
-        if invalid_matrix or invalid_add:
-            self._show_invalid_fields(invalid_matrix + invalid_add)
+        if invalid_matrix or invalid_wheel:
+            self._show_invalid_fields(invalid_matrix + invalid_wheel)
             return
 
         # 1. Собираем только то, что изменил пользователь
-        changes = []  # (элемент, атрибут, новое значение или None для удаления)
+        # (элемент, атрибут, новое значение или None для удаления)
+        changes = []
         if matrix_values != [self.loaded_values[le][1] for le in self.matrix_edits]:
-            changes.append((self.current_object_element, "r", ",".join(matrix_values)))
+            changes.append((self.current_object_element,
+                           "r", ",".join(matrix_values)))
         for owner, attribute, le, new_value in zip(
-            self.wheel_elements, WHEEL_ATTRS, self.add_edits, add_values
+            self.wheel_elements, WHEEL_ATTRS, self.wheel_edits, wheel_values
         ):
-            if new_value != self.loaded_values[le][1]:
+            if owner is not None and new_value != self.loaded_values[le][1]:
                 changes.append((owner, attribute, new_value or None))
 
         if not changes:
@@ -1046,43 +1073,39 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self._show_success(texts["save_no_changes"])
             return
 
-        # 2. Сохраняем бэкапы
-        if self.autosave_enabled:
-            try:
-                self._create_backup()
-            except Exception as e:
-                logging.error(f"Failed to create backup: {e}")
-                if not self._confirm_save_without_backup(e):
-                    logging.info("Save cancelled: no backup was created.")
-                    return
-                logging.warning("Saving without a backup at the user's request.")
-        else:
-            logging.info("Autosave is disabled. Skipping backup creation.")
-
-        # 3. Сохраняем файл
+        # 2. Подготавливаем новую версию XML
         try:
-            element_numbers = {id(el): i for i, el in enumerate(self.current_tree.iter())}
+            element_numbers = {id(el): i for i, el in enumerate(
+                self.current_tree.iter())}
             numbered_changes = {}
             for element, attribute, value in changes:
                 number = element_numbers[id(element)]
                 numbered_changes.setdefault(number, {})[attribute] = value
 
             new_data = patch_attributes(self.current_data, numbered_changes)
-            replace_file(self.current_file_path, new_data)
-        except Exception as e:
-            logging.error(f"Save error: {e}")
-            message = texts["save_failed_text"].format(self._error_reason(e))
-            self._show_message(message + "\n\n" + texts["save_failed_hint"])
+        except Exception as error:
+            self._show_message(texts["save_failed_text"].format(self._error_reason(error))
+                               + "\n\n" + texts["save_failed_hint"])
+            return
+        if not self._write_selected_xml(new_data):
             return
 
-        # 4. Файл записан, повторяем те же изменения в памяти
+        # 3. Файл записан, повторяем те же изменения в памяти
         self.current_data = new_data
         for element, attribute, value in changes:
             if value is None:
                 element.attrib.pop(attribute, None)
+                # Удалённый параметр остаётся видимым, как и отсутствующий при загрузке.
+                if attribute in WHEEL_ATTRS:
+                    index = WHEEL_ATTRS.index(attribute)
+                    self.wheel_elements[index] = None
+                    self.wheel_edits[index].clear()
+                    self.wheel_edits[index].setEnabled(False)
             else:
                 element.set(attribute, value)
-        self._remember_loaded_values(matrix_values, add_values)
+        self._remember_loaded_values(matrix_values, wheel_values)
+        self.code_editor.refresh()
+        self.visualization.file_changed()
 
         changes_text = ", ".join(
             f"{attribute} removed" if value is None else f"{attribute}={value}"
@@ -1091,8 +1114,48 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         logging.info(f"Saved in {self.current_file_path}: {changes_text}")
         self._show_success(texts["save_ok"])
 
+    def _write_selected_xml(self, new_data):
+        """Общая проверка версии, создание бэкапа и запись из формы и из кода."""
+        if self.preview_only:
+            return False
+        texts = TEXTS[self.current_lang]
+        # Сохранение может опередить уведомление от файловой системы.
+        if not self._sync_selected_file(for_save=True):
+            return False
+
+        # Сохраняем бэкап
+        if self.autosave_enabled:
+            try:
+                self._create_backup()
+            except Exception as e:
+                logging.error(f"Failed to create backup: {e}")
+                if not self._confirm_save_without_backup(e):
+                    logging.info("Save cancelled: no backup was created.")
+                    return False
+                logging.warning(
+                    "Saving without a backup at the user's request.")
+        else:
+            logging.info("Autosave is disabled. Skipping backup creation.")
+
+        try:
+            # Пока создавался бэкап или пользователь отвечал на вопрос,
+            # игра могла снова сохранить файл.
+            if not self._sync_selected_file(for_save=True):
+                return False
+            replace_file(self.current_file_path, new_data)
+        except Exception as e:
+            logging.error(f"Save error: {e}")
+            message = texts["save_failed_text"].format(self._error_reason(e))
+            self._show_message(message + "\n\n" + texts["save_failed_hint"])
+            return False
+
+        self._watch_current_file()
+        return True
+
     def restore_backup(self):
         """Восстанавливает предыдущую версию файла из самого свежего бекапа."""
+        if self.preview_only:
+            return
         texts = TEXTS[self.current_lang]
 
         if not self.current_file_path:
@@ -1106,6 +1169,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self._show_message(texts["no_backups_text"])
             return
 
+        if not self.code_editor.confirm_discard():
+            return
+
         # Бэкап занимает место постройки одним действием: при сбое на месте
         # останутся и прежний файл, и бэкап
         try:
@@ -1113,14 +1179,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             logging.info(f"File successfully restored from {bak_to_restore}")
         except Exception as e:
             logging.error(f"Restore error: {e}")
-            self._show_message(texts["restore_failed_text"].format(self._error_reason(e)))
+            self._show_message(
+                texts["restore_failed_text"].format(self._error_reason(e)))
             return
 
+        self.code_editor.refresh(force=True)
         self._show_success(texts["restore_ok"])
 
         file_name = os.path.basename(self.current_file_path)
-        for i in range(self.listWidget.count()):
-            item = self.listWidget.item(i)
+        for i in range(self.vehicleList.count()):
+            item = self.vehicleList.item(i)
             if item.text() == file_name:
                 self.on_file_selected(item)
                 break
@@ -1135,31 +1203,24 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # может быть больше текущего лимита.
         return list_files(folder_path, r"\.xml\.bak\d+$")
 
-    def _confirm_clear_backups(self, parent):
-        """Спрашивает, удалять ли все бэкапы. Вызывается из окна настроек."""
+    def clear_all_backups(self, parent=None):
+        """Удаляет только те файлы, для которых пользователь подтвердил очистку."""
         texts = TEXTS[self.current_lang]
         backup_files = self._find_backups()
         if backup_files is None:
             self._show_message(texts["no_folder_text"], parent)
-            return False
+            return
         if not backup_files:
             self._show_message(texts["no_backups_in_folder_text"], parent)
-            return False
+            return
 
-        return self._ask(
+        if not self._ask(
             texts["clear_backups_text"].format(
                 folder=self.current_folder_path, count=len(backup_files)
             ),
-            texts["clear_backups_accept"],
-            parent
-        )
-
-    def clear_all_backups(self):
-        """Удаляет все бэкапы в открытой папке. Согласие уже получено в окне настроек."""
-        texts = TEXTS[self.current_lang]
-        backup_files = self._find_backups()
-        if backup_files is None:
-            logging.warning("No folder selected. Cannot clear backups.")
+            texts["clear_backups_accept"], texts["tip_delete_backups"],
+            parent, destructive=True,
+        ):
             return
 
         deleted_count = 0
@@ -1173,16 +1234,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 logging.error(f"Failed to delete {bak_file}: {e}")
                 last_error = e
 
-        logging.info(f"Cleared {deleted_count} backup(s) in folder: {self.current_folder_path}")
+        logging.info(
+            f"Cleared {deleted_count} backup(s) in folder: {self.current_folder_path}")
         if last_error is None:
             self._show_success(texts["backups_deleted"].format(deleted_count))
         else:
             self._show_message(texts["backups_delete_failed_text"].format(
                 failed=len(backup_files) - deleted_count, total=len(backup_files),
                 reason=self._error_reason(last_error)
-            ))
+            ), parent)
 
-    def clear_all_logs(self):
+    def clear_all_logs(self, parent=None):
         """Удаляет все журналы приложения из папки 'logs', чужие файлы не трогает."""
         if getattr(sys, 'frozen', False):
             app_dir = os.path.dirname(sys.executable)
@@ -1191,8 +1253,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         log_dir = os.path.join(app_dir, "logs")
 
+        texts = TEXTS[self.current_lang]
         if not os.path.exists(log_dir):
-            logging.warning("Logs folder does not exist.")
+            self._show_success(texts["logs_deleted"].format(0))
             return
 
         logger = logging.getLogger()
@@ -1208,185 +1271,92 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 os.remove(file_path)
                 deleted_count += 1
             except OSError as e:
-                errors.append(f"Failed to delete log {file_path}: {e}")
+                errors.append((file_path, e))
 
-        # Журнал снова открыт, теперь в него можно записать и ошибки
-        setup_logging(self.log_retention_weeks)
-        for error in errors:
-            logging.error(error)
-
-        if deleted_count > 0:
-            logging.info(f"Cleared {deleted_count} log file(s).")
+        # Журнал снова открыт, теперь в него можно записать и ошибки.
+        try:
+            setup_logging(self.log_retention_weeks)
+        except OSError as error:
+            errors.append((log_dir, error))
+        for path, error in errors:
+            logging.error(f"Failed to clear log {path}: {error}")
+        logging.info(f"Cleared {deleted_count} log file(s).")
+        if errors:
+            self._show_message(texts["logs_clear_failed"].format(
+                self._error_reason(errors[-1][1])), parent)
         else:
-            logging.info("No log files found to clear.")
-
-    def overlay_clicked(self, event):
-        """Закрывает панель информации при клике на затемнение."""
-        if event.button() == Qt.LeftButton:
-            self.toggle_btnInfo()
-
-    def on_tab_changed(self, index):
-        """Меняет фон при переключении вкладок."""
-        is_edit = (index == 1)
-        self.rightContainer.setProperty("editMode", "true" if is_edit else "false")
-        self.rightContainer.style().unpolish(self.rightContainer)
-        self.rightContainer.style().polish(self.rightContainer)
+            self._show_success(texts["logs_deleted"].format(deleted_count))
 
     def apply_language(self):
-        """Обновляет текст интерфейса при смене языка."""
-        texts = TEXTS[self.current_lang]
-
-        self.btnOpenFolder.setText(texts["open_btn"])
-        self.btnOpenFolder.setStyleSheet(f"font-size: {texts['open_btn_size']};")
-        self.btnSaveMatrix.setText(texts["savematrix_btn"])
-        self.btnSaveMatrix.setStyleSheet(f"font-size: {texts['savematrix_btn_size']};")
-        self.btnRestoreBackup.setText(texts["restore_backup_btn"])
-
-        self.infoLabel.setText(texts["info_title"])
-        self.infoLabel_2.setText(texts["info_text"])
-        self.listLabel.setText(texts["vehiclelist_text"])
-        self.listLabel_2.setText(texts["objectlist_text"])
-        self.searchFile.setPlaceholderText(texts["search_files_placeholder"])
-        self.searchObject.setPlaceholderText(texts["search_objects_placeholder"])
-        self.listLabel_3.setText(texts["matrix_text"])
-        self.listLabel_4.setText(texts["addsettings_text"])
-
-        self.infoLabel_3.setText(texts["home_title"])
-        self.infoLabel_4.setText(texts["home_links"])
-
-        self.chkRemoveSimilar.setText(texts["filter_remove_similar"])
-
-        self.setWindowTitle(texts["title"])
-
-        # Обновляем подписи дополнительных полей (они всегда видимы)
-        wheel_display_names = [
-            texts["param_wheel_size"],
-            texts["param_stiffness"],
-            texts["param_damping"],
-        ]
-        for i, lbl in enumerate(self.add_labels):
-                lbl.setText(wheel_display_names[i])
-
+        """Обновляет подписи и перевод Qt, сохраняя выделение в списках."""
+        self._translate_widgets()
+        self._update_folder_label(self.current_folder_path)
+        self._set_save_enabled(self.current_object_element is not None)
         self._apply_qt_language()
         self._retranslate_lists()
         self.filter_files()
+        self.filter_objects(self.objectSearchEdit.text())
 
-    def toggle_btnInfo(self):
-        """Показывает/скрывает панель информации."""
-        if self.infoPanel_x == 1024:
-            self.overlay.show()
-            self.overlay.raise_()
-            self.panelContainer.raise_()
-            self.leftBar.raise_()
+    def _set_folder(self, folder_path):
+        """Меняет путь и сбрасывает выбор файла и объекта из предыдущей папки."""
+        self.current_folder_path = folder_path
+        self._update_folder_label(folder_path)
+        with QSignalBlocker(self.vehicleList):
+            self.vehicleList.clear()
+        self.reset_file_selection()
 
-            self.anim.setStartValue(QPoint(1024, 80))
-            self.anim.setEndValue(QPoint(734, 80))
-            self.infoPanel_x = 734
-        else:
-            self.anim.setStartValue(QPoint(734, 80))
-            self.anim.setEndValue(QPoint(1024, 80))
-            self.infoPanel_x = 1024
-            self.overlay.hide()
-        self.anim.start()
+    def closeEvent(self, event):
+        if not self.code_editor.confirm_discard():
+            event.ignore()
+            return
+        super().closeEvent(event)
 
-    def filter_overlay_clicked(self, event):
-        """Закрывает панель фильтра при клике вне её."""
-        if event.button() == Qt.LeftButton:
-            self.toggle_filter_panel()
+    def clear_folder_selection(self):
+        """Возвращает редактор в состояние без открытой папки."""
+        if self._has_pending_edits():
+            texts = TEXTS[self.current_lang]
+            if not self._ask(texts["clear_folder_warning"], texts["clear_folder_btn"],
+                             texts["tip_discard"]):
+                return
 
-    def toggle_filter_panel(self):
-        """Мгновенно показывает или скрывает панель фильтра."""
-        if self.filterPanel.isVisible():
-            self.filterPanel.hide()
-            self.filterOverlay.hide()
-        else:
-            btn_pos = self.btnFilter.mapTo(self.editTab, QPoint(0, 0))
-            x = btn_pos.x()
-            y = btn_pos.y() + self.btnFilter.height() + 5
-            self.filterPanel.move(x, y)
-
-            self.filterOverlay.setGeometry(self.editTab.rect())
-            self.filterOverlay.show()
-            self.filterOverlay.raise_()
-            self.filterOverlay.setAttribute(Qt.WA_TransparentForMouseEvents, False)
-
-            self.filterPanel.raise_()
-            self.filterPanel.show()
-            self.btnFilter.raise_()
+        self._set_folder(None)
+        self.vehicleSearchEdit.clear()
+        self._file_filter_timer.stop()
+        self._object_filter_timer.stop()
+        self._show_vehicle_count(0, 0)
 
     def open_folder_and_load_xml(self):
         """Открывает диалог выбора папки и загружает XML-файлы."""
-        self.settingsOverlay.setGeometry(self.centralwidget.rect())
-        self.settingsOverlay.show()
-        self.settingsOverlay.raise_()
+        folder_path = self._choose_folder()
+        if not folder_path or not self.code_editor.confirm_discard():
+            return
 
-        try:
-            dialog = QFileDialog(self)
-            dialog.setWindowTitle(TEXTS[self.current_lang]["select_folder"])
-            dialog.setFileMode(QFileDialog.Directory)
-            dialog.setOption(QFileDialog.ShowDirsOnly, True)
-            dialog.setOption(QFileDialog.DontUseNativeDialog, True)
-            dialog.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
-            dialog.setFixedSize(620, 420)
-            dialog.setSizeGripEnabled(False)
+        self._show_tab(self.editTab)
+        self._set_folder(folder_path)
+        logging.info(f"Opened folder: {folder_path}")
 
-            if dialog.exec() == QFileDialog.Accepted:
-                folder_path = dialog.selectedFiles()[0]
-            else:
-                return
+        xml_files = list_files(folder_path, r"\.xml$")
 
-            if not folder_path:
-                return
-
-            self.current_folder_path = folder_path
-            logging.info(f"Opened folder: {folder_path}")
-
-            # Файл и объект из прежней папки больше не выбраны
-            self.listWidget.clear()
-            self.reset_file_selection()
-            self.fileCount.setText(TEXTS[self.current_lang]["file_count"].format(0))
-
-            xml_files = list_files(folder_path, r"\.xml$")
-
-            if not xml_files:
-                self._add_placeholder(self.listWidget, "no_files")
-                self.filter_files()
-                return
-
-            for file_path in xml_files:
-                file_name = os.path.basename(file_path)
-                item = QListWidgetItem(file_name)
-                item.setData(Qt.UserRole, file_path)
-                self.listWidget.addItem(item)
-
-            self.listWidget_2.clear()
+        if not xml_files:
+            self._add_placeholder(self.vehicleList, "no_files")
             self.filter_files()
+            return
 
-        finally:
-            self.settingsOverlay.hide()
+        for file_path in xml_files:
+            file_name = os.path.basename(file_path)
+            item = QListWidgetItem(file_name)
+            item.setData(Qt.UserRole, file_path)
+            self.vehicleList.addItem(item)
 
-    def titleBar_mouse_press(self, event):
-        """Запоминает позицию для перетаскивания окна."""
-        if event.button() == Qt.LeftButton:
-            self._drag_pos = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
-            event.accept()
-
-    def titleBar_mouse_move(self, event):
-        """Перетаскивает окно за заголовок с ограничением по границам экрана."""
-        if event.buttons() & Qt.LeftButton:
-            new_pos = event.globalPosition().toPoint() - self._drag_pos
-            screen = QApplication.primaryScreen().availableGeometry()
-            x = max(screen.left(), min(new_pos.x(), screen.right() - self.width()))
-            y = max(screen.top(), min(new_pos.y(), screen.bottom() - self.height()))
-            self.move(x, y)
-            event.accept()
+        self.filter_files()
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
 
     app_settings = QSettings("Vortex845", "StormworksXMLEditor")
-    setup_logging(read_int_setting(app_settings, "log_retention_weeks", 1, 1, 4))
+    setup_logging(read_int_setting(
+        app_settings, "log_retention_weeks", 1, 1, 4))
 
     if sys.platform == "win32":
         import ctypes
@@ -1394,7 +1364,7 @@ if __name__ == "__main__":
             "vortex845.stormworks.xmleditor"
         )
 
-    icon_path = "assets/icons/app_icon.ico"
+    icon_path = resource_path("assets/icons/app_icon.ico")
     app.setWindowIcon(QIcon(icon_path))
 
     widget = MainWindow(app_settings=app_settings)

@@ -1,0 +1,19 @@
+/* Общие цвета недоступных действий в окне и диалогах. */
+#windowRoot QPushButton:disabled,
+#windowRoot QToolButton:disabled,
+#windowRoot #codeTab QPushButton:disabled,
+#windowRoot #codeToolbar > QToolButton:disabled,
+QDialog[theme] QPushButton:disabled,
+QDialog[theme] QToolButton:disabled {
+    background: #E9E1D2;
+    color: #827462;
+}
+#windowRoot[theme="white"] QPushButton:disabled,
+#windowRoot[theme="white"] QToolButton:disabled,
+#windowRoot[theme="white"] #codeTab QPushButton:disabled,
+#windowRoot[theme="white"] #codeToolbar > QToolButton:disabled,
+QDialog[theme="white"] QPushButton:disabled,
+QDialog[theme="white"] QToolButton:disabled {
+    background: #E9E9E9;
+    color: #777777;
+}

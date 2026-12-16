@@ -2,4 +2,23 @@
 name = "PySide Widgets Project"
 
 [tool.pyside6-project]
-files = [".gitignore", "form.ui", "mainwindow.py"]
+files = [
+    ".gitignore",
+    "form.ui",
+    "mainwindow.py",
+    "ui_design.py",
+    "visualization.py",
+    "code_editor.py",
+    "assets/styles/disabled_buttons.qss",
+    "assets/styles/code_editor.qss",
+    "assets/icons/code-normal.svg",
+    "assets/icons/code-hover.svg",
+    "settingswindow.py",
+    "filterwindow.py",
+    "locales.py",
+    "assets/images/home-cube.svg",
+    "assets/styles/main.qss",
+    "assets/styles/dialogs.qss",
+    "assets/styles/folder_dialog.qss",
+    "assets/styles/monochrome.qss",
+]

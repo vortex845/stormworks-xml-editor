@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8"?><vehicle data_version="3" bodies_id="358"><authors/><bodies><body unique_id="358"><components><c><o r="1,0,0,0,1,0,0,0,1" sc="6"/></c><c d="03_pyramid"><o r="0,0,-5,0,2,0,1,1,0" sc="4"><vp y="1"/></o></c></components></body></bodies><logic_node_links/></vehicle>

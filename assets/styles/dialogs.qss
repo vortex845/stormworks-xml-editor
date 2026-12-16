@@ -1,0 +1,270 @@
+/* Общие стили проводника, настроек, фильтра и предупреждений. Размер проводника — в folder_dialog.qss. */
+QDialog[role="options"] {
+    min-width: 824px;
+    min-height: 610px;
+}
+QFrame[role="dialogPanel"] {
+    background-color: #F3EBDD;
+    border: 1px solid #C9BBA7;
+    border-radius: 10px;
+}
+QLabel, QTextEdit, QPushButton, QCheckBox, QComboBox, QLineEdit, QAbstractItemView, QHeaderView {
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
+    font-size: 14px;
+    color: #514638;
+}
+QLabel[role="dialogTitle"] {
+    font-size: 24px;
+    font-weight: 600;
+}
+QPushButton[role="close"] {
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 0;
+    min-width: 32px;
+    min-height: 32px;
+}
+QPushButton[role="close"]:hover { color: #B87969; }
+
+/* Предупреждения и подтверждения */
+QLabel#warningMark {
+    min-width: 28px;
+    max-width: 28px;
+    min-height: 28px;
+    max-height: 28px;
+    background: #F7E3C5;
+    color: #854618;
+    border: 1px solid #D4A56E;
+    border-radius: 15px;
+    font-size: 19px;
+    font-weight: 600;
+}
+QTextEdit#warningText {
+    min-width: 460px;
+    max-width: 460px;
+    font-size: 15px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    selection-background-color: #D8C4A8;
+    selection-color: #514638;
+}
+
+/* Разделы настроек и фильтра */
+QFrame[role="section"] {
+    background: #FFF8EB;
+    border: 1px solid #DFD1BA;
+    border-radius: 8px;
+}
+QLabel[role="sectionTitle"] {
+    min-height: 20px;
+    max-height: 20px;
+    qproperty-indent: 0;
+    background: #F3EBDD;
+    border-radius: 4px;
+    font-weight: 600;
+    padding: 8px 12px;
+}
+QFrame#similarFilesPanel { background: #E8DDCC; border-color: #E8DDCC; }
+QCheckBox#hideSimilarCheckBox { font-size: 16px; font-weight: 600; }
+QLabel#filterHint { color: #665744; }
+
+/* Флажки */
+QCheckBox {
+    spacing: 9px;
+    min-height: 24px;
+}
+QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    background: #FFF8EB;
+    border: 1px solid #B6A387;
+    border-radius: 5px;
+}
+QCheckBox::indicator:checked {
+    image: url(assets/icons/check.svg);
+    background-color: #28714E;
+    border-color: #28714E;
+}
+QCheckBox::indicator:unchecked:hover { background-color: #F3EBDD; border-color: #917955; }
+QCheckBox::indicator:checked:hover { background-color: #20583E; border-color: #20583E; }
+QCheckBox::indicator:pressed { background-color: #D8C4A8; }
+QCheckBox::indicator:focus { border-color: #514638; }
+
+/* Выпадающие списки и поле пути */
+QComboBox, QLineEdit#fileNameEdit {
+    min-height: 36px;
+    border: 1px solid #D9CBB5;
+    border-radius: 8px;
+    background: #FFF8EB;
+    padding: 0 12px;
+    selection-background-color: #D8C4A8;
+    selection-color: #514638;
+}
+QComboBox {
+    /* Режим списка учитывает отдельный значок для выделенной строки. */
+    combobox-popup: 0;
+    padding-right: 32px;
+}
+QComboBox::drop-down {
+    width: 32px;
+    border: none;
+}
+QComboBox::down-arrow {
+    image: url(assets/icons/folder-down.svg);
+    width: 15px;
+    height: 15px;
+}
+QComboBox:hover, QLineEdit#fileNameEdit:hover { border-color: #BFA889; }
+QAbstractItemView {
+    background: #FFF8EB;
+    border: 1px solid #DFD1BA;
+    border-radius: 8px;
+    padding: 6px;
+    outline: none;
+    selection-background-color: #D8C4A8;
+    selection-color: #514638;
+}
+QListView::item, QTreeView::item {
+    min-height: 32px;
+    padding: 0 6px;
+    border: none;
+}
+QListView::item { border-radius: 5px; }
+QListView::item:hover, QTreeView::item:hover { background: #EFE4D2; }
+QListView::item:selected, QTreeView::item:selected {
+    background: #D8C4A8;
+    color: #514638;
+}
+
+/* Прокрутка */
+QScrollBar { background: transparent; border: none; margin: 0; }
+QScrollBar:vertical { width: 8px; }
+QScrollBar:horizontal { height: 8px; }
+QScrollBar::handle {
+    background: #C3B39D;
+    min-width: 22px;
+    min-height: 22px;
+    border-radius: 4px;
+}
+QScrollBar::handle:hover { background: #A99172; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+
+/* Команды */
+QPushButton, QToolButton { outline: none; }
+QPushButton {
+    min-width: 100px;
+    min-height: 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 19px;
+    font-weight: 600;
+    background: #E1D5C4;
+}
+QPushButton:hover { background: #FFF8EB; }
+QPushButton:pressed { background: #D2C1A8; }
+QPushButton[role="accept"] { background: rgba(46, 204, 113, 220); }
+QPushButton[role="accept"]:hover { background: #74FFB7; }
+QPushButton[role="accept"]:pressed { background: #1EAA5B; }
+QPushButton[role="clear"] {
+    background: #F9EDE5;
+    border-color: #E8C9BB;
+    color: #8D4435;
+    qproperty-icon: url(assets/icons/delete.svg);
+    qproperty-iconSize: 16px 16px;
+}
+QPushButton[role="clear"]:hover { background: #F3DDD1; border-color: #CF9986; }
+QPushButton[role="clear"]:pressed { background: #EBCABC; }
+QToolButton:focus, QPushButton:focus, QComboBox:focus, QLineEdit#fileNameEdit:focus {
+    border-color: #917955;
+}
+
+/* Чёрно-белая тема */
+QDialog[theme="white"] QFrame[role="dialogPanel"] {
+    background: #FFFFFF;
+    border-color: #BBBBBB;
+}
+QDialog[theme="white"] QLabel, QDialog[theme="white"] QCheckBox,
+QDialog[theme="white"] QHeaderView { color: #111111; }
+QDialog[theme="white"] QFrame[role="section"] {
+    background: #FFFFFF;
+    border-color: #D4D4D4;
+}
+QDialog[theme="white"] QLabel[role="sectionTitle"] { background: #F4F4F4; }
+QDialog[theme="white"] QFrame#similarFilesPanel { background: #F4F4F4; border-color: #E8E8E8; }
+QDialog[theme="white"] QLabel#filterHint { color: #555555; }
+
+QDialog[theme="white"] QLabel#warningMark {
+    background: #111111;
+    border-color: #111111;
+    color: #FFFFFF;
+}
+QDialog[theme="white"] QTextEdit#warningText {
+    color: #111111;
+    selection-background-color: #222222;
+    selection-color: #FFFFFF;
+}
+
+QDialog[theme="white"] QCheckBox::indicator {
+    background-color: #FFFFFF;
+    border-color: #999999;
+}
+QDialog[theme="white"] QCheckBox::indicator:unchecked:hover { background: #EAEAEA; }
+QDialog[theme="white"] QCheckBox::indicator:checked {
+    background-color: #111111;
+    border-color: #111111;
+}
+QDialog[theme="white"] QCheckBox::indicator:checked:hover { background-color: #383838; }
+QDialog[theme="white"] QCheckBox::indicator:pressed { background-color: #777777; }
+QDialog[theme="white"] QCheckBox::indicator:focus { border-color: #111111; }
+
+QDialog[theme="white"] QComboBox,
+QDialog[theme="white"] QLineEdit#fileNameEdit,
+QDialog[theme="white"] QLineEdit,
+QDialog[theme="white"] QAbstractItemView {
+    background: #FFFFFF;
+    color: #111111;
+    border-color: #D4D4D4;
+    selection-background-color: #222222;
+    selection-color: #FFFFFF;
+}
+QDialog[theme="white"] QComboBox:hover,
+QDialog[theme="white"] #fileNameEdit:hover { border-color: #999999; }
+QDialog[theme="white"] QListView::item:hover,
+QDialog[theme="white"] QTreeView::item:hover { background: #EAEAEA; }
+QDialog[theme="white"] QListView::item:selected,
+QDialog[theme="white"] QTreeView::item:selected {
+    background: #222222;
+    color: #FFFFFF;
+}
+
+QDialog[theme="white"] QScrollBar::handle { background: #999999; }
+QDialog[theme="white"] QScrollBar::handle:hover { background: #444444; }
+
+QDialog[theme="white"] QPushButton { color: #111111; background: #EAEAEA; }
+QDialog[theme="white"] QPushButton:hover { background: #DCDCDC; }
+QDialog[theme="white"] QPushButton:pressed { background: #CCCCCC; }
+QDialog[theme="white"] QPushButton[role="clear"] {
+    color: #A22F26;
+    background: #FFF4F2;
+    border-color: #EAC2BA;
+    qproperty-icon: url(assets/icons/delete.svg);
+}
+QDialog[theme="white"] QPushButton[role="clear"]:hover { background: #FFE6E2; }
+QDialog[theme="white"] QPushButton[role="clear"]:pressed { background: #F9D5D0; }
+QDialog[theme="white"] QPushButton[role="close"] { background: transparent; }
+QDialog[theme="white"] QPushButton[role="close"]:hover { color: #666666; }
+QDialog[theme="white"] QPushButton[role="accept"] { background: #111111; color: #FFFFFF; }
+QDialog[theme="white"] QPushButton[role="accept"]:hover { background: #383838; }
+QDialog[theme="white"] QPushButton[role="accept"]:pressed { background: #000000; }
+QDialog[theme="white"] QToolButton:focus,
+QDialog[theme="white"] QPushButton:focus,
+QDialog[theme="white"] QComboBox:focus,
+QDialog[theme="white"] #fileNameEdit:focus { border-color: #111111; }
+
+QDialog QPushButton#btnDismissWarning, QDialog QPushButton#btnDismissWarning:focus {
+    border: 1px solid transparent;
+}

@@ -18,8 +18,9 @@ from mainwindow import (
 class ProjectTest(unittest.TestCase):
     def test_resources_are_in_place(self):
         """Без этих файлов приложение не запустится из папки проекта."""
-        code = (ROOT / "mainwindow.py").read_text(encoding="utf-8")
-        style = (RESOURCES / "assets/styles/main.qss").read_text(encoding="utf-8")
+        code = "\n".join(path.read_text(encoding="utf-8") for path in ROOT.glob("*.py"))
+        style = "\n".join(path.read_text(encoding="utf-8")
+                          for path in (RESOURCES / "assets/styles").glob("*.qss"))
         paths = set(re.findall(r"assets/[\w./-]+\.(?:svg|png|ico|ttf|qss)", code + style))
         missing = sorted(path for path in paths if not (ROOT / path).exists())
         hint = ""
@@ -148,6 +149,19 @@ class BaseVehicleNameTest(unittest.TestCase):
         for names in groups:
             with self.subTest(names=names):
                 self.assertEqual(len({base_vehicle_name(name + ".xml") for name in names}), 1)
+
+    def test_localized_filter_words_follow_checkboxes(self):
+        for suffix in ("копия", "Kopie", "copia", "copie", "コピー", "副本", "複製", "複本"):
+            with self.subTest(suffix=suffix):
+                file_name = f"boat - {suffix}.xml"
+                self.assertEqual(base_vehicle_name(file_name, marks={"copy"}), "boat")
+                self.assertNotEqual(base_vehicle_name(file_name, marks={"test"}), "boat")
+        for suffix, option in (("в2", "v"), ("версия 3", "version")):
+            with self.subTest(suffix=suffix):
+                file_name = f"катер {suffix}.xml"
+                self.assertEqual(base_vehicle_name(file_name, version_words={option}), "катер")
+                self.assertNotEqual(base_vehicle_name(file_name, version_words=set()), "катер")
+        self.assertEqual(base_vehicle_name("копия катера.xml"), "копия катера")
 
     def test_different_vehicles(self):
         names = (

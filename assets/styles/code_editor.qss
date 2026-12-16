@@ -1,0 +1,96 @@
+/* Вкладка исходного XML. Цвета кода одинаковы в обеих темах. */
+#codeTab QLabel, #codeTab QPushButton, #codeTab QLineEdit, #codeToolbar > QToolButton {
+    font-family: "Inter", "Inter 18pt", "Segoe UI";
+    font-size: 14px;
+    color: #514638;
+    background: transparent;
+    border: none;
+}
+#codeTab QLabel#codeFilename { font-size: 17px; font-weight: 600; }
+#codeTab QLabel#codeBadge {
+    background: #DCEBDD;
+    color: #20583E;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+#codeTab QLineEdit {
+    background: #FFF8EB;
+    border: 1px solid #D9CDBA;
+    border-radius: 8px;
+    min-height: 34px;
+    selection-background-color: #256749;
+    selection-color: white;
+}
+#codeTab QLineEdit:focus { border-color: #27845D; }
+#codeTab QPushButton, #codeToolbar > QToolButton {
+    background: #E1D7C7;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0 18px;
+    min-height: 40px;
+}
+#codeToolbar > QToolButton {
+    font-size: 18px;
+    padding: 0;
+    min-height: 36px;
+    min-width: 36px;
+}
+#codeTab QPushButton:hover, #codeToolbar > QToolButton:hover { background: #FFF8EB; }
+#codeTab QPushButton:pressed, #codeToolbar > QToolButton:pressed { background: #D2C1A8; }
+#codeTab QPushButton#btnCodeSave { background: #49D07F; color: #1E1E1E; }
+#codeTab QPushButton#btnCodeSave:hover { background: #74FFB7; }
+#codeTab QPushButton#btnCodeSave:pressed { background: #1EAA5B; }
+
+#windowRoot[theme="white"] #codeToolbar QLabel,
+#windowRoot[theme="white"] #codeFooter QLabel { color: #111111; }
+#windowRoot[theme="white"] #codeToolbar QLabel#codeBadge,
+#windowRoot[theme="white"] #codeTab QPushButton,
+#windowRoot[theme="white"] #codeToolbar > QToolButton { background: #EAEAEA; color: #111111; }
+#windowRoot[theme="white"] #codeTab QPushButton:hover,
+#windowRoot[theme="white"] #codeToolbar > QToolButton:hover { background: #DDDDDD; }
+#windowRoot[theme="white"] #codeTab QPushButton:pressed,
+#windowRoot[theme="white"] #codeToolbar > QToolButton:pressed { background: #CCCCCC; }
+#windowRoot[theme="white"] #codeTab QPushButton#btnCodeSave:enabled { background: #111111; color: white; }
+#windowRoot[theme="white"] #codeTab QPushButton#btnCodeSave:enabled:hover { background: #383838; }
+#windowRoot[theme="white"] #codeTab QLineEdit {
+    background: #F7F7F7;
+    border-color: #D4D4D4;
+    color: #111111;
+    selection-background-color: #333333;
+}
+#windowRoot[theme="white"] #codeTab QLineEdit:focus { border-color: #111111; }
+#windowRoot #codeTab QLineEdit#codeSearch[missing="true"] { border-color: #C34841; }
+
+#codeContainer { background: #292C31; border-radius: 11px; }
+#codeContainer QPlainTextEdit {
+    background: #292C31;
+    color: #FFFFFF;
+    placeholder-text-color: #CFD5DB;
+    border: none;
+    selection-background-color: #416487;
+    selection-color: white;
+}
+#codeStatus {
+    background: #22252A;
+    border-top: 1px solid #40454C;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+#codeStatus QLabel { color: #D2D7DD; font-size: 13px; }
+#codeContainer QScrollBar { background: #292C31; border: none; margin: 0; }
+#codeContainer QScrollBar:vertical { width: 10px; }
+#codeContainer QScrollBar:horizontal { height: 10px; }
+#codeContainer QScrollBar::handle { border-radius: 5px; background: #5D646D; }
+#codeContainer QScrollBar::handle:horizontal { min-width: 35px; }
+#codeContainer QScrollBar::handle:vertical { min-height: 35px; }
+#codeContainer QScrollBar::handle:hover { background: #828B95; }
+#codeContainer QScrollBar::add-line, #codeContainer QScrollBar::sub-line {
+    width: 0;
+    height: 0;
+    border: none;
+    background: transparent;
+}
+#codeContainer QScrollBar::add-page, #codeContainer QScrollBar::sub-page,
+#codeContainer QAbstractScrollArea::corner { background: transparent; }

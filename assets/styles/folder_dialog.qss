@@ -1,0 +1,72 @@
+/* Только для окна выбора папки. В конце файла — чёрно-белая тема. */
+QFileDialog {
+    min-width: 824px;
+    min-height: 610px;
+}
+
+/* Панель навигации */
+QToolButton {
+    background: #E8DDCC;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 0;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    qproperty-iconSize: 18px 18px;
+}
+QToolButton#backButton       { qproperty-icon: url(assets/icons/folder-back.svg); }
+QToolButton#forwardButton    { qproperty-icon: url(assets/icons/folder-forward.svg); }
+QToolButton#toParentButton   { qproperty-icon: url(assets/icons/folder-up.svg); }
+QToolButton#newFolderButton  { qproperty-icon: url(assets/icons/folder-new.svg); }
+QToolButton#listModeButton   { qproperty-icon: url(assets/icons/folder-list.svg); }
+QToolButton#detailModeButton { qproperty-icon: url(assets/icons/folder-details.svg); }
+QToolButton:hover { background: #FFF8EB; }
+QToolButton:pressed, QToolButton:checked { background: #D8C4A8; }
+
+/* Ввод пути */
+QLineEdit#fileNameEdit { placeholder-text-color: #867762; }
+QLabel#fileNameLabel { font-weight: 600; }
+/* QCompleter оставляет 6 пикселей на рамку и отступы сверху и снизу. */
+QListView#pathSuggestions { padding: 2px 6px; }
+
+/* Избранное и содержимое папки */
+QSplitter { qproperty-handleWidth: 12; }
+QSplitter::handle:horizontal { background: transparent; }
+QListView#listView, QTreeView#treeView { qproperty-iconSize: 18px 18px; }
+QListView#sidebar {
+    min-width: 140px;
+    qproperty-iconSize: 20px 20px;
+    background: #E8DDCC;
+    border-color: #E8DDCC;
+    padding: 6px;
+}
+QHeaderView {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-weight: 600;
+}
+QHeaderView::section {
+    background: #F3EBDD;
+    border: none;
+    padding: 8px;
+}
+QTreeView QLineEdit, QListView QLineEdit {
+    background: #FFF8EB;
+    border: 1px solid #A99172;
+    padding: 0 4px;
+}
+
+/* Кнопки выбора и отмены */
+QDialogButtonBox { button-layout: 0; }
+
+/* Чёрно-белая тема */
+QFileDialog[theme="white"] QToolButton { background: #EAEAEA; }
+QFileDialog[theme="white"] QToolButton:hover { background: #DCDCDC; }
+QFileDialog[theme="white"] QToolButton:pressed,
+QFileDialog[theme="white"] QToolButton:checked { background: #CCCCCC; }
+QFileDialog[theme="white"] #fileNameEdit { placeholder-text-color: #777777; }
+QFileDialog[theme="white"] QListView#sidebar { background: #F4F4F4; border-color: #E8E8E8; }
+QFileDialog[theme="white"] QHeaderView::section { background: #F4F4F4; }
