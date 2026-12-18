@@ -4,25 +4,30 @@ import logging
 import math
 import os
 import sys
+from html import escape
 
 from PySide6.QtCore import (
     QEasingCurve, QEvent, QFileInfo, QLibraryInfo, QObject, QPoint, QPropertyAnimation, Qt,
     QPointF, QRect, QRectF, QSize, QTimer, QTranslator, QVariantAnimation,
 )
 from PySide6.QtGui import (
-    QColor, QFontDatabase, QIcon, QKeySequence, QPainter,
-    QPainterPath, QPalette, QPen, QShortcut,
+    QColor, QFontDatabase, QIcon, QPainter,
+    QPainterPath, QPalette, QPen, QPixmap,
 )
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
+    QApplication, QButtonGroup, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
     QFileIconProvider, QFrame, QGraphicsColorizeEffect, QGraphicsDropShadowEffect, QGridLayout,
     QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidgetItem, QMainWindow,
-    QPushButton, QSizePolicy, QSplitter, QTextEdit, QToolButton, QTreeView,
+    QPlainTextEdit, QPushButton, QSizePolicy, QSlider, QSpinBox, QSplitter, QTabWidget,
+    QScrollArea, QTextEdit, QToolButton, QTreeView,
     QVBoxLayout, QWidget,
 )
 
-from code_editor import CodeTab
+from code_editor import CodeTab, XmlHighlighter
 from locales import TEXTS
+from keybindings import (GENERAL, CAMERA, MODIFIERS, KeyRouter, display_key, key_text,
+                         shortcut_texts)
+from preferences import SLIDER_LIMIT, SYNTAX_COLORS
 from visualization import VisualizationTab
 
 
@@ -30,6 +35,95 @@ def resource_path(relative_path):
     """Путь к ресурсам при запуске из исходников и в сборке PyInstaller."""
     base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(base, relative_path)
+
+
+def _glass_backdrop(widget, area, scales=(9,)):
+    """Снимок области вместе с дочерними виджетами до появления стекла."""
+    image = widget.grab(area)
+    # Постепенное уменьшение и увеличение сглаживает контуры на большой панели.
+    for scale in scales:
+        image = image.scaled(area.size() / scale, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+    return image
+
+
+def _draw_glass(painter, rect, backdrop, radius=8):
+    painter.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
+    glass = QPainterPath()
+    glass.addRoundedRect(QRectF(rect), radius, radius)
+    painter.setClipPath(glass)
+    painter.drawPixmap(rect, backdrop)
+    painter.setClipping(False)
+
+
+class LoadingPanel(QFrame):
+    """Покрывает только область 3D-просмотра или редактора кода."""
+
+    def __init__(self, parent, background):
+        super().__init__(parent)
+        self._background = background
+        self._radius = 0
+        self.backdrop = QPixmap()
+        self.setObjectName("loadingPanel")
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.label = QLabel(self)
+        self.label.setObjectName("loadingCaption")
+        self.label.setAlignment(Qt.AlignCenter)
+        self.track = QFrame(self)
+        self.track.setObjectName("loadingTrack")
+        self.track.setFixedSize(340, 8)
+        self.indicator = QFrame(self.track)
+        self.indicator.setObjectName("loadingBar")
+        self.indicator.setFixedSize(104, 8)
+        self.animation = QPropertyAnimation(self.indicator, b"pos", self)
+        self.animation.setStartValue(QPoint(0, 0))
+        self.animation.setKeyValueAt(0.5, QPoint(236, 0))
+        self.animation.setEndValue(QPoint(0, 0))
+        self.animation.setEasingCurve(QEasingCurve.InOutSine)
+        self.animation.setDuration(1900)
+        self.animation.setLoopCount(-1)
+        self.hide()
+
+    def display(self, caption, target, radius):
+        area = QRect(target.mapTo(self.parentWidget(), QPoint()), target.size())
+        capture = self.isHidden() or self.label.text() != caption or self.geometry() != area
+        self._radius = radius
+        self.setGeometry(area)
+        self.label.setText(caption)
+        self.label.setGeometry(0, self.height() // 2 - 52, self.width(), 32)
+        track_rect = self.track.geometry()
+        track_rect.moveCenter(self.rect().center())
+        self.track.setGeometry(track_rect)
+        if capture:
+            self.refresh_backdrop()
+            self.animation.start()
+            # show() только планирует отрисовку. Быстрый результат из пула
+            # может прийти до первого Paint и сразу скрыть индикатор.
+            self.repaint()
+
+    def refresh_backdrop(self):
+        # При переходе между вкладками не захватываем предыдущую панель
+        # с её надписью и индикатором. Снимок остаётся на весь этап загрузки.
+        self.hide()
+        area = QRect(self.mapTo(self._background, QPoint()), self.size())
+        self.backdrop = _glass_backdrop(self._background, area, scales=(8, 14, 18, 14, 8))
+        image = self.backdrop.toImage()
+        dark = image.pixelColor(image.rect().center()).lightnessF() < 0.5
+        if self.property("dark") != dark:
+            self.setProperty("dark", dark)
+            _add_shadow(self.label, blur=4, offset=0, opacity=220,
+                        color=(0, 0, 0) if dark else (255, 255, 255))
+            for widget in (self.label, self.track, self.indicator):
+                widget.style().polish(widget)
+        self.raise_()
+        self.show()
+
+    def paintEvent(self, event):
+        with QPainter(self) as painter:
+            _draw_glass(painter, self.rect(), self.backdrop, self._radius)
+
+    def dismiss(self):
+        self.animation.stop()
+        self.hide()
 
 
 class ToolTipSizeFilter(QObject):
@@ -51,6 +145,14 @@ def _add_shadow(widget, blur, offset, opacity, color=(0, 0, 0)):
     shadow.setOffset(0, offset)
     shadow.setColor(QColor(*color, opacity))
     widget.setGraphicsEffect(shadow)
+
+
+def _tinted_pixmap(source, color):
+    pixmap = source.copy()
+    with QPainter(pixmap) as painter:
+        painter.setCompositionMode(QPainter.CompositionMode_SourceIn)
+        painter.fillRect(pixmap.rect(), color)
+    return pixmap
 
 
 def _add_button_shadows(window):
@@ -100,8 +202,7 @@ class GlassToast(QLabel):
         self.rest_y = (window.titleBar.height() - self.height()) // 2
         # Размываем лишь участок за плашкой и только один раз за показ.
         area = QRect(QPoint(x, self.rest_y), self.size())
-        self.backdrop = window.windowBackground.grab(area).scaled(
-            self.size() / 9, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+        self.backdrop = _glass_backdrop(window.windowBackground, area)
         self.move(x, self.rest_y)
         self._animate(0.0)
         self.show()
@@ -120,15 +221,9 @@ class GlassToast(QLabel):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
-        rect = QRectF(self.rect())
-        glass = QPainterPath()
-        glass.addRoundedRect(rect, 8, 8)
         painter.setOpacity(self.opacity)
-        painter.setClipPath(glass)
-        painter.drawPixmap(self.rect(), self.backdrop)
-        painter.setClipping(False)
-        y = rect.center().y()
+        _draw_glass(painter, self.rect(), self.backdrop)
+        y = self.height() / 2
         painter.setPen(Qt.NoPen)
         painter.setBrush(QColor("#198757"))
         painter.drawEllipse(QPointF(21, y), 9, 9)
@@ -141,25 +236,56 @@ class GlassToast(QLabel):
         painter.end()
 
 
-class ShadowContainer(QWidget):
-    def __init__(self, inner_widget, parent=None):
-        super().__init__(parent)
-        self.setAttribute(Qt.WA_TranslucentBackground)
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(5, 5, 5, 5)
-        layout.addWidget(inner_widget)
-
-        _add_shadow(inner_widget, blur=25, offset=5, opacity=150)
-
-
 # Роль элемента списка, в которой лежит ключ перевода служебной строки,
 # например "(объекты не найдены)". По нему строка переводится при смене языка.
 PLACEHOLDER_ROLE = Qt.UserRole + 1
 
 
+class WindowShadow(QLabel):
+    """Отдельная подложка. Содержимое вкладок не участвует в отрисовке тени."""
+
+    def __init__(self, surface, margin):
+        super().__init__(surface.parentWidget())
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.stackUnder(surface)
+        self._margin = margin
+        surface.installEventFilter(self)
+
+    def eventFilter(self, surface, event):
+        if event.type() in (QEvent.Move, QEvent.Resize, QEvent.Show, QEvent.DevicePixelRatioChange):
+            m = self._margin
+            self.setGeometry(surface.geometry().adjusted(-m, -m, m, m))
+            ratio = self.devicePixelRatioF()
+            size = self.size() * ratio
+            cached = self.pixmap()
+            if cached.size() != size or cached.devicePixelRatio() != ratio:
+                self.setPixmap(self._make_shadow(size, ratio))
+        return False
+
+    def _make_shadow(self, size, ratio):
+        image = QPixmap(size)
+        image.setDevicePixelRatio(ratio)
+        image.fill(Qt.transparent)
+        m = self._margin
+        body = QRectF(self.rect()).adjusted(m, m, -m, -m).translated(0, 3)
+        with QPainter(image) as painter:
+            painter.setRenderHint(QPainter.Antialiasing)
+            painter.setCompositionMode(QPainter.CompositionMode_Source)
+            painter.setPen(Qt.NoPen)
+            # Плавное размытие контура с максимальной непрозрачностью 90/255.
+            for step in range(round(14 * ratio), -round(14 * ratio) - 1, -1):
+                spread = step / ratio
+                alpha = round(45 * math.erfc(spread / 5.2))
+                painter.setBrush(QColor(40, 32, 24, alpha))
+                radius = max(0, 8 + spread)
+                painter.drawRoundedRect(body.adjusted(-spread, -spread, spread, spread), radius, radius)
+        return image
+
+
 class MainWindowDesign(QMainWindow):
     """Дополняет форму из Qt Designer и управляет отображением её элементов."""
+
+    GUIDE_SHADOW_BLUR = 16
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -190,6 +316,12 @@ class MainWindowDesign(QMainWindow):
             "y": self.coordinateYLabel,
             "z": self.coordinateZLabel,
         }
+        for i, edit in enumerate(self.matrix_edits):
+            edit.setProperty("role", "factor" if i % 4 == 0 else "number")
+        for label in (*self.coordinate_labels.values(), *self.wheel_labels, *self.wheel_edits):
+            label.setProperty("role", "number")
+        for edit in (self.vehicleSearchEdit, self.objectSearchEdit):
+            edit.setClearButtonEnabled(True)
         for edit in self.wheel_edits:
             edit.setEnabled(False)
             edit.setPlaceholderText("—")
@@ -204,8 +336,7 @@ class MainWindowDesign(QMainWindow):
         self._setup_home()
         self.visualization = VisualizationTab(self)
         self.code_editor = CodeTab(self)
-        for search in (self.vehicleSearchEdit, self.visualization.search, self.code_editor.search):
-            search.setToolTip("Ctrl+F")
+        self.key_router = KeyRouter(self)
         # Отдельный слой для обесцвечивания значков. Так Qt не затемняет
         # скруглённые углы панели и не заменяет эффекты самих кнопок.
         self.navigationIcons = QWidget(self.navigationBar)
@@ -213,22 +344,38 @@ class MainWindowDesign(QMainWindow):
         layout = QVBoxLayout(self.navigationBar)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.navigationIcons)
+        _add_shadow(self.navigationBar, blur=25, offset=5, opacity=150)
         _add_button_shadows(self)
 
+        self._nav_buttons = QButtonGroup(self)
+        for tab, button in ((self.homeTab, self.btnHome), (self.editTab, self.btnEdit),
+                            (self.visTab, self.btnVis), (self.codeTab, self.btnCode)):
+            button.setCheckable(True)
+            self._nav_buttons.addButton(button, self.mainTabs.indexOf(tab))
+        self._return_to_edit = False
+        self.loadingPanel = LoadingPanel(self.mainTabs, self.windowBackground)
+        self._opening_preview = False
+        self.tasks.changed.connect(self._update_loading)
         self.mainTabs.tabBar().hide()
         self.mainTabs.setCurrentWidget(self.homeTab)
         self.mainTabs.currentChanged.connect(self.on_tab_changed)
         self.on_tab_changed(self.mainTabs.currentIndex())
         for view in (self.vehicleList, self.objectList):
+            view.setUniformItemSizes(True)
             view.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
             view.setTextElideMode(Qt.ElideRight)
 
+        # Справка открывается поверх текущей вкладки и не входит в её группу.
+        self.btnInfo.setCheckable(True)
         self.btnInfo.clicked.connect(self.toggle_btnInfo)
         self.btnClose.clicked.connect(self.close)
         self.btnMinimize.clicked.connect(self.showMinimized)
         self.btnHome.clicked.connect(lambda: self._show_tab(self.homeTab))
         self.btnEdit.clicked.connect(lambda: self._show_tab(self.editTab))
-        self.btnHomeEdit.clicked.connect(self.btnEdit.click)
+        for button in (self.btnHomeEdit, self.btnVisEdit, self.btnCodeEdit):
+            button.clicked.connect(self.btnEdit.click)
+        self.btnEditVis.clicked.connect(self.visualization.show_from_editor)
+        self.btnEditCode.clicked.connect(lambda: self._show_tab(self.codeTab, from_editor=True))
         self.btnHomeOpen.clicked.connect(self.btnOpenFolder.click)
         self.btnCode.clicked.connect(lambda: self._show_tab(self.codeTab))
         self._drag_pos = QPoint()
@@ -246,7 +393,7 @@ class MainWindowDesign(QMainWindow):
         self.setContentsMargins(margin, margin, margin, margin)
         self.setFixedSize(self.width() + 2 * margin, self.height() + 2 * margin)
         self.move(100 - margin, 100 - margin)
-        _add_shadow(self.windowRoot, blur=14, offset=3, opacity=90, color=(40, 32, 24))
+        self.windowShadow = WindowShadow(self.windowRoot, margin)
 
     def _setup_overlays(self):
         self.overlay = QWidget(self.workspace)
@@ -256,12 +403,14 @@ class MainWindowDesign(QMainWindow):
         self.overlay.raise_()
         self.overlay.mousePressEvent = self.overlay_clicked
 
-        self.panelContainer = ShadowContainer(
-            self.infoPanel, self.windowRoot)
-        self.panelContainer.move(self.contentsRect().width(), 0)
-        self.panelContainer.raise_()
+        # Рисуем тень прямо в окне, чтобы контейнер не обрезал её по углам.
+        self.workspaceLayout.removeWidget(self.infoPanel)
+        self.infoPanel.setParent(self.windowRoot)
+        self.infoPanel.setFixedWidth(self.infoPanel.maximumWidth())
+        _add_shadow(self.infoPanel, blur=self.GUIDE_SHADOW_BLUR, offset=0, opacity=150)
+        self.infoPanel.move(self.contentsRect().width() + self.GUIDE_SHADOW_BLUR, 0)
 
-        self.anim = QPropertyAnimation(self.panelContainer, b"pos")
+        self.anim = QPropertyAnimation(self.infoPanel, b"pos")
         self.anim.setDuration(300)
         self.anim.setEasingCurve(QEasingCurve.InOutQuad)
 
@@ -289,15 +438,22 @@ class MainWindowDesign(QMainWindow):
         with open(resource_path("assets/styles/disabled_buttons.qss"), encoding="utf-8") as f:
             style += "\n" + f.read()
         self.setStyleSheet(style)
-
-        self.visualization.apply_theme(monochrome)
-        for widget in (self.navigationIcons, self.homeArt):
+        for button, name in ((self.btnEditVis, "vis-normal"), (self.btnEditCode, "code-normal"),
+                             (self.btnVisEdit, "folder-back"), (self.btnCodeEdit, "folder-back")):
+            icon = QIcon(resource_path(f"assets/icons/{name}.svg"))
             if monochrome:
-                effect = QGraphicsColorizeEffect(widget)
-                effect.setColor(Qt.black)
-                widget.setGraphicsEffect(effect)
-            else:
-                widget.setGraphicsEffect(None)
+                pixmap = icon.pixmap(button.iconSize(), button.devicePixelRatioF())
+                icon = QIcon(_tinted_pixmap(pixmap, QColor("#111111")))
+            button.setIcon(icon)
+        self.visualization.apply_theme(monochrome)
+        if not self.loadingPanel.isHidden():
+            self.loadingPanel.refresh_backdrop()
+        if monochrome:
+            effect = QGraphicsColorizeEffect(self.navigationIcons)
+            effect.setColor(Qt.black)
+            self.navigationIcons.setGraphicsEffect(effect)
+        else:
+            self.navigationIcons.setGraphicsEffect(None)
 
         repo = "https://github.com/vortex845/stormworks-xml-editor"
         links = (
@@ -307,7 +463,7 @@ class MainWindowDesign(QMainWindow):
             ("StRS", repo + "/blob/main/StRS.md"),
         )
         color = "#111111" if monochrome else "#276348"
-        self.infoLinks.setText("<br>".join(
+        self.infoLinks.setText(" &nbsp; ".join(
             f'<a href="{url}" style="color:{color}">{name} ↗</a>' for name, url in links
         ))
 
@@ -337,38 +493,92 @@ class MainWindowDesign(QMainWindow):
             self.stepsLayout.addWidget(number, row, 0)
             self.stepsLayout.addWidget(label, row, 1)
 
-        # Одна таблица для подсказок на главной и самих сочетаний клавиш.
-        actions = (
-            ("open_btn", "openFolder", "Ctrl+O", self.btnOpenFolder.click),
-            ("search_nav", "searchVehicles", "Ctrl+F", self._focus_search),
-            ("savematrix_btn", "save", "Ctrl+S", self._save_from_keyboard),
-            ("home_nav", "home", "Ctrl+1", self.btnHome.click),
-            ("edit_nav", "editor", "Ctrl+2", self.btnEdit.click),
-            ("settings_title", "settings", "Ctrl+,", self.btnSettings.click),
-            ("info_title", "guide", "F1", self.btnInfo.click),
-        )
-        for row, (key, name, keys, action) in enumerate(actions):
-            label = QLabel()
-            label.setObjectName(f"{name}ShortcutLabel")
-            self.homeLabels[key] = label
-            badge = QLabel(keys)
-            badge.setObjectName(f"{name}KeyBadge")
+        self.shortcutsLayout.removeWidget(self.shortcutsTitle)
+        heading = QHBoxLayout()
+        heading.addWidget(self.shortcutsTitle, 1)
+        self.keyGroup = QPushButton("3D")
+        self.keyGroup.setObjectName("keyGroup")
+        self.keyGroup.setCheckable(True)
+        self.keyGroup.setCursor(Qt.PointingHandCursor)
+        heading.addWidget(self.keyGroup)
+        self.shortcutsLayout.insertLayout(0, heading)
+        self.shortcutsLayout.setSpacing(6)
+        self.shortcutsLayout.setContentsMargins(20, 14, 20, 14)
+        self.keysLayout.setVerticalSpacing(2)
+        self.keyRows = []
+        for row in range(len(GENERAL)):
+            label, badge = QLabel(), QLabel()
+            label.setProperty("role", "shortcut")
             badge.setProperty("role", "keyBadge")
             badge.setAlignment(Qt.AlignCenter)
-            self.keysLayout.addWidget(label, row, 0)
-            self.keysLayout.addWidget(badge, row, 1, Qt.AlignRight)
-            QShortcut(QKeySequence(keys), self, action)
-        QShortcut(QKeySequence("Esc"), self, self._close_guide)
+            line = QHBoxLayout()
+            line.setSpacing(6)
+            line.addWidget(label, 1)
+            line.addWidget(badge, 0, Qt.AlignRight)
+            self.keysLayout.addLayout(line, row, 0)
+            self.keyRows.append((label, badge))
+        self.keyGroup.clicked.connect(self._refresh_keys)
+
+    def _refresh_keys(self):
+        texts = TEXTS[self.current_lang]
+        keys = self.preferences.keys
+        camera = self.keyGroup.isChecked()
+        self.keyGroup.setText("←" if camera else "3D")
+        self.keyGroup.setToolTip(texts["tip_keys_general" if camera else "tip_keys_3d"])
+        self.shortcutsTitle.setText(texts["vis_nav" if camera else "home_shortcuts"])
+        rows = CAMERA if camera else GENERAL
+        for i, (label, badge) in enumerate(self.keyRows):
+            for widget in (label, badge):
+                widget.setVisible(i < len(rows))
+            if i < len(rows):
+                name, title, _ = rows[i]
+                label.setObjectName(name + "ShortcutLabel")
+                badge.setObjectName(name + "KeyBadge")
+                label.setText(texts[title])
+                key = display_key(keys[name])
+                badge.setText(key)
+                badge.setStyleSheet("font-size: 11px; padding: 1px 4px;" if len(key) > 12 else "")
+        for search in (self.vehicleSearchEdit, self.visualization.search, self.code_editor.search):
+            search.setToolTip(display_key(keys["searchVehicles"]))
 
     def _close_guide(self):
         if not self.overlay.isHidden():
             self.toggle_btnInfo()
 
-    def _show_tab(self, tab):
+    def _escape(self):
+        if not self.overlay.isHidden():
+            self._close_guide()
+        elif self._return_to_edit:
+            self._show_tab(self.editTab)
+        elif self.code_editor.search.hasFocus():
+            self.code_editor.editor.setFocus()
+
+    def _show_tab(self, tab, *, from_editor=False):
         self._close_guide()
         self.mainTabs.setCurrentWidget(tab)
+        self._return_to_edit = from_editor
+
+    def _update_loading(self):
+        # Открываем панель только при переходе на вкладку. Сигналы задач
+        # могут сменить этап на уже открытой панели или убрать её.
+        if not self._opening_preview and self.loadingPanel.isHidden():
+            return
+        tab = self.mainTabs.currentWidget()
+        if tab in (self.visTab, self.codeTab):
+            if tab is self.visTab:
+                stage, target, radius = "scene", self.visViewport, 12
+            else:
+                stage, target, radius = "code", self.codeContainer, 11
+            if self.tasks.busy("vehicle"):
+                stage = "vehicle"
+            if self.tasks.busy(stage):
+                self.loadingPanel.display(TEXTS[self.current_lang]["loading_" + stage], target, radius)
+                return
+        self.loadingPanel.dismiss()
 
     def _focus_search(self):
+        if not self.loadingPanel.isHidden():
+            return
         if self.mainTabs.currentWidget() is self.codeTab:
             self._close_guide()
             self.code_editor.focus_search()
@@ -383,12 +593,14 @@ class MainWindowDesign(QMainWindow):
         self.vehicleSearchEdit.selectAll()
 
     def _save_from_keyboard(self):
-        if self.overlay.isVisible():
+        if self.overlay.isVisible() or not self.loadingPanel.isHidden():
             return
         if self.mainTabs.currentWidget() is self.codeTab:
             self.code_editor.save()
         elif self.mainTabs.currentWidget() is self.editTab:
             self.btnSaveMatrix.click()
+        elif self.mainTabs.currentWidget() is self.visTab:
+            self.btnVisSave.click()
 
     def overlay_clicked(self, event):
         """Закрывает панель информации при клике на затемнение."""
@@ -396,16 +608,26 @@ class MainWindowDesign(QMainWindow):
             self.toggle_btnInfo()
 
     def on_tab_changed(self, index):
-        """Меняет фон при переключении вкладок."""
-        is_edit = self.mainTabs.widget(index) is self.editTab
-        if self.mainTabs.widget(index) is self.codeTab:
-            self.code_editor.refresh()
-        elif self.mainTabs.widget(index) is self.visTab:
-            self.visualization.refresh()
-        self.windowBackground.setProperty(
-            "editMode", "true" if is_edit else "false")
-        self.windowBackground.style().unpolish(self.windowBackground)
-        self.windowBackground.style().polish(self.windowBackground)
+        """Готовит данные только для открытой вкладки."""
+        self._return_to_edit = False
+        self._nav_buttons.button(index).setChecked(True)
+        self.loadingPanel.dismiss()
+        tab = self.mainTabs.widget(index)
+        if tab not in (self.visTab, self.codeTab):
+            return
+        # Пул сообщает о новой задаче до её запуска. В этот момент можно
+        # снять фон и отрисовать вкладку без конкуренции с разбором XML.
+        self._opening_preview = True
+        try:
+            if tab is self.codeTab:
+                self.code_editor.refresh()
+            else:
+                self.visualization.refresh()
+            # При возврате на вкладку задача уже могла выполняться.
+            if self.loadingPanel.isHidden():
+                self._update_loading()
+        finally:
+            self._opening_preview = False
 
     def _update_guide_tooltip(self):
         key = "tip_show_guide" if self.overlay.isHidden() else "tip_hide_guide"
@@ -414,23 +636,24 @@ class MainWindowDesign(QMainWindow):
     def toggle_btnInfo(self):
         """Показывает/скрывает панель информации."""
         self.anim.stop()
-        target_x = self.windowRoot.width()
-        if self.overlay.isHidden():
+        opening = self.overlay.isHidden()
+        self.btnInfo.setChecked(opening)
+        if opening:
             # Выравниваем руководство по боковой панели при любой высоте заголовка.
-            margins = self.panelContainer.layout().contentsMargins()
-            top = self.navigationBar.mapTo(self.windowRoot, QPoint()).y() - margins.top()
-            height = self.navigationBar.height() + margins.top() + margins.bottom()
-            self.panelContainer.setGeometry(self.panelContainer.x(), top, self.infoPanel.width(), height)
-            target_x -= self.infoPanel.width() - 10
+            top = self.navigationBar.mapTo(self.windowRoot, QPoint()).y()
+            self.infoPanel.setGeometry(
+                self.infoPanel.x(), top, self.infoPanel.width(), self.navigationBar.height())
+            target_x = self.windowRoot.width() - self.infoPanel.width()
             self.overlay.setGeometry(self.workspace.rect())
             self.overlay.show()
             self.overlay.raise_()
-            self.panelContainer.raise_()
+            self.infoPanel.raise_()
             self.navigationBar.raise_()
         else:
+            target_x = self.windowRoot.width() + self.GUIDE_SHADOW_BLUR
             self.overlay.hide()
-        self.anim.setStartValue(self.panelContainer.pos())
-        self.anim.setEndValue(QPoint(target_x, self.panelContainer.y()))
+        self.anim.setStartValue(self.infoPanel.pos())
+        self.anim.setEndValue(QPoint(target_x, self.infoPanel.y()))
         self._update_guide_tooltip()
         self.anim.start()
 
@@ -443,10 +666,11 @@ class MainWindowDesign(QMainWindow):
     def titleBar_mouse_move(self, event):
         """Перетаскивает окно за заголовок с ограничением по границам экрана."""
         if event.buttons() & Qt.LeftButton:
-            new_pos = event.globalPosition().toPoint() - self._drag_pos
-            screen = QApplication.primaryScreen().availableGeometry()
-            # К краю экрана прижимаем саму форму, а не прозрачное поле тени.
-            form = self.contentsRect()
+            cursor = event.globalPosition().toPoint()
+            new_pos = cursor - self._drag_pos
+            screen = (QApplication.screenAt(cursor) or self.screen()).availableGeometry()
+            # contentsRect включает прозрачную строку состояния под видимой формой.
+            form = self.windowRoot.geometry()
             x = max(screen.left() - form.left(), min(new_pos.x(), screen.right() - form.right()))
             y = max(screen.top() - form.top(), min(new_pos.y(), screen.bottom() - form.bottom()))
             self.move(x, y)
@@ -463,7 +687,7 @@ class MainWindowDesign(QMainWindow):
 
     def _translate_widgets(self):
         """Обновляет текст интерфейса при смене языка."""
-        texts = TEXTS[self.current_lang]
+        texts = shortcut_texts(TEXTS[self.current_lang], self.preferences.keys)
 
         self.btnOpenFolder.setText(texts["open_btn"])
         self.btnOpenFolder.setStyleSheet(
@@ -473,26 +697,34 @@ class MainWindowDesign(QMainWindow):
             f"font-size: {texts['savematrix_btn_size']};")
         self.btnRestoreBackup.setText(texts["restore_backup_btn"])
 
+        self.btnEditVis.setText(texts["vis_nav"])
+        self.btnEditVis.setToolTip(texts["tip_visualization"])
+        self.btnEditCode.setText(texts["code_nav"])
+        self.btnEditCode.setToolTip(texts["tip_code"])
+        for button in (self.btnVisEdit, self.btnCodeEdit):
+            button.setText(texts["edit_nav"])
+            button.setToolTip(texts["tip_back_to_edit"])
         self.btnMinimize.setToolTip(texts["tip_minimize"])
         self.btnClose.setToolTip(texts["tip_close"])
         self.btnHome.setToolTip(texts["tip_home"])
         self.btnEdit.setToolTip(texts["tip_edit"])
         self.visualization.translate(texts)
         self.code_editor.translate(texts)
+        self._update_loading()
         self.btnSettings.setToolTip(texts["tip_settings"])
         self.btnOpenFolder.setToolTip(texts["tip_open_folder"])
-        self.btnClearFolder.setToolTip(texts["tip_clear_folder"])
+        self.btnClearFolder.setToolTip(texts["tip_close"])
         self.btnClearFolder.setAccessibleName(texts["tip_clear_folder"])
+        for search in (self.vehicleSearchEdit, self.objectSearchEdit,
+                       self.visualization.search, self.code_editor.search):
+            clear = search.findChild(QToolButton)
+            if clear is not None:
+                clear.setToolTip(texts["tip_close"])
         self.btnFilter.setToolTip(texts["tip_filter"])
         self.btnRestoreBackup.setToolTip(texts["tip_restore"])
         self._update_guide_tooltip()
 
-        self.guideTitle.setText(texts["info_title"])
-        self.guideText.setText("\n\n".join((
-            texts["tip_open_folder"] + " (Ctrl+O)",
-            texts["step_select"], texts["step_save"], texts["guide_fields"],
-            texts["guide_backup"].format(texts["restore_backup_btn"]),
-        )))
+        self._translate_guide(texts)
         self.vehicleListTitle.setText(texts["vehiclelist_text"])
         self.objectListTitle.setText(texts["objectlist_text"])
         self._update_edit_summary()
@@ -504,6 +736,7 @@ class MainWindowDesign(QMainWindow):
 
         for key, label in self.homeLabels.items():
             label.setText(texts[key])
+        self._refresh_keys()
         self.btnHomeOpen.setText(texts["open_btn"])
         self.btnHomeOpen.setToolTip(texts["tip_open_folder"])
         self.btnHomeEdit.setText(texts["edit_nav"])
@@ -519,6 +752,26 @@ class MainWindowDesign(QMainWindow):
         ]
         for i, lbl in enumerate(self.wheel_labels):
             lbl.setText(wheel_display_names[i])
+
+    def _translate_guide(self, texts):
+        self.guideTitle.setText(texts["info_title"])
+        sections = (
+            ("home_start", texts["guide_open"], texts["filter_hint"]),
+            ("edit_nav", texts["guide_edit"], texts["guide_fields"], texts["guide_numbers"]),
+            ("vis_nav", texts["guide_vis"], texts["vis_controls"],
+             " · ".join(f"{display_key(self.preferences.keys[name])} — {texts[label]}"
+                        for name, label, _ in CAMERA)),
+            ("code_nav", texts["guide_code"]),
+            ("guide_files", texts["guide_sync"], texts["guide_backup"].format(texts["restore_backup_btn"])),
+            ("settings_clear_cache", texts["tip_clear_cache"]),
+        )
+        paragraphs = []
+        for title, *notes in sections:
+            paragraphs.append(f'<p style="margin:0 0 6px"><b>{escape(texts[title])}</b></p>')
+            for note in notes:
+                paragraphs.append(f'<p align="justify" style="margin:0 0 12px">{escape(note, quote=False)}</p>')
+        self.guideText.setText("".join(paragraphs))
+        self.guideScroll.verticalScrollBar().setValue(0)
 
     def _update_folder_label(self, folder_path):
         """Показывает открытую папку или сообщает, что папка не открыта."""
@@ -551,27 +804,24 @@ class MainWindowDesign(QMainWindow):
         self.vehicleCountLabel.setText(text)
 
     def _set_save_enabled(self, selected):
-        locked = self.code_editor.modified or self.preview_only
+        locked = self.code_editor.modified or self.visualization.modified or self.preview_only
         self.btnSaveMatrix.setEnabled(selected and not locked)
         key = "tip_save" if selected else "tip_select_object"
         if self.preview_only:
             key = "tip_vis_read_only"
+        elif self.visualization.modified:
+            key = "tip_vis_pending"
         elif locked:
             key = "tip_code_pending"
         self.btnSaveMatrix.setToolTip(TEXTS[self.current_lang][key])
 
-    def _set_object_summary(self, label, number, total, body_id):
-        text = TEXTS[self.current_lang]["vis_count"].format(number, total)
-        if body_id:
-            text += f"   ·   ID {body_id}"
-        shown = label.fontMetrics().elidedText(text, Qt.ElideRight, label.contentsRect().width())
-        label.setText(shown)
-        label.setToolTip(text)
+    def _set_object_summary(self, label, number, total):
+        label.setText(TEXTS[self.current_lang]["vis_count"].format(number, total))
 
     def _show_coordinates(self, coordinates=None):
         for axis, label in self.coordinate_labels.items():
             value = coordinates[axis] if coordinates is not None else "—"
-            text = f"{axis.upper()}: {value}"
+            text = f"{axis.upper()}  ·  {value}"
             shown = label.fontMetrics().elidedText(text, Qt.ElideRight, label.contentsRect().width())
             label.setText(shown)
             label.setToolTip(text if shown != text else "")
@@ -613,10 +863,13 @@ class MainWindowDesign(QMainWindow):
         ]
         names += [
             label.text()
-            for label, edit in zip(self.wheel_labels, self.wheel_edits) if edit in invalid_edits
+            for form in (self, self.visualization)
+            for label, edit in zip(form.wheel_labels, form.wheel_edits) if edit in invalid_edits
         ]
         self._show_message(
             texts["invalid_values_text"].format("\n".join(names)))
+        if invalid_edits[0] in self.visualization.wheel_edits:
+            self.visSliderScroll.ensureWidgetVisible(invalid_edits[0], 0, 8)
         invalid_edits[0].setFocus()
         invalid_edits[0].selectAll()
 
@@ -640,7 +893,8 @@ class MainWindowDesign(QMainWindow):
         finally:
             dialog.deleteLater()
 
-    def _exec_dialog(self, dialog):
+    @staticmethod
+    def _exec_dialog(dialog):
         """Затемняет только родительское окно и центрирует диалог над ним."""
         parent = dialog.parentWidget()
         # У настроек свой слой, чтобы при ответе на вопрос главное окно оставалось затемнённым.
@@ -704,6 +958,8 @@ def _dialog_header(dialog, title_name, close_name, close_tip, cancel_text):
 
 def _prepare_dropdown(popup):
     """За скруглёнными углами списка не должно быть фона и системной тени окна."""
+    # При разворачивании списка Qt временно показывает непрозрачный снимок окна.
+    QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
     popup.setWindowFlags(popup.windowFlags() | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint)
     popup.setAttribute(Qt.WA_TranslucentBackground)
     # Стиль Windows 11 добавляет собственную тень поверх системных настроек.
@@ -731,6 +987,10 @@ def _apply_dialog_style(dialog, panel_name):
     _add_button_shadows(dialog)
     if isinstance(dialog, WarningDialog):
         dialog.fit_message()
+    if isinstance(dialog, SyntaxColorDialog):
+        # Встроенная палитра Qt при показе фиксирует свой размер по sizeHint.
+        # Считаем его заранее, иначе у диалога обрезается правая колонка RGB.
+        dialog.picker.layout().activate()
     dialog.setFixedSize(dialog.minimumSize().expandedTo(dialog.minimumSizeHint()))
     panel.setGeometry(dialog.rect())
     return panel
@@ -800,11 +1060,7 @@ class FolderDialog(QFileDialog):
             normal = button.icon().pixmap(button.iconSize(), button.devicePixelRatioF())
             if normal.isNull():
                 continue
-            disabled = normal.copy()
-            painter = QPainter(disabled)
-            painter.setCompositionMode(QPainter.CompositionMode_SourceIn)
-            painter.fillRect(disabled.rect(), button.palette().color(QPalette.Disabled, QPalette.ButtonText))
-            painter.end()
+            disabled = _tinted_pixmap(normal, button.palette().color(QPalette.Disabled, QPalette.ButtonText))
             icon = QIcon(normal)
             icon.addPixmap(disabled, QIcon.Disabled)
             button.setIcon(icon)
@@ -825,7 +1081,7 @@ class FolderDialog(QFileDialog):
         grid = self.layout()
         header = _dialog_header(
             self, "folderDialogTitle", "btnCloseFolderDialog",
-            texts["tip_cancel_folder"], texts["settings_cancel"],
+            texts["tip_close"], texts["settings_cancel"],
         )
 
         # В режиме выбора папки у списка типов файлов нет других вариантов.
@@ -895,7 +1151,7 @@ class _StyledDialog(QDialog):
         self.content_layout = QVBoxLayout(self)
         _setup_dialog(self, title_text, theme)
         self.header = _dialog_header(
-            self, title_name, close_name, close_tip or texts["tip_discard"],
+            self, title_name, close_name, texts["tip_close"],
             close_tip or texts["settings_cancel"],
         )
         self.content_layout.addLayout(self.header)
@@ -908,7 +1164,7 @@ class _StyledDialog(QDialog):
         button.setToolTip(tooltip)
         return button
 
-    def _section(self, name, caption=None, stretch=0):
+    def _section(self, name, caption=None, stretch=0, *, container=None):
         """Раздел с общей шапкой и отступами для полей или флажков."""
         panel = QFrame()
         panel.setObjectName(f"{name}Panel")
@@ -926,7 +1182,12 @@ class _StyledDialog(QDialog):
         body.setContentsMargins(12, 12, 12, 12)
         body.setSpacing(10)
         layout.addWidget(fields, 1)
-        self.content_layout.addWidget(panel, stretch)
+        if container is not None:
+            body.setContentsMargins(12, 7, 12, 7)
+            body.setSpacing(6)
+            container.addWidget(panel, stretch)
+        else:
+            self.content_layout.addWidget(panel, stretch)
         return body
 
     def _add_footer(self, texts, *, cancel_name, accept_name, accept_text, accept_tip, actions=()):
@@ -999,6 +1260,67 @@ class WarningDialog(_StyledDialog):
         self.message.setFixedHeight(min(300, math.ceil(document.size().height())))
 
 
+class SyntaxColorDialog(_StyledDialog):
+    """Системная палитра Qt внутри общей рамки приложения."""
+
+    def __init__(self, parent, texts, title, color):
+        super().__init__(
+            parent, texts, theme=parent.property("theme"), role="palette",
+            title_name="colorTitle", title_text=title, close_name="btnCloseColor",
+        )
+        self.picker = QColorDialog(color, self)
+        self.picker.setOptions(QColorDialog.DontUseNativeDialog | QColorDialog.NoButtons)
+        self.picker.setWindowFlags(Qt.Widget)
+        self.picker.setObjectName("colorPicker")
+        self.picker.layout().setContentsMargins(0, 0, 0, 0)
+        for field in self.picker.findChildren(QSpinBox):
+            field.lineEdit().setTextMargins(7, 0, 0, 0)
+        self.picker.accepted.connect(self.accept)
+        self.picker.rejected.connect(self.reject)
+        self._section("color").addWidget(self.picker)
+        self._add_footer(
+            texts, cancel_name="btnCancelColor", accept_name="btnApplyColor",
+            accept_text=texts["settings_save"], accept_tip=texts["tip_pick_color"],
+        )
+        self.main_widget = _apply_dialog_style(self, "colorMainWidget")
+
+    def choose(self):
+        if MainWindowDesign._exec_dialog(self) == QDialog.Accepted:
+            return self.picker.currentColor()
+        return QColor()
+
+
+class ShortcutField(QLineEdit):
+    """Запись одного сочетания, включая Enter, Escape и отдельный модификатор ускорения."""
+
+    def __init__(self, name):
+        super().__init__()
+        self.setObjectName(name + "Binding")
+        self.setProperty("role", "binding")
+        self.setFixedSize(175, 30)
+        self.setReadOnly(True)
+        self.setAlignment(Qt.AlignCenter)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setContextMenuPolicy(Qt.NoContextMenu)
+        self.allow_modifier = name == "boost"
+        self.sequence = ""
+
+    def assign(self, sequence):
+        self.sequence = sequence
+        self.setText(display_key(sequence))
+
+    def event(self, event):
+        if event.type() == QEvent.ShortcutOverride:
+            event.accept()
+            return True
+        if event.type() == QEvent.KeyPress and event.key() not in (Qt.Key_Tab, Qt.Key_Backtab):
+            text = key_text(event)
+            if text and not event.isAutoRepeat() and (self.allow_modifier or text not in MODIFIERS.values()):
+                self.assign(text)
+            return True
+        return super().event(event)
+
+
 class SettingsWindowDesign(_StyledDialog):
     """Элементы и расположение настроек приложения."""
 
@@ -1007,11 +1329,25 @@ class SettingsWindowDesign(_StyledDialog):
             parent, texts, theme=theme, title_name="settingsTitle",
             title_text=texts["settings_title"], close_name="btnCloseSettings",
         )
-        interface = self._section("interface", texts["settings_interface"], stretch=2)
+        self.tabs = QTabWidget()
+        self.tabs.setObjectName("settingsTabs")
+        self.tabs.tabBar().setExpanding(True)
+        self.tabs.tabBar().setDrawBase(False)
+        self.content_layout.addWidget(self.tabs, 1)
+        general = self._page(texts["settings_general"])
+        interface = self._section("interface", texts["settings_interface"], container=general)
         self.combo_lang = self._add_combo(interface, "language", texts["settings_language_label"])
         self.combo_bg = self._add_combo(interface, "theme", texts["settings_theme_label"])
+        self.chk_remember_folder = QCheckBox(texts["settings_remember"])
+        self.chk_remember_folder.setObjectName("rememberFolderCheckBox")
+        self.chk_remember_folder.setToolTip(texts["tip_remember"])
+        interface.addWidget(self.chk_remember_folder)
+        self.chk_confirm_save = QCheckBox(texts["settings_confirm"])
+        self.chk_confirm_save.setObjectName("confirmSaveCheckBox")
+        self.chk_confirm_save.setToolTip(texts["tip_confirm"])
+        interface.addWidget(self.chk_confirm_save)
 
-        storage = self._section("storage", texts["settings_storage"], stretch=3)
+        storage = self._section("storage", texts["settings_storage"], container=general)
         self.chk_autosave = QCheckBox(texts["settings_autosave"])
         self.chk_autosave.setObjectName("autoBackupCheckBox")
         self.chk_autosave.setToolTip(texts["tip_autosave"])
@@ -1031,12 +1367,135 @@ class SettingsWindowDesign(_StyledDialog):
         cleanup.addWidget(self.btn_clear_logs, 1)
         storage.addLayout(cleanup)
 
+        self._syntax_page(texts)
+        self._view_page(texts)
+        self._keys_page(texts)
+        self.btn_clear_cache = self._button(
+            "btnClearCache", texts["settings_clear_cache"], texts["tip_clear_cache"])
         self._add_footer(
             texts, cancel_name="btnCancelSettings", accept_name="btnSaveSettings",
             accept_text=texts["settings_save"], accept_tip=texts["tip_save_settings"],
+            actions=(self.btn_clear_cache,),
         )
         self.main_widget = _apply_dialog_style(self, "settingsMainWidget")
         self.settingsOverlay = _dialog_overlay(self)
+
+    def _page(self, title):
+        page = QWidget()
+        self.tabs.addTab(page, title)
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 10, 0, 0)
+        layout.setSpacing(8)
+        return layout
+
+    def _keys_page(self, texts):
+        page = self._page(texts["key_tab"])
+        bar = QHBoxLayout()
+        self.key_hint = QLabel(texts["key_hint"])
+        bar.addWidget(self.key_hint, 1)
+        self.reset_keys = self._button("btnResetKeys", texts["settings_reset"], texts["tip_keys_reset"])
+        bar.addWidget(self.reset_keys)
+        page.addLayout(bar)
+        scroll = QScrollArea()
+        scroll.setObjectName("bindingScroll")
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        content = QWidget()
+        content.setObjectName("bindingContent")
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(0, 0, 5, 0)
+        self.bindings = {}
+        for title, entries in (("settings_general", GENERAL), ("vis_nav", CAMERA)):
+            group = self._section("binding" + title, texts[title], container=layout)
+            for name, caption, _ in entries:
+                row = QHBoxLayout()
+                field = ShortcutField(name)
+                field.setAccessibleName(texts[caption])
+                self.bindings[name] = field
+                row.addWidget(QLabel(texts[caption]), 1)
+                row.addWidget(field)
+                group.addLayout(row)
+        scroll.setWidget(content)
+        page.addWidget(scroll, 1)
+
+    def _syntax_page(self, texts):
+        page = self._page(texts["settings_syntax"])
+        palette = self._section("syntax", texts["settings_syntax"], container=page)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(10)
+        self.color_buttons = {}
+        for column, kind in enumerate(SYNTAX_COLORS):
+            label = QLabel(texts["syntax_" + kind])
+            label.setAlignment(Qt.AlignCenter)
+            label.setWordWrap(True)
+            button = self._button("syntax_" + kind, "#FFFFFF", texts["tip_pick_color"], "swatch")
+            button.setAccessibleName(label.text())
+            button.setIconSize(QSize(20, 20))
+            grid.addWidget(label, 0, column)
+            grid.addWidget(button, 1, column)
+            grid.setColumnStretch(column, 1)
+            self.color_buttons[kind] = button
+        palette.addLayout(grid)
+        self.reset_colors = self._button("btnResetColors", texts["settings_reset"], texts["tip_reset_colors"])
+        palette.addWidget(self.reset_colors, 0, Qt.AlignRight)
+        sample = self._section("syntaxPreview", texts["vis_badge"], stretch=1, container=page)
+        self.syntax_preview = QPlainTextEdit()
+        self.syntax_preview.setObjectName("syntaxSample")
+        self.syntax_preview.setReadOnly(True)
+        self.syntax_preview.setFocusPolicy(Qt.NoFocus)
+        self.preview_highlighter = XmlHighlighter(self.syntax_preview.document())
+        self.syntax_preview.setPlainText(
+            f'<!-- {texts["syntax_comment"]} -->\n<c d="wheel_advanced_3_sus">\n'
+            '    <o r="2,0,0,0,1,0,0,0,1" wheel_size="2">\n'
+            '        <vp x="-1" z="-12"/>\n    </o>\n</c>')
+        sample.addWidget(self.syntax_preview)
+
+    def _view_page(self, texts):
+        page = self._page(texts["vis_nav"])
+        view = self._section("render", texts["settings_quality"], container=page)
+        self.combo_quality = self._add_combo(view, "quality", texts["quality_mode"])
+        self.quality_hint = QLabel()
+        self.quality_hint.setWordWrap(True)
+        self.quality_hint.setMinimumHeight(40)
+        view.addWidget(self.quality_hint)
+        row = QHBoxLayout()
+        self.sensitivity = QSlider(Qt.Horizontal)
+        self.sensitivity.setRange(25, 300)
+        self.sensitivity.setObjectName("cameraSensitivity")
+        self.sensitivity.setAccessibleName(texts["settings_sensitivity"])
+        self.sensitivity_value = QLabel()
+        self.sensitivity_value.setFixedWidth(64)
+        self.sensitivity_value.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        row.addWidget(QLabel(texts["settings_sensitivity"]), 3)
+        row.addWidget(self.sensitivity, 2)
+        row.addWidget(self.sensitivity_value)
+        view.addLayout(row)
+        view.addWidget(QLabel(texts["camera_hint"]))
+        sliders = self._section("sliders", texts["settings_range"], container=page)
+        self.slider_min = QSpinBox()
+        self.slider_max = QSpinBox()
+        for field in (self.slider_min, self.slider_max):
+            field.lineEdit().setTextMargins(11, 0, 0, 0)
+        self.slider_min.setRange(-SLIDER_LIMIT, SLIDER_LIMIT - 1)
+        self.slider_max.setRange(-SLIDER_LIMIT + 1, SLIDER_LIMIT)
+        self.combo_step = QComboBox()
+        fields = QGridLayout()
+        fields.setHorizontalSpacing(12)
+        for i, (name, field) in enumerate((("slider_min", self.slider_min),
+                                           ("slider_max", self.slider_max),
+                                           ("slider_step", self.combo_step))):
+            field.setObjectName(name)
+            label = QLabel(texts[name])
+            label.setBuddy(field)
+            fields.addWidget(label, 0, i)
+            fields.addWidget(field, 1, i)
+            fields.setColumnStretch(i, 1)
+        sliders.addLayout(fields)
+        hint = QLabel(texts["range_hint"])
+        hint.setWordWrap(True)
+        sliders.addWidget(hint)
+        self.reset_view = self._button("btnResetView", texts["settings_reset"], texts["tip_reset_view"])
+        page.addWidget(self.reset_view, 0, Qt.AlignRight)
 
     @staticmethod
     def _add_combo(section, name, caption):

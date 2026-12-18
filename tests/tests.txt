@@ -1,1 +1,6 @@
+python tests/run_tests.py
+python tests/run_tests.py -p test_vehicle_view.py
+python tests/run_tests.py -k camera
+python tests/benchmark_render.py
+python tests/benchmark_render.py "korable Coast Guard.xml" --frames 15
 python -m unittest discover tests

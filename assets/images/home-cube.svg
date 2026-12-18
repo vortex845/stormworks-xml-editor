@@ -86,13 +86,13 @@
        width="6"
        height="6"
        rx="1"
-       stroke="#28664A"
+       stroke="#29343b"
        stroke-width="1.6"
        fill="#FFFFFF" />
     <g
        id="pull"
        fill="none"
-       stroke="#1D563F"
+       stroke="#235d98"
        stroke-width="2.6"
        stroke-linecap="round"
        stroke-linejoin="round">
@@ -140,7 +140,7 @@
   </defs>
   <g
      fill="none"
-     stroke="#347656"
+     stroke="#526272"
      stroke-width="1.6"
      stroke-linecap="round"
      stroke-linejoin="round"
@@ -178,7 +178,7 @@
   <!-- Рёбра вытянутой формы параллельны исходным рёбрам куба. -->
   <g
      fill="none"
-     stroke="#347656"
+     stroke="#526272"
      stroke-width="1.6"
      stroke-linecap="round"
      stroke-linejoin="round"
@@ -196,28 +196,27 @@
   </g>
   <!-- Единственный исходный куб. -->
   <g
-     stroke="#203E31"
+     stroke="#29343b"
      stroke-width="2"
      stroke-linejoin="round"
      id="g13">
     <path
        d="M81 65 130 42 179 65 130 88Z"
-       fill="url(#top)"
+       fill="#99dfb0"
        id="path11" />
     <path
        d="M130 88 179 65V121L130 144Z"
-       fill="url(#side)"
-       id="path12"
-       style="fill:#a3e6c2;fill-opacity:1" />
+       fill="#f18a76"
+       id="path12" />
     <path
        d="m 81,65 49,23 v 56 L 81,121 Z"
-       fill="url(#front)"
+       fill="#7ab5f2"
        id="path13"
        style="display:inline" />
   </g>
   <g
      fill="none"
-     stroke="#347656"
+     stroke="#526272"
      stroke-width="1.6"
      stroke-linecap="round"
      stroke-linejoin="round"

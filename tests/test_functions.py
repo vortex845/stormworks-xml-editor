@@ -40,11 +40,13 @@ class ReplaceFileTest(TempFolderTestCase):
         self.assertFalse((self.temp / "ship.xml.tmp").exists())
 
     def test_replaces_content(self):
+        """Замена содержимого"""
         replace_file(str(self.path), b"new")
         self.assertEqual(self.path.read_bytes(), b"new")
         self.assertFalse((self.temp / "ship.xml.tmp").exists())
 
     def test_failed_write_keeps_old_file(self):
+        """Сбой записи без потери файла"""
         with mock.patch.object(os, "fsync", side_effect=OSError("disk full")):
             with self.assertRaises(OSError):
                 replace_file(str(self.path), b"new")
@@ -52,6 +54,7 @@ class ReplaceFileTest(TempFolderTestCase):
 
     @unittest.skipUnless(os.name == "nt", "так ведёт себя только Windows")
     def test_file_opened_by_another_program(self):
+        """Занятый файл"""
         with open(self.path, "rb"):
             with self.assertRaises(PermissionError):
                 replace_file(str(self.path), b"new")
@@ -60,28 +63,41 @@ class ReplaceFileTest(TempFolderTestCase):
 
 class PatchAttributesTest(unittest.TestCase):
     def test_no_changes(self):
+        """XML без правок"""
         self.assertEqual(patch_attributes(VEHICLE, {}), VEHICLE)
 
     def test_changes_only_given_attribute(self):
+        """Изменение одного атрибута"""
         result = patch_attributes(VEHICLE, {2: {"wheel_size": "5"}})
         self.assertEqual(result, VEHICLE.replace(b"wheel_size='2'", b'wheel_size="5"'))
 
     def test_adds_and_removes_attribute(self):
+        """Добавление и удаление атрибута"""
         data = b'<v><o a="1" b="2"/></v>'
         self.assertEqual(patch_attributes(data, {1: {"c": "3"}}), b'<v><o a="1" b="2" c="3"/></v>')
         self.assertEqual(patch_attributes(data, {1: {"a": None}}), b'<v><o b="2"/></v>')
         self.assertEqual(patch_attributes(data, {1: {"нет": None}}), data)
 
     def test_several_elements(self):
+        """Правки нескольких элементов"""
         data = b'<v r="1"><o r="1"/><o r="1"/></v>'
         result = patch_attributes(data, {0: {"r": "20"}, 2: {"r": "30"}})
         self.assertEqual(result, b'<v r="20"><o r="1"/><o r="30"/></v>')
 
+    def test_mixed_patches_use_original_offsets(self):
+        """Вставка матрицы, удаление и замена атрибутов из разных тегов."""
+        xml = b'<v>\r\n<c wheel_size="2"><o a="42" b="7"/></c></v>'
+        result = patch_attributes(xml, {2: {"r": "1,0,0", "b": None, "a": "4.5"},
+                                        1: {"wheel_size": "1.25"}})
+        self.assertEqual(result, b'<v>\r\n<c wheel_size="1.25"><o a="4.5" r="1,0,0"/></c></v>')
+
     def test_ignores_tags_in_comments_and_cdata(self):
+        """Пропуск комментариев и CDATA"""
         data = b'<v><!-- <o r="1"/> --><![CDATA[<o r="1">]]><o r="1"/></v>'
         self.assertTrue(patch_attributes(data, {1: {"r": "2"}}).endswith(b'<o r="2"/></v>'))
 
     def test_keeps_encoding(self):
+        """Сохранение кодировки"""
         text = '<?xml version="1.0" encoding="{}"?><o d="имя" r="1"/>'
         for encoding in ("utf-8", "utf-8-sig", "windows-1251"):
             with self.subTest(encoding=encoding):
@@ -90,6 +106,7 @@ class PatchAttributesTest(unittest.TestCase):
                 self.assertEqual(result, source.replace('r="1"', 'r="2"').encode(encoding))
 
     def test_unknown_element(self):
+        """Неизвестный элемент"""
         with self.assertRaises(ValueError):
             patch_attributes(b"<v/>", {5: {"r": "1"}})
 
@@ -128,11 +145,13 @@ class PatchAttributesTest(unittest.TestCase):
 
 class NumberTest(unittest.TestCase):
     def test_accepted(self):
+        """Допустимые числа"""
         for text in ("1", "-1", "+1", "0.5", "1,5", ".5", "1.", "1e-05", "-4.37E-08", "1,5e3"):
             with self.subTest(text=text):
                 self.assertRegex(text, NUMBER_RE)
 
     def test_rejected(self):
+        """Недопустимые числа"""
         for text in ("", "abc", "1e", "e5", "1,5,2", "1.5.2", "--1", "-", ".", "1 0", "0x10", "nan", "１"):
             with self.subTest(text=text):
                 self.assertNotRegex(text, NUMBER_RE)
@@ -140,6 +159,7 @@ class NumberTest(unittest.TestCase):
 
 class BaseVehicleNameTest(unittest.TestCase):
     def test_versions_of_one_vehicle(self):
+        """Версии транспорта"""
         groups = (
             ("truck", "truck 2", "truck_v3", "Truck - Copy (2)", "truck final", "truck 1.2", "truck [WIP]"),
             ("катер", "катер — копия", "катер версия 3", "Катер 2"),
@@ -151,6 +171,7 @@ class BaseVehicleNameTest(unittest.TestCase):
                 self.assertEqual(len({base_vehicle_name(name + ".xml") for name in names}), 1)
 
     def test_localized_filter_words_follow_checkboxes(self):
+        """Перевод фильтров"""
         for suffix in ("копия", "Kopie", "copia", "copie", "コピー", "副本", "複製", "複本"):
             with self.subTest(suffix=suffix):
                 file_name = f"boat - {suffix}.xml"
@@ -164,6 +185,7 @@ class BaseVehicleNameTest(unittest.TestCase):
         self.assertEqual(base_vehicle_name("копия катера.xml"), "копия катера")
 
     def test_different_vehicles(self):
+        """Разные транспортные средства"""
         names = (
             "fire truck", "dump truck", "truck", "tank", "tanker", "mi-8", "mi-24", "t-34", "t-72",
             "boeing 737", "boeing 747", "old boat", "boat", "copy", "2", "10", "!!!",
@@ -176,6 +198,7 @@ class ListFilesTest(TempFolderTestCase):
         return sorted(os.path.basename(path) for path in list_files(str(folder), pattern))
 
     def test_brackets_in_folder_name(self):
+        """Скобки в имени папки"""
         for name in ("[abc]", "a"):
             (self.temp / name).mkdir()
         (self.temp / "[abc]" / "mine.xml").touch()
@@ -183,6 +206,7 @@ class ListFilesTest(TempFolderTestCase):
         self.assertEqual(self.names(self.temp / "[abc]"), ["mine.xml"])
 
     def test_takes_only_matching_files(self):
+        """Отбор файлов по маске"""
         folder = self.temp / "files"
         (folder / "folder.xml").mkdir(parents=True)
         (folder / "folder.xml" / "deep.xml").touch()
@@ -191,12 +215,14 @@ class ListFilesTest(TempFolderTestCase):
         self.assertEqual(self.names(folder), [".dot.xml", "B.XML", "a.xml"])
 
     def test_missing_folder(self):
+        """Отсутствующая папка"""
         with self.assertLogs(level="ERROR"):
             self.assertEqual(self.names(self.temp / "нет"), [])
 
 
 class ReadIntSettingTest(unittest.TestCase):
     def test_values(self):
+        """Числовые настройки"""
         for stored, expected in ((5, 5), ("7", 7), (99, 10), (-1, 3), ("abc", 3), (None, 3)):
             with self.subTest(stored=stored):
                 # Достаточно объекта с методом value(), как у QSettings
@@ -216,12 +242,14 @@ class LoggingTest(TempFolderTestCase):
         return {path.name for path in self.logs.iterdir()}
 
     def test_writes_to_file_of_the_day(self):
+        """Журнал текущего дня"""
         setup_logging()
         logging.info("привет")
         text = (self.logs / time.strftime("app_%Y-%m-%d.log")).read_text(encoding="utf-8")
         self.assertRegex(text, r"(?m)^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[INFO\] привет$")
 
     def test_removes_only_expired_logs(self):
+        """Удаление старых журналов"""
         for weeks in (1, 2, 3, 4):
             with self.subTest(weeks=weeks):
                 self.old_log("app_2025-01-01.log", weeks * 7 + 1)
@@ -234,6 +262,7 @@ class LoggingTest(TempFolderTestCase):
                 )
 
     def test_log_renamed_at_midnight_is_recognized(self):
+        """Смена журнала в полночь"""
         setup_logging()
         handler = logging.getLogger().handlers[0]
         handler.rolloverAt = int(time.time()) - 1
@@ -244,4 +273,5 @@ class LoggingTest(TempFolderTestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    from run_tests import run_file
+    run_file()

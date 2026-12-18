@@ -14,11 +14,11 @@ from PySide6.QtGui import QHelpEvent, QIcon, QKeySequence, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QFileDialog, QFrame, QGraphicsDropShadowEffect, QLabel, QLineEdit,
-    QListView, QPushButton, QSlider, QStyle, QStyleOptionSlider, QToolButton, QToolTip,
+    QListView, QPushButton, QSlider, QStyle, QStyleOptionFrame, QStyleOptionSlider, QToolButton, QToolTip,
 )
 
 from common import IDENTITY, TEXTS, VEHICLE, WindowTestCase, app, mainwindow
-from ui_design import WarningDialog
+from ui_design import SyntaxColorDialog, WarningDialog
 
 NO_SPACE = OSError(errno.ENOSPC, "No space left on device")
 
@@ -34,7 +34,78 @@ class HomeTest(WindowTestCase):
         self.window.activateWindow()
         app.processEvents()
 
+    def test_original_width_with_and_without_guide(self):
+        """Ширина окна со справкой и без неё"""
+        w = self.window
+        self.assertEqual(w.contentsRect().width(), 1024)
+        w.btnInfo.click()
+        w.anim.setCurrentTime(w.anim.duration())
+        app.processEvents()
+        self.assertEqual(w.windowRoot.width(), 1024)
+        self.assertEqual(w.infoPanel.width(), 380)
+
+    def test_active_navigation_follows_tab_and_theme(self):
+        """Активная кнопка навигации"""
+        w = self.window
+        buttons = (w.btnHome, w.btnEdit, w.btnVis, w.btnCode)
+        self.assertTrue(w.btnHome.isChecked())
+        for theme, color in (("gradient", "#b8e6ca"), ("white", "#c7c7c7")):
+            w.current_bg = theme
+            w.apply_theme()
+            for tab, button in zip((w.homeTab, w.editTab, w.visTab, w.codeTab), buttons):
+                w.mainTabs.setCurrentWidget(tab)
+                button.click()
+                app.processEvents()
+                self.assertEqual([b for b in buttons if b.isChecked()], [button])
+                self.assertEqual(button.grab().toImage().pixelColor(7, 7).name(), color)
+
+    def test_info_highlight_tracks_guide_without_changing_tab(self):
+        """Выделение справки"""
+        w = self.window
+        w.btnVis.click()
+        for theme in ("gradient", "white"):
+            w.current_bg = theme
+            w.apply_theme()
+            w.btnInfo.click()
+            w.anim.setCurrentTime(w.anim.duration())
+            app.processEvents()
+            self.assertTrue(w.btnInfo.isChecked())
+            self.assertTrue(w.btnVis.isChecked())
+            self.assertEqual(w.btnInfo.grab().toImage().pixelColor(7, 7),
+                             w.btnVis.grab().toImage().pixelColor(7, 7))
+            # Между панелью и краем родителя помещается вся тень слева.
+            panel = w.infoPanel
+            self.assertGreaterEqual(panel.x(), panel.graphicsEffect().blurRadius())
+            QTest.mouseClick(w.overlay, Qt.LeftButton, pos=QPoint(250, 120))
+            self.assertFalse(w.btnInfo.isChecked())
+            QTest.keyClick(w, Qt.Key_F1)
+            self.assertTrue(w.btnInfo.isChecked())
+            QTest.keyClick(w, Qt.Key_Escape)
+            self.assertFalse(w.btnInfo.isChecked())
+            self.assertTrue(w.btnVis.isChecked())
+
+    def test_guide_and_navigation_share_visible_top_and_bottom(self):
+        """Высота панелей"""
+        w = self.window
+        w.btnInfo.click()
+        w.anim.setCurrentTime(w.anim.duration())
+
+        def limits(panel):
+            # Учитываем отступы QSS, которые не входят в QWidget.geometry().
+            option = QStyleOptionFrame()
+            option.initFrom(panel)
+            rect = panel.style().subElementRect(QStyle.SE_FrameContents, option, panel)
+            return (panel.mapTo(w.windowRoot, rect.topLeft()).y(),
+                    panel.mapTo(w.windowRoot, rect.bottomLeft()).y())
+
+        for theme in ("gradient", "white"):
+            w.current_bg = theme
+            w.apply_theme()
+            app.processEvents()
+            self.assertEqual(limits(w.infoPanel), limits(w.navigationBar))
+
     def test_title_bar_controls(self):
+        """Кнопки заголовка"""
         w = self.window
         self.assertEqual(w.titleBar.height(), 48)
         for widget in (w.appLogo, w.versionLabel, w.btnMinimize, w.btnClose):
@@ -48,7 +119,41 @@ class HomeTest(WindowTestCase):
         QTest.mouseClick(w.btnClose, Qt.LeftButton)
         self.assertTrue(w.isHidden())
 
+    def test_workspace_margins_match_across_tabs(self):
+        """Отступы вкладок"""
+        w = self.window
+        self.open_vehicle(target="wheel")
+        for theme in ("gradient", "white"):
+            w.current_bg = theme
+            w.apply_theme()
+            for tab in (w.homeTab, w.editTab, w.visTab, w.codeTab):
+                with self.subTest(tab=tab.objectName(), theme=theme):
+                    w.mainTabs.setCurrentWidget(tab)
+                    self.wait_tasks()
+                    app.processEvents()
+                    self.assertEqual(tab.childrenRect(), tab.rect().adjusted(10, 10, -10, -10))
+            self.assertEqual(w.objectSummaryLabel.y(), w.vehicleCountLabel.y())
+            self.assertEqual(w.btnRestoreBackup.y(), w.code_editor.save_button.y())
+
+    def test_window_shadow_is_cached_outside_the_content(self):
+        """Кеш тени окна"""
+        w = self.window
+        self.assertIsNone(w.windowRoot.graphicsEffect())
+        shadow = w.windowShadow
+        self.assertIs(shadow.parentWidget(), w)
+        self.assertTrue(shadow.testAttribute(Qt.WA_TransparentForMouseEvents))
+        image = shadow.pixmap()
+        self.assertFalse(image.isNull())
+        self.assertTrue(shadow.geometry().contains(w.windowRoot.geometry()))
+        edge = round((w.windowRoot.x() - shadow.x() - 2) * image.devicePixelRatio())
+        self.assertGreater(image.toImage().pixelColor(edge, image.height() // 2).alpha(), 0)
+        QTest.mouseMove(w.btnEdit)
+        w.btnEdit.repaint()
+        app.processEvents()
+        self.assertEqual(shadow.pixmap().cacheKey(), image.cacheKey())
+
     def test_button_and_toast_shadows_follow_theme(self):
+        """Тени кнопок и уведомлений"""
         w = self.window
         for theme in ("white", "gradient"):
             w.current_bg = theme
@@ -69,6 +174,7 @@ class HomeTest(WindowTestCase):
                     self.assertTrue(w.statusToast.testAttribute(Qt.WA_TransparentForMouseEvents))
 
     def test_home_and_guide(self):
+        """Главная и справка"""
         w = self.window
         self.assertIs(w.mainTabs.currentWidget(), w.homeTab)
         self.assertIn("Stormworks", w.savePath.text())
@@ -84,21 +190,144 @@ class HomeTest(WindowTestCase):
                 self.assertIn(texts["restore_backup_btn"], w.guideText.text())
 
     def test_home_actions(self):
+        """Кнопки главной"""
         w = self.window
         with mock.patch.object(QFileDialog, "exec", return_value=QFileDialog.Rejected):
             w.btnHomeOpen.click()
+            self.wait_tasks()
         self.assertIs(w.mainTabs.currentWidget(), w.homeTab)
         self.write("boat.xml")
         with mock.patch.object(QFileDialog, "exec", return_value=QFileDialog.Accepted), \
                 mock.patch.object(QFileDialog, "selectedFiles", return_value=[str(self.folder)]):
             w.btnHomeOpen.click()
+            self.wait_tasks()
         self.assertIs(w.mainTabs.currentWidget(), w.editTab)
         self.assertEqual(self.rows(w.vehicleList), ["boat.xml"])
         w.btnHome.click()
         w.btnHomeEdit.click()
         self.assertIs(w.mainTabs.currentWidget(), w.editTab)
 
+    def test_edit_navigation_and_matching_layout(self):
+        """Переходы из редактора"""
+        w = self.window
+        path = self.open_vehicle(target="door")
+        for theme in ("gradient", "white"):
+            w.current_bg = theme
+            w.apply_theme()
+            app.processEvents()
+            w.btnEditVis.click()
+            self.wait_tasks()
+            app.processEvents()
+            vis = w.visualization
+            self.assertIs(w.mainTabs.currentWidget(), w.visTab)
+            self.assertTrue(vis.file_mode)
+            self.assertEqual(vis.summary.text(), w.objectSummaryLabel.text())
+            self.assertEqual(w.coordinateXLabel.text(), w.visCoordinateX.text())
+            self.assertEqual(w.propertiesDivider.geometry(), w.visDivider.geometry())
+            self.assertEqual(w.editMatrixDivider.geometry(), w.visMatrixDivider.geometry())
+            self.assertEqual(w.objectSearchEdit.size(), vis.search.size())
+            for i, field in enumerate(w.matrix_edits):
+                cell = w.visMatrixGrid.itemAtPosition(*divmod(i, 3)).widget()
+                self.assertEqual(field.geometry(), cell.geometry())
+                self.assertEqual(field.palette().color(QPalette.Base), cell.palette().color(QPalette.Window))
+            vis._pick(0)
+            vis.mode_button.click()
+            QTest.mouseClick(w.btnVisEdit, Qt.LeftButton)
+            self.assertIs(w.mainTabs.currentWidget(), w.editTab)
+            self.assertEqual(w.objectList.currentItem().text(), "door")
+            w.btnEditVis.click()
+            self.assertTrue(vis.file_mode)
+            self.assertEqual(vis.summary.text(), w.objectSummaryLabel.text())
+            QTest.mouseClick(w.btnVisEdit, Qt.LeftButton)
+            self.assertIs(w.mainTabs.currentWidget(), w.editTab)
+            w.btnEditCode.click()
+            self.wait_tasks()
+            self.assertIs(w.mainTabs.currentWidget(), w.codeTab)
+            self.assertEqual(w.code_editor.path, str(path))
+            self.assertEqual(w.btnVisEdit.size(), w.btnCodeEdit.size())
+            QTest.mouseClick(w.btnCodeEdit, Qt.LeftButton)
+            self.assertIs(w.mainTabs.currentWidget(), w.editTab)
+            self.assertEqual(w.objectList.currentItem().text(), "door")
+        self.assertEqual(path.read_bytes(), VEHICLE)
+
+    def test_return_buttons_without_file_in_all_languages(self):
+        """Возврат без файла на всех языках"""
+        w = self.window
+        for language, texts in TEXTS.items():
+            w.current_lang = language
+            w.apply_language()
+            for entry, back in ((w.btnVis, w.btnVisEdit), (w.btnCode, w.btnCodeEdit)):
+                entry.click()
+                app.processEvents()
+                self.assertTrue(back.isVisible() and back.isEnabled())
+                self.assertEqual(back.text(), texts["edit_nav"])
+                self.assertEqual(back.toolTip(), texts["tip_back_to_edit"])
+                self.assertFalse(back.icon().isNull())
+                QTest.mouseClick(back, Qt.LeftButton)
+                self.assertIs(w.mainTabs.currentWidget(), w.editTab)
+
+    def test_guide_scroll_and_shortcuts_in_all_languages(self):
+        """Прокрутка справки и подсказки клавиш"""
+        w = self.window
+        w.btnInfo.click()
+        w.anim.setCurrentTime(w.anim.duration())
+        for lang in TEXTS:
+            with self.subTest(lang=lang):
+                w.current_lang = lang
+                w.apply_language()
+                app.processEvents()
+                self.assertEqual(w.guideLayout.contentsMargins(), QMargins(20, 20, 20, 20))
+                self.assertEqual(w.guideScroll.horizontalScrollBar().maximum(), 0)
+                self.assertLessEqual(w.guideText.heightForWidth(w.guideText.width()), w.guideText.height())
+                bar = w.guideScroll.verticalScrollBar()
+                self.assertGreater(bar.maximum(), 0)
+                links = w.infoLinks.pos()
+                bar.setValue(bar.maximum())
+                self.assertEqual(w.infoLinks.pos(), links)
+                for label in w.shortcutsPanel.findChildren(QLabel):
+                    self.assertLessEqual(label.fontMetrics().horizontalAdvance(label.text()),
+                                         label.contentsRect().width())
+                    self.assertTrue(w.shortcutsPanel.rect().contains(label.geometry()))
+
+    def test_cache_cleanup_keeps_file_and_rebuilds_inactive_tabs(self):
+        """Очистка кеша вкладок"""
+        w = self.window
+        path = self.open_vehicle(target="wheel")
+        QTest.keySequence(w, QKeySequence("Ctrl+3"))
+        self.wait_tasks()
+        self.assertTrue(w.visualization.viewer.blocks)
+        QTest.keySequence(w, QKeySequence("Ctrl+4"))
+        self.wait_tasks()
+        self.assertEqual(w.code_editor.source, VEHICLE)
+        w.btnEdit.click()
+        w.matrixRow1Col1Edit.setText("4")
+
+        def clean(dialog):
+            dialog.show()
+            dialog.btn_clear_cache.click()
+            self.assertTrue(dialog.isVisible())
+            self.assertEqual(self.notice(), self.texts["cache_cleared"])
+            dialog.reject()
+            return dialog.result()
+
+        with mock.patch.object(mainwindow.SettingsWindow, "exec", clean):
+            w.btnSettings.click()
+        self.assertFalse(w.visualization.viewer.blocks)
+        self.assertIsNone(w.code_editor.source)
+        self.assertEqual(w.matrixRow1Col1Edit.text(), "4")
+        self.assertEqual(w.current_file_path, str(path))
+        w.btnEditVis.click()
+        self.wait_tasks()
+        self.assertTrue(w.visualization.viewer.blocks)
+        w.btnCode.click()
+        self.wait_tasks()
+        self.assertEqual(w.code_editor.source, VEHICLE)
+        self.assertTrue(w.code_editor.editor.isReadOnly())
+        self.assertEqual(path.read_bytes(), VEHICLE)
+        self.assertEqual(self.backups(), [])
+
     def test_visualization_is_independent_of_editor(self):
+        """Независимость 3D от редактора"""
         w = self.window
         self.assertTrue(w.folderPathLabel.property("empty"))
         path = self.open_vehicle(target="wheel")
@@ -108,6 +337,7 @@ class HomeTest(WindowTestCase):
             w.current_bg = theme
             w.apply_theme()
             w.btnVis.click()
+            self.wait_tasks()
             app.processEvents()
             self.assertIs(w.mainTabs.currentWidget(), w.visTab)
             if w.visualization.file_mode:
@@ -133,9 +363,11 @@ class HomeTest(WindowTestCase):
             w.visSliderYX.setValue(-4)
             w.visSliderZY.setValue(6)
             QTest.keySequence(w, QKeySequence("Ctrl+S"))
+            self.wait_tasks()
             w.btnEdit.click()
             self.assertEqual(self.matrix(), editor)
             w.btnVis.click()
+            self.wait_tasks()
             self.assertEqual(w.visCube.matrix, ((3, 0, 0), (-4, -2, 0), (0, 6, 0)))
             w.btnVisRestore.click()
             self.assertEqual(w.visCube.matrix, ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
@@ -144,8 +376,10 @@ class HomeTest(WindowTestCase):
             self.assertEqual(self.backups(), [])
 
     def test_visualization_drag_and_reset_without_opening_a_file(self):
+        """Пробный куб без файла"""
         w = self.window
         w.btnVis.click()
+        self.wait_tasks()
         app.processEvents()
         initial = w.visCube.grab().toImage()
         self.assertEqual(len(w.visSliderScroll.findChildren(QSlider)), 9)
@@ -177,8 +411,10 @@ class HomeTest(WindowTestCase):
             self.assertEqual(w.visSliderScroll.verticalScrollBar().value(), 0)
 
     def test_slider_hover_highlights_track_and_cell_without_changing_values(self):
+        """Подсветка ползунка и ячейки"""
         w = self.window
         w.btnVis.click()
+        self.wait_tasks()
         matrix = w.visCube.matrix
         for theme in ("gradient", "white"):
             w.current_bg = theme
@@ -200,8 +436,10 @@ class HomeTest(WindowTestCase):
             self.assertEqual(w.visCube.matrix, matrix)
 
     def test_visualization_wheel_moves_only_the_slider_list(self):
+        """Прокрутка ползунков"""
         w = self.window
         w.btnVis.click()
+        self.wait_tasks()
         app.processEvents()
         bar = w.visSliderScroll.verticalScrollBar()
         self.assertTrue(bar.isVisible())
@@ -215,8 +453,10 @@ class HomeTest(WindowTestCase):
         self.assertEqual(w.visCube.matrix, matrix)
 
     def test_visualization_shear_and_singular_matrix(self):
+        """Сдвиг граней и вырожденная матрица"""
         w = self.window
         w.btnVis.click()
+        self.wait_tasks()
         app.processEvents()
         x, y, z = w.visCube.edges
         w.visSliderXY.setValue(1)
@@ -232,8 +472,10 @@ class HomeTest(WindowTestCase):
         self.assertFalse(w.visCube.grab().isNull())
 
     def test_visualization_signed_scaling(self):
+        """Отрицательный масштаб"""
         w = self.window
         w.btnVis.click()
+        self.wait_tasks()
         app.processEvents()
         unit = w.visCube._unit_size()
         w.visSliderX.setValue(3)
@@ -248,6 +490,7 @@ class HomeTest(WindowTestCase):
         self.assertFalse(w.visCube.grab().isNull())
 
     def test_shortcuts(self):
+        """Горячие клавиши"""
         w = self.window
         with mock.patch.object(QFileDialog, "exec", return_value=QFileDialog.Rejected) as choose:
             QTest.keySequence(w, QKeySequence("Ctrl+O"))
@@ -262,6 +505,7 @@ class HomeTest(WindowTestCase):
         QTest.keySequence(w, QKeySequence("Ctrl+1"))
         self.assertIs(w.mainTabs.currentWidget(), w.homeTab)
         QTest.keySequence(w, QKeySequence("Ctrl+S"))
+        self.wait_tasks()
         self.assertEqual(path.read_bytes(), VEHICLE)
         QTest.keySequence(w, QKeySequence("Ctrl+2"))
         self.assertIs(w.mainTabs.currentWidget(), w.editTab)
@@ -270,11 +514,13 @@ class HomeTest(WindowTestCase):
         QTest.keyClick(w, Qt.Key_Escape)
         self.assertFalse(w.overlay.isVisible())
         QTest.keySequence(w, QKeySequence("Ctrl+S"))
+        self.wait_tasks()
         self.assertIn(b'r="4,0,0', path.read_bytes())
 
 
 class FolderTest(WindowTestCase):
     def test_folder_dialog_follows_theme(self):
+        """Тема проводника"""
         w = self.window
 
         def check(dialog):
@@ -301,15 +547,17 @@ class FolderTest(WindowTestCase):
             self.assertTrue(dialog.isHidden())
             return dialog.result()
 
-        for theme, background, accent in (("gradient", "#f3ebdd", "#2ecc71"), ("white", "#ffffff", "#111111")):
+        for theme, background, accent in (("gradient", "#f3ebdd", "#49d07f"), ("white", "#ffffff", "#111111")):
             with self.subTest(theme=theme), mock.patch.object(QFileDialog, "exec", check):
                 w.current_bg = theme
                 w.apply_theme()
                 w.open_folder_and_load_xml()
+                self.wait_tasks()
                 self.assertIsNone(w.current_folder_path)
                 self.assertTrue(w.settingsOverlay.isHidden())
 
     def test_selected_computer_icon(self):
+        """Выделение значка компьютера"""
         def check(dialog):
             dialog.setDirectory(str(self.folder))
             dialog.show()
@@ -347,8 +595,10 @@ class FolderTest(WindowTestCase):
                 self.window.current_bg = theme
                 self.window.apply_theme()
                 self.window.open_folder_and_load_xml()
+                self.wait_tasks()
 
     def test_folder_dialog_accepts_typed_path(self):
+        """Ввод пути вручную"""
         folder = self.folder / "Мои постройки"
         folder.mkdir()
         (folder / "boat.xml").write_bytes(VEHICLE)
@@ -363,10 +613,11 @@ class FolderTest(WindowTestCase):
 
         with mock.patch.object(QFileDialog, "exec", enter_path):
             self.window.open_folder_and_load_xml()
+            self.wait_tasks()
         self.assertEqual(self.rows(self.window.vehicleList), ["boat.xml"])
 
     def test_lists_xml_files(self):
-        """FR-07, FR-13"""
+        """Список XML (FR-07, FR-13)"""
         for name in ("a.xml", "B.XML", "a.xml.bak1", "note.txt"):
             self.write(name)
         self.open_folder()
@@ -374,7 +625,7 @@ class FolderTest(WindowTestCase):
         self.assertEqual(self.window.vehicleCountLabel.text(), self.texts["file_count"].format(2))
 
     def test_empty_folder(self):
-        """FR-08"""
+        """Пустая папка (FR-08)"""
         self.open_folder()
         self.assertEqual(self.rows(self.window.vehicleList), [self.texts["no_files"]])
         self.assertEqual(self.window.vehicleCountLabel.text(), self.texts["file_count"].format(0))
@@ -384,6 +635,7 @@ class FolderTest(WindowTestCase):
         self.assertFalse(self.window.btnClearFolder.isEnabled())
 
     def test_clear_folder_resets_editor_and_stops_watching(self):
+        """Закрытие папки и сброс наблюдения"""
         w = self.window
         self.assertFalse(w.btnClearFolder.isEnabled())
         path = self.open_vehicle(target="wheel")
@@ -413,6 +665,7 @@ class FolderTest(WindowTestCase):
         self.assertEqual(self.rows(w.vehicleList), ["ship.xml"])
 
     def test_clear_folder_asks_before_discarding_edits(self):
+        """Подтверждение отмены правок"""
         w = self.window
         path = self.open_vehicle(target="wheel")
         w.matrixRow1Col1Edit.setText("7")
@@ -429,7 +682,7 @@ class FolderTest(WindowTestCase):
         self.assertEqual(self.backups(), [])
 
     def test_brackets_in_folder_name(self):
-        """FR-07, TC-01"""
+        """Путь со скобками (FR-07, TC-01)"""
         for name, file_name in (("[abc]", "mine.xml"), ("a", "other.xml")):
             (self.folder / name).mkdir()
             (self.folder / name / file_name).write_bytes(VEHICLE)
@@ -437,7 +690,7 @@ class FolderTest(WindowTestCase):
         self.assertEqual(self.rows(self.window.vehicleList), ["mine.xml"])
 
     def test_search(self):
-        """FR-10"""
+        """Поиск транспорта (FR-10)"""
         for name in ("Boat.xml", "truck.xml"):
             self.write(name)
         self.open_folder()
@@ -447,7 +700,7 @@ class FolderTest(WindowTestCase):
         self.assertEqual(self.window.vehicleCountLabel.text(), self.texts["file_count_filtered"].format(2, 1))
 
     def test_hide_similar(self):
-        """FR-11, TC-02"""
+        """Скрытие похожих имён (FR-11, TC-02)"""
         for name in ("dump truck.xml", "fire truck.xml", "truck.xml", "truck 2.xml", "truck v3.xml"):
             self.write(name)
         self.open_folder()
@@ -461,7 +714,7 @@ class FolderTest(WindowTestCase):
         self.assertEqual(len(list(self.folder.iterdir())), 5)
 
     def test_other_folder_resets_selection(self):
-        """FR-09, FR-27, TC-09"""
+        """Смена папки (FR-09, FR-27, TC-09)"""
         path = self.open_vehicle(target="wheel")
         other = self.temp / "other"
         other.mkdir()
@@ -474,7 +727,7 @@ class FolderTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), VEHICLE)
 
     def test_cancelled_choice_keeps_everything(self):
-        """FR-06"""
+        """Отмена выбора папки (FR-06)"""
         self.open_vehicle(target="wheel")
         self.window.matrixRow1Col1Edit.setText("7")
         self.open_folder(self.temp, accepted=False)
@@ -487,10 +740,11 @@ class ObjectsTest(WindowTestCase):
         w = self.window
         self.assertEqual(
             (w.coordinateXLabel.text(), w.coordinateYLabel.text(), w.coordinateZLabel.text()),
-            (f"X: {x}", f"Y: {y}", f"Z: {z}"),
+            (f"X  ·  {x}", f"Y  ·  {y}", f"Z  ·  {z}"),
         )
 
     def test_coordinates_follow_selection(self):
+        """Обновление координат"""
         w = self.window
         self.assert_coordinates()
         path = self.open_vehicle(target="wheel")
@@ -510,6 +764,7 @@ class ObjectsTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), VEHICLE)
 
     def test_coordinates_belong_to_the_selected_object(self):
+        """Координаты выбранного объекта"""
         data = vehicle(
             '<c d="plain"><o><vp y="-7"/></o></c>',
             '<o d="origin"><vp/></o>',
@@ -531,20 +786,22 @@ class ObjectsTest(WindowTestCase):
         self.assert_coordinates(8, 0, 0)
 
     def test_long_coordinate_and_placeholder(self):
+        """Длинные и отсутствующие координаты"""
         value = "-1234567890123456789"
         self.open_vehicle(vehicle(f'<c d="first"><vp x="{value}"/></c>'), target="first")
-        self.assertEqual(self.window.coordinateXLabel.toolTip(), f"X: {value}")
+        self.assertEqual(self.window.coordinateXLabel.toolTip(), f"X  ·  {value}")
         self.open_vehicle(b"<v/>")
         self.window.objectList.setCurrentRow(0)
         self.assert_coordinates()
         self.assertEqual(self.window.coordinateXLabel.toolTip(), "")
 
     def test_list(self):
-        """FR-15, FR-16, FR-17"""
+        """Список объектов (FR-15, FR-16, FR-17)"""
         self.open_vehicle()
         self.assertEqual(self.objects(), ["wheel", "door", "lua", "object", "object"])
 
     def test_unnamed_objects_keep_separate_selections(self):
+        """Выбор безымянных объектов"""
         first = f'<o r="{IDENTITY}"><vp x="12"/></o>'
         second = f'<o d="  " r="{IDENTITY}"><vp y="-5"/></o>'
         path = self.open_vehicle(vehicle(first, second))
@@ -573,19 +830,19 @@ class ObjectsTest(WindowTestCase):
         ])
 
     def test_no_objects(self):
-        """FR-18"""
+        """Транспорт без объектов (FR-18)"""
         self.open_vehicle(b"<v/>")
         self.assertEqual(self.objects(), [self.texts["no_objects"]])
         self.assertEqual(self.messages, [])
 
     def test_search(self):
-        """FR-19"""
+        """Поиск объектов (FR-19)"""
         self.open_vehicle()
         self.window.filter_objects("WHE")
         self.assertEqual(self.rows(self.window.objectList, only_shown=True), ["wheel"])
 
     def test_values_of_wheel(self):
-        """FR-24, FR-25, FR-26"""
+        """Параметры колеса (FR-24, FR-25, FR-26)"""
         self.open_vehicle(target="wheel")
         # Длинное число видно не полностью: в поле помещается 3 символа
         self.assertEqual(self.matrix(), ["1", "0", "0", "0", "-4.", "1", "0", "-1", "0"])
@@ -595,12 +852,12 @@ class ObjectsTest(WindowTestCase):
         self.assertTrue(self.window.btnSaveMatrix.isEnabled())
 
     def test_object_without_matrix(self):
-        """FR-24"""
+        """Отсутствующая матрица (FR-24)"""
         self.open_vehicle(target="door")
         self.assertEqual(self.matrix(), IDENTITY.split(","))
 
     def test_mouse_and_keyboard(self):
-        """FR-14, FR-27"""
+        """Выбор мышью и клавиатурой (FR-14, FR-27)"""
         self.write("a.xml")
         self.write("b.xml")
         self.open_folder()
@@ -613,6 +870,7 @@ class ObjectsTest(WindowTestCase):
             QTest.mouseClick(list_widget.viewport(), Qt.LeftButton, Qt.NoModifier, center)
 
         click(files, 0)
+        self.wait_tasks()
         self.assertEqual(len(self.objects()), 5)
         self.assertFalse(self.window.btnSaveMatrix.isEnabled())
         click(objects, 0)
@@ -637,6 +895,7 @@ class LiveReloadTest(WindowTestCase):
         self.assertTrue(condition(), "Редактор не получил изменение файла")
 
     def test_external_write_updates_objects_and_preserves_search(self):
+        """Обновление объектов с сохранением поиска"""
         w = self.window
         path = self.open_vehicle(target="wheel")
         w.objectSearchEdit.setText("whe")
@@ -649,7 +908,7 @@ class LiveReloadTest(WindowTestCase):
         self.assertEqual(self.rows(w.objectList, only_shown=True), ["wheel"])
         self.assertEqual(w.objectList.currentRow(), 1)
         self.assertEqual(self.matrix()[0], "3")
-        self.assertEqual(w.coordinateYLabel.text(), "Y: 4")
+        self.assertEqual(w.coordinateYLabel.text(), "Y  ·  4")
         self.assertEqual(w.wheelSizeEdit.text(), "7")
         self.assertFalse(w.wheelStiffnessEdit.isEnabled())
         self.save(matrix={0: "6"})
@@ -661,42 +920,46 @@ class LiveReloadTest(WindowTestCase):
         self.assertEqual(self.messages, [])
 
     def test_replacement_and_recreation(self):
+        """Замена и повторное создание XML"""
         w = self.window
         path = self.open_vehicle(target="wheel")
         path.write_bytes(b"<v><c")
         QTest.qWait(350)
+        self.wait_tasks()
         self.assertEqual(w.current_data, VEHICLE)
         self.assertEqual(self.messages, [])
         other = self.write("game.tmp", vehicle('<c d="wheel"/>'))
         os.replace(other, path)
         self.wait_for(lambda: self.objects() == ["wheel"])
-        self.assertEqual(w.coordinateXLabel.text(), "X: 0")
+        self.assertEqual(w.coordinateXLabel.text(), "X  ·  0")
         self.assertEqual(self.matrix(), IDENTITY.split(","))
         path.unlink()
         QTest.qWait(350)
         path.write_bytes(VEHICLE)
         self.wait_for(lambda: w.current_data == VEHICLE)
-        self.assertEqual(w.coordinateXLabel.text(), "X: -1")
+        self.assertEqual(w.coordinateXLabel.text(), "X  ·  -1")
         path.write_bytes(vehicle('<c d="seat"/>'))
         self.wait_for(lambda: self.objects() == ["seat"])
         self.assertFalse(w.btnSaveMatrix.isEnabled())
         self.assertEqual(self.matrix(), [""] * 9)
-        self.assertEqual(w.coordinateXLabel.text(), "X: —")
+        self.assertEqual(w.coordinateXLabel.text(), "X  ·  —")
         self.assertEqual(self.messages, [])
 
     def test_reordered_duplicates_use_coordinates(self):
+        """Выбор дубликатов по координатам"""
         w = self.window
         a = '<c d="wheel"><vp x="1"/></c>'
         b = '<c d="wheel"><vp x="2"/></c>'
         path = self.open_vehicle(vehicle(a, b), target="wheel")
         path.write_bytes(vehicle(b, a))
         self.wait_for(lambda: w.objectList.currentRow() == 1)
-        self.assertEqual(w.coordinateXLabel.text(), "X: 1")
+        self.assertEqual(w.coordinateXLabel.text(), "X  ·  1")
         path.write_bytes(vehicle(b))
         self.wait_for(lambda: w.objectList.count() == 1)
         self.assertFalse(w.btnSaveMatrix.isEnabled())
 
     def test_unsaved_edits_are_never_overwritten_silently(self):
+        """Защита несохранённых правок"""
         w = self.window
         path = self.open_vehicle(target="wheel")
         w.matrixRow1Col1Edit.setText("9")
@@ -715,6 +978,7 @@ class LiveReloadTest(WindowTestCase):
         self.assertEqual(self.backups(), [])
 
     def test_save_before_notification_does_not_overwrite_newer_file(self):
+        """Защита более новой версии файла"""
         path = self.open_vehicle(target="wheel")
         data = vehicle('<c d="door"/>')
         path.write_bytes(data)
@@ -724,6 +988,7 @@ class LiveReloadTest(WindowTestCase):
         self.assertEqual(self.messages, [self.texts["external_change"]])
 
     def test_switching_files_stops_old_watch(self):
+        """Остановка наблюдения за старым файлом"""
         self.write("second.xml")
         old = self.open_vehicle(target="wheel")
         old.write_bytes(vehicle('<c d="first"/>'))
@@ -746,7 +1011,7 @@ class OpenErrorTest(WindowTestCase):
         self.assertFalse(self.window.btnSaveMatrix.isEnabled())
 
     def test_unreadable_files(self):
-        """FR-20, FR-22, TC-03"""
+        """Ошибка чтения (FR-20, FR-22, TC-03)"""
         bad_xml = self.texts["reason_bad_xml"].format
         cases = {
             "пустой": (b"", self.texts["reason_incomplete_file"]),
@@ -768,23 +1033,24 @@ class OpenErrorTest(WindowTestCase):
                 self.assertEqual(path.read_bytes(), data)
 
     def test_other_files_still_open(self):
-        """NFR-02"""
+        """Открытие после ошибки (NFR-02)"""
         self.write("good.xml")
         self.open_vehicle(b"", "bad.xml")
         self.select(self.window.vehicleList, "good.xml")
         self.assertEqual(len(self.objects()), 5)
 
     def test_damaged_file_with_backup(self):
-        """FR-21, FR-50"""
+        """Повреждённый XML с копией (FR-21, FR-50)"""
         self.write("bad.xml.bak1")
         path = self.open_vehicle(b"<v", "bad.xml")
         self.assertIn(self.texts["open_failed_hint"], self.messages[0])
         self.window.btnRestoreBackup.click()
+        self.wait_tasks()
         self.assertEqual(path.read_bytes(), VEHICLE)
         self.assertEqual(len(self.objects()), 5)
 
     def test_deleted_file(self):
-        """FR-20, FR-50"""
+        """Удаление открытого файла (FR-20, FR-50)"""
         self.write("bad.xml.bak1")
         path = self.write("bad.xml")
         self.open_folder()
@@ -792,12 +1058,13 @@ class OpenErrorTest(WindowTestCase):
         self.select(self.window.vehicleList, "bad.xml")
         self.assert_reason(self.texts["reason_no_file"])
         self.window.btnRestoreBackup.click()
+        self.wait_tasks()
         self.assertEqual(path.read_bytes(), VEHICLE)
 
 
 class SaveTest(WindowTestCase):
     def test_no_changes(self):
-        """FR-35, TC-04"""
+        """Запись без изменений (FR-35, TC-04)"""
         for target in ("wheel", "door", "lua"):
             with self.subTest(target=target):
                 path = self.open_vehicle(target=target)
@@ -815,7 +1082,7 @@ class SaveTest(WindowTestCase):
         self.assertEqual(self.messages, [])
 
     def test_wheel_parameters(self):
-        """FR-31, FR-37"""
+        """Запись параметров колеса (FR-31, FR-37)"""
         path = self.open_vehicle(target="wheel")
         self.save(wheel={0: "2,75", 1: ""})
         expected = VEHICLE.replace(b"wheel_size='2'", b'wheel_size="2.75"')
@@ -824,7 +1091,7 @@ class SaveTest(WindowTestCase):
         self.assertFalse(self.window.wheelStiffnessEdit.isHidden())
 
     def test_object_without_matrix(self):
-        """FR-23, FR-37, TC-08"""
+        """Добавление матрицы (FR-23, FR-37, TC-08)"""
         path = self.open_vehicle(target="door")
         self.save(matrix={0: "3", 8: "3"})
         self.assertEqual(
@@ -832,16 +1099,17 @@ class SaveTest(WindowTestCase):
         )
         before = self.objects()
         self.window.on_file_selected(self.window.vehicleList.item(0))
+        self.wait_tasks()
         self.assertEqual(self.objects(), before, "после правки появился лишний объект")
 
     def test_empty_matrix_field_means_zero(self):
-        """FR-31"""
+        """Ноль в пустом поле (FR-31)"""
         path = self.open_vehicle(target="door")
         self.save(matrix={0: ""})
         self.assertIn(b'r="0,0,0,0,1,0,0,0,1"', path.read_bytes())
 
     def test_invalid_values(self):
-        """FR-32, FR-33, TC-07"""
+        """Недопустимые значения (FR-32, FR-33, TC-07)"""
         path = self.open_vehicle(target="wheel")
         with self.assertLogs(level="ERROR"):
             self.save(matrix={1: "abc"}, wheel={0: "x"})
@@ -859,7 +1127,7 @@ class SaveTest(WindowTestCase):
         self.assertEqual(field.property("invalid"), "false")
 
     def test_second_save(self):
-        """FR-35, FR-41"""
+        """Повторное сохранение (FR-35, FR-41)"""
         path = self.open_vehicle(target="wheel")
         self.save(matrix={0: "2"})
         self.save()
@@ -887,7 +1155,7 @@ class SaveTest(WindowTestCase):
         self.assertIn(b'r="3,0,0', path.read_bytes())
 
     def test_deleted_file(self):
-        """FR-40"""
+        """Сохранение после удаления файла (FR-40)"""
         path = self.open_vehicle(target="wheel")
         path.unlink()
         self.save(matrix={0: "2"})
@@ -895,7 +1163,7 @@ class SaveTest(WindowTestCase):
         self.assertIn(self.texts["reason_no_file"], self.messages[0])
 
     def test_notice_disappears(self):
-        """FR-56"""
+        """Скрытие уведомления (FR-56)"""
         self.open_vehicle(target="wheel")
         self.save()
         self.assertEqual(self.window._toast_timer.interval(), 4000)
@@ -914,7 +1182,7 @@ class BackupTest(WindowTestCase):
         return data.split(b'sc="1" r="')[1][:1].decode() if b'sc="1" r="' in data else "1"
 
     def test_keeps_given_number_of_backups(self):
-        """FR-42, FR-47, FR-48, TC-10"""
+        """Лимит копий (FR-42, FR-47, FR-48, TC-10)"""
         for value in "23456":
             self.save(matrix={0: value})
         self.assertEqual(self.backups(), ["bak1", "bak2", "bak3"])
@@ -923,13 +1191,16 @@ class BackupTest(WindowTestCase):
         restored = []
         for _ in range(3):
             self.window.btnRestoreBackup.click()
+            self.wait_tasks()
             restored.append(self.version())
         self.assertEqual(restored, ["5", "4", "3"])
         self.assertEqual(self.backups(), [])
         self.assertEqual(self.notice(), self.texts["restore_ok"])
-        self.assertFalse(self.window.btnSaveMatrix.isEnabled())
+        self.assertEqual(self.window.objectList.currentItem().text(), "door")
+        self.assertEqual(self.matrix()[0], "3")
 
         self.window.btnRestoreBackup.click()
+        self.wait_tasks()
         self.assertEqual(self.messages, [self.texts["no_backups_text"]])
 
     def test_lowered_limit(self):
@@ -945,7 +1216,7 @@ class BackupTest(WindowTestCase):
         self.assertEqual(self.backups("other.xml"), ["bak5"])
 
     def test_disabled(self):
-        """FR-46"""
+        """Отключение резервирования (FR-46)"""
         self.window.autosave_enabled = False
         self.save(matrix={0: "2"})
         self.assertEqual(self.version(), "2")
@@ -953,7 +1224,7 @@ class BackupTest(WindowTestCase):
         self.assertEqual(self.messages, [])
 
     def test_failed_backup(self):
-        """FR-43, FR-45, TC-11"""
+        """Сбой резервирования (FR-43, FR-45, TC-11)"""
         self.save(matrix={0: "2"})
         for accept, expected in ((False, "2"), (True, "3")):
             with self.subTest(accept=accept):
@@ -967,7 +1238,7 @@ class BackupTest(WindowTestCase):
                 self.assertEqual(self.version(self.folder / "ship.xml.bak1"), "1")
 
     def test_failed_saves_do_not_push_out_backups(self):
-        """FR-44"""
+        """Сохранность копий после сбоя (FR-44)"""
         self.save(matrix={0: "2"})
         with mock.patch.object(os, "fsync", side_effect=NO_SPACE):
             for _ in range(5):
@@ -976,17 +1247,29 @@ class BackupTest(WindowTestCase):
         self.assertEqual([self.version(self.folder / f"ship.xml.bak{i}") for i in (1, 2)], ["2", "1"])
 
     def test_restore_without_vehicle(self):
-        """FR-51"""
+        """Восстановление без транспорта (FR-51)"""
         window = self.window = self.create_window()
         window.btnRestoreBackup.click()
+        self.wait_tasks()
         self.assertEqual(self.messages, [self.texts["no_file_selected_text"]])
+
+    def test_damaged_backup_does_not_replace_vehicle(self):
+        """Повреждённая резервная копия"""
+        backup = self.write("ship.xml.bak1", b"<v")
+        self.window.btnRestoreBackup.click()
+        self.wait_tasks()
+        self.assertEqual(backup.read_bytes(), b"<v")
+        self.assertEqual(self.path.read_bytes(), VEHICLE)
+        self.assertEqual(self.window.current_data, VEHICLE)
+        self.assertTrue(self.messages)
 
     @unittest.skipUnless(os.name == "nt", "так ведёт себя только Windows")
     def test_restore_of_busy_file(self):
-        """FR-51"""
+        """Восстановление занятого файла (FR-51)"""
         self.save(matrix={0: "2"})
         with open(self.path, "rb"):
             self.window.btnRestoreBackup.click()
+            self.wait_tasks()
         self.assertIn(self.texts["reason_no_access"], self.messages[0])
         self.assertEqual(self.version(), "2")
         self.assertEqual(self.backups(), ["bak1"])
@@ -1015,7 +1298,7 @@ class ClearBackupsTest(WindowTestCase):
         return {path.name for path in self.folder.iterdir()}
 
     def test_refusal(self):
-        """FR-54, TC-13"""
+        """Отказ от удаления (FR-54, TC-13)"""
         self.open_folder()
         before = self.names()
         self.clear()
@@ -1024,7 +1307,7 @@ class ClearBackupsTest(WindowTestCase):
         self.assertEqual(self.messages, [question])
 
     def test_consent(self):
-        """FR-52, FR-55, TC-13"""
+        """Подтверждение удаления (FR-52, FR-55, TC-13)"""
         self.open_folder()
         self.accept_question = True
         self.clear()
@@ -1033,6 +1316,7 @@ class ClearBackupsTest(WindowTestCase):
         self.assertEqual(self.notice(), self.texts["backups_deleted"].format(2))
 
     def test_cleanup_keeps_pending_settings(self):
+        """Сохранение настроек при очистке"""
         self.open_folder()
         self.accept_question = True
         w = self.window
@@ -1042,10 +1326,12 @@ class ClearBackupsTest(WindowTestCase):
             dialog.show()
             dialog.combo_backup_count.setCurrentText("9")
             dialog.btn_clear_backups.click()
+            self.wait_tasks()
             self.assertEqual(self.backups(), ["bak"])
             self.assertEqual(w.backup_count, before)
             self.assertEqual(dialog.get_backup_count(), 9)
             dialog.btn_clear_backups.click()
+            self.wait_tasks()
             self.assertEqual(self.messages[-1], self.texts["no_backups_in_folder_text"])
             self.assertTrue(dialog.isVisible())
             self.press(dialog, "settings_cancel")
@@ -1055,6 +1341,7 @@ class ClearBackupsTest(WindowTestCase):
         self.assertEqual(self.backups(), ["bak"])
 
     def test_cleanup_errors_keep_settings_open(self):
+        """Окно настроек после ошибки"""
         self.open_folder()
         self.accept_question = True
         self.logs.mkdir()
@@ -1067,6 +1354,7 @@ class ClearBackupsTest(WindowTestCase):
             for button in (dialog.btn_clear_backups, dialog.btn_clear_logs):
                 with mock.patch.object(os, "remove", side_effect=denied):
                     button.click()
+                    self.wait_tasks()
                 self.assertIn(self.texts["reason_no_access"], self.messages[-1])
                 self.assertTrue(dialog.isVisible())
                 self.assertTrue(dialog.settingsOverlay.isHidden())
@@ -1079,7 +1367,7 @@ class ClearBackupsTest(WindowTestCase):
         self.assertTrue(today.exists())
 
     def test_nothing_to_delete(self):
-        """FR-53"""
+        """Очистка пустой папки (FR-53)"""
         self.accept_question = True
         self.clear()
         empty = self.temp / "empty"
@@ -1093,6 +1381,38 @@ class ClearBackupsTest(WindowTestCase):
 
 class SettingsTest(WindowTestCase):
     language = "en"
+
+    def test_settings_preview_palette_and_slider_fields(self):
+        """Палитра и параметры ползунков"""
+        for theme in ("gradient", "white"):
+            dialog = mainwindow.SettingsWindow(self.window, current_bg=theme)
+            self.addCleanup(self.delete_window, dialog)
+            dialog.show()
+            dialog.tabs.setCurrentIndex(2)
+            app.processEvents()
+            self.assertEqual(dialog.slider_min.height(), dialog.combo_step.height())
+            self.assertEqual(dialog.slider_max.height(), dialog.combo_step.height())
+            dialog.tabs.setCurrentIndex(1)
+            self.assertEqual(dialog.syntax_preview.palette().color(QPalette.Base).name(), "#292c31")
+            kind = next(iter(dialog.color_buttons))
+            before = dialog.colors[kind]
+
+            def choose(palette):
+                palette.show()
+                app.processEvents()
+                self.assertFalse(palette.picker.isWindow())
+                self.assertTrue(palette.picker.parentWidget().rect().contains(palette.picker.geometry()))
+                self.assertEqual(palette.property("theme"), theme)
+                palette.picker.setCurrentColor(Qt.red)
+                palette.findChild(QPushButton, action).click()
+                return palette.result()
+
+            with mock.patch.object(SyntaxColorDialog, "exec", choose):
+                for action, expected in (("btnCancelColor", before), ("btnApplyColor", "#FF0000")):
+                    dialog.color_buttons[kind].click()
+                    self.assertEqual(dialog.colors[kind], expected)
+                    self.assertTrue(dialog.settingsOverlay.isHidden())
+            dialog.close()
 
     def state(self, window=None):
         window = window or self.window
@@ -1117,12 +1437,12 @@ class SettingsTest(WindowTestCase):
         self.use_settings(action)
 
     def test_defaults(self):
-        """FR-01"""
+        """Начальные настройки (FR-01)"""
         empty = QSettings(str(self.temp / "empty.ini"), QSettings.IniFormat)
         self.assertEqual(self.state(self.create_window(empty)), ("en", "gradient", True, 3, 1))
 
     def test_survive_restart(self):
-        """FR-03, TC-14"""
+        """Настройки после перезапуска (FR-03, TC-14)"""
         for values in (("de", "white", False, 10, 4), ("zh_TW", "gradient", True, 3, 1)):
             with self.subTest(values=values):
                 self.change(values, "settings_save")
@@ -1130,6 +1450,7 @@ class SettingsTest(WindowTestCase):
                 self.assertEqual(self.after_restart(), values)
 
     def test_theme_updates_editor_and_dialogs(self):
+        """Темы редактора и диалогов"""
         w = self.window
         self.open_vehicle(target="wheel")
         w.matrixRow1Col1Edit.setText("7")
@@ -1138,7 +1459,10 @@ class SettingsTest(WindowTestCase):
             self.change(("ru", bg, True, 3, 1), "settings_save")
             app.processEvents()
             self.assertEqual(w.matrixRow1Col1Edit.text(), "7")
-            self.assertEqual(w.matrixRow1Col1Edit.palette().color(QPalette.Text).name(), color)
+            self.assertEqual(w.matrixRow1Col2Edit.palette().color(QPalette.Text).name(), color)
+            diagonal = "#20583e" if bg == "gradient" else "#111111"
+            self.assertEqual(w.matrixRow1Col1Edit.palette().color(QPalette.Text).name(), diagonal)
+            self.assertEqual(w.visMatrixR1C1.palette().color(QPalette.WindowText).name(), diagonal)
             self.assertEqual(w.homeTitle.palette().color(QPalette.WindowText).name(), color)
 
             def check(dialog):
@@ -1149,6 +1473,7 @@ class SettingsTest(WindowTestCase):
             self.use_settings(check)
 
     def test_settings_and_filter_follow_folder_dialog_theme(self):
+        """Согласованность оформления диалогов"""
         w = self.window
 
         def check(dialog):
@@ -1162,7 +1487,7 @@ class SettingsTest(WindowTestCase):
             self.assertTrue(dialog.isHidden())
             return dialog.result()
 
-        for theme, background, accent in (("gradient", "#f3ebdd", "#2ecc71"), ("white", "#ffffff", "#111111")):
+        for theme, background, accent in (("gradient", "#f3ebdd", "#49d07f"), ("white", "#ffffff", "#111111")):
             w.current_bg = theme
             w.apply_theme()
             for cls, open_dialog in ((mainwindow.SettingsWindow, w.open_settings),
@@ -1173,6 +1498,11 @@ class SettingsTest(WindowTestCase):
 
     def test_dropdown_corners(self):
         """Проверяем окно целиком, включая подложку за скруглённой рамкой."""
+        # Даже при включённых эффектах Qt должен сразу показать само окно списка.
+        for effect in (Qt.UI_General, Qt.UI_AnimateCombo):
+            self.addCleanup(app.setEffectEnabled, effect, app.isEffectEnabled(effect))
+            app.setEffectEnabled(effect, True)
+
         def check_corners(popup):
             image = popup.grab().toImage()
             for x in (0, image.width() - 1):
@@ -1187,8 +1517,11 @@ class SettingsTest(WindowTestCase):
                 if combo.isVisible():
                     with self.subTest(combo=combo.objectName()):
                         combo.showPopup()
+                        popup = combo.view().window()
+                        self.assertTrue(popup.isVisible())
+                        check_corners(popup)
                         app.processEvents()
-                        check_corners(combo.view().window())
+                        check_corners(popup)
                         QTest.keyClick(combo.view(), Qt.Key_Escape)
                         self.assertTrue(dialog.isVisible())
             if isinstance(dialog, QFileDialog):
@@ -1203,16 +1536,17 @@ class SettingsTest(WindowTestCase):
                     mock.patch.object(QFileDialog, "exec", check_dialog):
                 self.window.open_settings()
                 self.window.open_folder_and_load_xml()
+                self.wait_tasks()
 
     def test_cancel(self):
-        """FR-03"""
+        """Отмена настроек (FR-03)"""
         before = self.state()
         self.change(("de", "white", False, 10, 4), "settings_cancel")
         self.assertEqual(self.state(), before)
         self.assertEqual(self.after_restart(), before)
 
     def test_damaged_values(self):
-        """FR-01"""
+        """Повреждённые настройки (FR-01)"""
         for key, value in {"language": "xx", "background": "pink", "autosave_enabled": "maybe",
                            "backup_count": 99, "log_retention_weeks": "abc"}.items():
             self.settings.setValue(key, value)
@@ -1311,6 +1645,7 @@ class LanguageTest(WindowTestCase):
                     self.window.open_filter_settings()
                 with mock.patch.object(QFileDialog, "exec", check_buttons):
                     self.window.open_folder_and_load_xml()
+                    self.wait_tasks()
                 with mock.patch.object(WarningDialog, "exec", check_buttons):
                     self.window.restore_backup()
                     self.window._confirm_save_without_backup(NO_SPACE)
@@ -1339,6 +1674,7 @@ class LanguageTest(WindowTestCase):
             self.assertEqual(tip.size(), original_size)
 
     def test_tooltips_follow_selection_and_guide(self):
+        """Подсказки при выборе объекта и открытии справки"""
         save = self.window.btnSaveMatrix
         guide = self.window.btnInfo
         self.assertEqual(save.toolTip(), self.texts["tip_select_object"])
@@ -1354,7 +1690,7 @@ class LanguageTest(WindowTestCase):
         self.assertEqual(guide.toolTip(), self.texts["tip_show_guide"])
 
     def test_switch_updates_everything_shown(self):
-        """FR-60, TC-15"""
+        """Смена языка интерфейса (FR-60, TC-15)"""
         self.open_vehicle(target="wheel")
         self.window.matrixRow1Col1Edit.setText("7")
         for code, texts in TEXTS.items():
@@ -1369,7 +1705,7 @@ class LanguageTest(WindowTestCase):
         self.assertEqual(self.window.objectList.currentItem().text(), "wheel")
 
     def test_service_rows(self):
-        """FR-60"""
+        """Переводы служебных строк (FR-60)"""
         self.open_vehicle(b"<v/>")
         self.window.current_lang = "ja"
         self.window.apply_language()
@@ -1400,4 +1736,5 @@ class SpeedTest(WindowTestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    from run_tests import run_file
+    run_file()

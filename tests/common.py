@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -25,6 +26,7 @@ os.chdir(ROOT)
 sys.path.insert(0, str(ROOT))
 
 import PySide6  # noqa: E402
+from PySide6.QtTest import QTest  # noqa: E402
 from PySide6 import QtUiTools  # noqa: E402
 from PySide6.QtCore import QEvent, QSettings, Qt  # noqa: E402
 from PySide6.QtWidgets import (  # noqa: E402
@@ -159,11 +161,19 @@ class WindowTestCase(TempFolderTestCase):
 
     # --- Действия пользователя
 
+    def wait_tasks(self):
+        """Ждём сигналы настоящего пула, включая задачи, запущенные из обработчиков."""
+        until = time.monotonic() + 10
+        while self.window.tasks.busy() and time.monotonic() < until:
+            QTest.qWait(5)
+        self.assertFalse(self.window.tasks.busy(), "Не завершились фоновые операции")
+
     def open_folder(self, folder=None, accepted=True):
         result = QFileDialog.Accepted if accepted else QFileDialog.Rejected
         with mock.patch.object(QFileDialog, "exec", lambda _self: result), \
                 mock.patch.object(QFileDialog, "selectedFiles", lambda _self: [str(folder or self.folder)]):
             self.window.open_folder_and_load_xml()
+            self.wait_tasks()
 
     def open_vehicle(self, data=VEHICLE, name="ship.xml", target=None):
         """Кладёт постройку в папку, открывает её и при необходимости выбирает объект."""
@@ -178,6 +188,7 @@ class WindowTestCase(TempFolderTestCase):
         items = list_widget.findItems(text, Qt.MatchExactly)
         self.assertTrue(items, f"нет строки {text!r}, есть {self.rows(list_widget)}")
         list_widget.setCurrentItem(items[0])
+        self.wait_tasks()
 
     def save(self, matrix=None, wheel=None):
         """Вводит значения по номерам полей и нажимает «Сохранить Значения»."""
@@ -186,6 +197,7 @@ class WindowTestCase(TempFolderTestCase):
         for index, value in (wheel or {}).items():
             self.window.wheel_edits[index].setText(value)
         self.window.btnSaveMatrix.click()
+        self.wait_tasks()
 
     def use_settings(self, action):
         """Открывает окно настроек и выполняет в нём action(dialog)."""
@@ -205,10 +217,12 @@ class WindowTestCase(TempFolderTestCase):
 
         with mock.patch.object(mainwindow.FilterWindow, "exec", run):
             self.window.btnFilter.click()
+            self.wait_tasks()
 
     def press(self, dialog, key):
         text = TEXTS[self.window.current_lang][key]
         next(b for b in dialog.findChildren(QPushButton) if b.text() == text).click()
+        self.wait_tasks()
 
     # --- Что видно на экране
 

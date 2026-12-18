@@ -13,14 +13,17 @@ def placeholders(text):
 
 class LocalesTest(unittest.TestCase):
     def test_languages(self):
+        """Список языков"""
         self.assertEqual(list(TEXTS), ["ru", "en", "de", "es", "fr", "ja", "zh_CN", "zh_TW"])
 
     def test_same_keys(self):
+        """Совпадение ключей переводов"""
         for code, texts in TEXTS.items():
             with self.subTest(language=code):
                 self.assertEqual(set(texts), set(TEXTS["en"]))
 
     def test_texts_are_filled_and_have_same_placeholders(self):
+        """Полнота переводов и подстановки"""
         for code, texts in TEXTS.items():
             for key, text in texts.items():
                 with self.subTest(language=code, key=key):
@@ -28,6 +31,7 @@ class LocalesTest(unittest.TestCase):
                     self.assertEqual(placeholders(text), placeholders(TEXTS["en"][key]))
 
     def test_hint_names_the_real_button(self):
+        """Название кнопки в подсказке"""
         for code, texts in TEXTS.items():
             with self.subTest(language=code):
                 self.assertIn(texts["restore_backup_btn"], texts["open_failed_hint"])
@@ -41,4 +45,5 @@ class LocalesTest(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    from run_tests import run_file
+    run_file()

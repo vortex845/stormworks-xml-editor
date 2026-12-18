@@ -1,11 +1,14 @@
-"""Просмотр транспорта в 3D работает с копией данных, без записи в XML."""
+"""Просмотр транспорта и явное сохранение изменений из редактора 3D."""
 
-from math import pi
+from math import ceil, pi
+from unittest.mock import patch
 
 from common import WindowTestCase, app
 from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtGui import QBrush, QPainter, QPalette, QWheelEvent
 from PySide6.QtTest import QTest
 
+from block_geometry import BLOCK_MESHES, GLASS, OUTER_RIM, Material, wedge, window_frame
 from visualization import IDENTITY
 
 SAMPLE = b"""<vehicle data_version="3"><bodies>
@@ -19,6 +22,20 @@ SAMPLE = b"""<vehicle data_version="3"><bodies>
     <c d="window"><o/><vp x="-6"/></c>
 </components></body></bodies></vehicle>"""
 
+WEDGE = (b'<?xml version="1.0" encoding="UTF-8"?><vehicle data_version="3" bodies_id="2">'
+         b'<authors/><bodies><body unique_id="2"><components>'
+         b'<c d="02_wedge"><o r="-1,0,0,0,1,0,0,0,-1" sc="5"><vp y="1"/></o></c>'
+         b'</components></body></bodies><logic_node_links/></vehicle>')
+
+WINDOW = WEDGE.replace(b'02_wedge', b'window_1x1').replace(
+    b'-1,0,0,0,1,0,0,0,-1" sc="5"', b'0,0,1,0,-1,0,1,0,0" sc="4"')
+
+WHEEL = (b'<?xml version="1.0" encoding="UTF-8"?><vehicle data_version="3" bodies_id="668">'
+         b'<authors/><bodies><body unique_id="668"><components>'
+         b'<c d="wheel_advanced_3"><o r="0,0,-1,-1,0,0,0,1,0" sc="1"><vp x="-1"/>'
+         b'<logic_slots><slot/><slot/><slot/></logic_slots></o></c>'
+         b'</components></body></bodies><logic_node_links/></vehicle>')
+
 
 class VehicleViewTest(WindowTestCase):
     def setUp(self):
@@ -29,39 +46,48 @@ class VehicleViewTest(WindowTestCase):
         self.w.show()
         app.processEvents()
 
-    def test_edit_summary_follows_xml_order_and_body_across_tabs(self):
+    def test_edit_summary_is_permanent_and_follows_xml_order_across_tabs(self):
+        """Счётчик объектов по порядку XML"""
         w = self.w
-        path = self.open_vehicle(SAMPLE)
         summary = w.objectSummaryLabel
-        self.assertEqual(summary.text(), "")
+        self.assertEqual(summary.text(), "Объект 0 из 0")
+        path = self.open_vehicle(SAMPLE)
+        self.assertEqual(summary.text(), "Объект 0 из 3")
         self.select(w.objectList, "seat")
-        self.assertEqual(summary.text(), "Объект 2 из 3   ·   ID 12")
+        self.assertEqual(summary.text(), "Объект 2 из 3")
         w.btnVis.click()
+        self.wait_tasks()
         self.assertEqual(summary.text(), self.vis.summary.text())
+        self.assertNotIn("ID", self.vis.summary.toolTip())
         w.btnEdit.click()
         w.current_lang = "en"
         w.apply_language()
         w.filter_objects("seat")
-        self.assertEqual(summary.text(), "Object 2 of 3   ·   ID 12")
+        self.assertEqual(summary.text(), "Object 2 of 3")
         w.filter_objects("")
         self.select(w.objectList, "window")
-        self.assertEqual(summary.text(), "Object 3 of 3   ·   ID 20")
-        path.write_bytes(SAMPLE.replace(b'unique_id="20"', b'unique_id="77"'))
+        self.assertEqual(summary.text(), "Object 3 of 3")
+        self.assertNotIn("ID", summary.toolTip())
+        path.write_bytes(SAMPLE.replace(b'<c d="window">', b'<c d="door"><o/></c><c d="window">'))
         w._sync_selected_file()
-        self.assertEqual(summary.text(), "Object 3 of 3   ·   ID 77")
+        self.wait_tasks()
+        self.assertEqual(summary.text(), "Object 4 of 4")
         w.objectList.clearSelection()
-        self.assertEqual(summary.text(), "")
-        self.assertEqual(summary.toolTip(), "")
+        self.assertEqual(summary.text(), "Object 0 of 4")
         self.open_vehicle(b'<v><c d="seat"/></v>', name="other.xml", target="seat")
         self.assertEqual(summary.text(), "Object 1 of 1")
         w.clear_folder_selection()
-        self.assertEqual(summary.text(), "")
+        self.assertEqual(summary.text(), "Object 0 of 0")
+        self.open_vehicle(b"<v/>", name="empty.xml")
+        self.assertEqual(summary.text(), "Object 0 of 0")
 
     def test_components_and_manual_sliders_are_independent(self):
+        """Независимость ползунков и транспорта"""
         w = self.w
         path = self.open_vehicle(SAMPLE, target="seat")
         w.matrixRow1Col1Edit.setText("9")
         w.btnVis.click()
+        self.wait_tasks()
         app.processEvents()
         self.assertTrue(self.vis.file_mode)
         self.assertTrue(w.visSliderScroll.isHidden())
@@ -97,9 +123,162 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), SAMPLE)
         self.assertEqual(self.backups(), [])
 
+    def test_first_frame_uses_final_viewport_size(self):
+        """Размер первого кадра"""
+        self.open_vehicle(SAMPLE)
+        sizes = []
+        draw = self.view._draw_model
+
+        def record_size(*args, **kwargs):
+            sizes.append(self.view.size())
+            draw(*args, **kwargs)
+
+        with patch.object(self.view, "_draw_model", record_size):
+            self.w.btnEditVis.click()
+            self.wait_tasks()
+            app.processEvents()
+            self.view.repaint()
+        self.assertEqual(sizes, [self.view.size()])
+
+    def test_frame_reused_for_repaints_selection_and_picking(self):
+        """Кеш при выборе объекта"""
+        self.open_vehicle(SAMPLE, target="seat")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        view.clear_frame_cache()
+        with patch.object(view, "_draw_model", wraps=view._draw_model) as render:
+            initial = view.grab().toImage()
+            self.assertEqual(view.grab().toImage(), initial)
+            self.assertEqual(render.call_count, 1)
+            _, x, y, _ = next(point for point in view._projected if point[0] == 2)
+            QTest.mouseClick(view, Qt.LeftButton, pos=QPoint(round(x), round(y)))
+            self.assertEqual(view.selected, 2)
+            selected = view.grab().toImage()
+            self.assertNotEqual(selected, initial)
+            self.vis._pick(1)
+            self.assertEqual(view.grab().toImage(), initial)
+            self.assertEqual(render.call_count, 1)
+            self.vis.isolate_button.click()
+            isolated = view.grab().toImage()
+            self.vis._pick(2)
+            self.assertNotEqual(view.grab().toImage(), isolated)
+            self.assertEqual(render.call_count, 3)
+
+    def test_frame_follows_camera_viewport_and_cache_cleanup(self):
+        """Обновление кадра при движении камеры"""
+        path = self.open_vehicle(SAMPLE, target="seat")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        initial = view.grab().toImage()
+        with patch.object(view, "_projection", wraps=view._projection) as project:
+            def check_update():
+                project.reset_mock()
+                current = view.grab().toImage()
+                self.assertEqual(view.grab().toImage(), current)
+                project.assert_called_once()
+                return current
+
+            view.azimuth += 0.2
+            check_update()
+            view.elevation *= -1
+            check_update()
+            view.pan += QPointF(12, 8)
+            check_update()
+            view.zoom = 1.5
+            check_update()
+            view.reset_camera()
+            self.assertEqual(check_update(), initial)
+            view.resize(view.width() - 10, view.height() - 15)
+            self.assertNotEqual(check_update().size(), initial.size())
+
+        view.zoom = 2
+        zoomed = view.grab().toImage()
+        frame = view._frame
+        self.w.clear_cache()
+        self.assertEqual(view.grab().toImage(), zoomed)
+        self.assertIsNot(view._frame, frame)
+        self.assertEqual(view.zoom, 2)
+        self.assertEqual(view.selected, 1)
+        self.assertEqual(path.read_bytes(), SAMPLE)
+        self.w.btnEdit.click()
+        self.w.clear_cache()
+        self.assertIsNone(view._frame)
+
+    def test_zoom_limits_outlines_to_one_physical_pixel(self):
+        """Толщина контура при увеличении"""
+        self.open_vehicle(SAMPLE, target="seat")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        self.vis.isolate_button.click()
+        self.view.zoom = 4
+        widths = []
+
+        def record_pen(painter, block, faces, colors):
+            widths.append(painter.pen().widthF())
+
+        with patch.object(self.view, "_paint_block", side_effect=record_pen):
+            for scale in (1.0, 1.5, 2.0):
+                with patch.object(self.view, "devicePixelRatioF", return_value=scale):
+                    widths.clear()
+                    self.view.repaint()
+                    self.assertTrue(widths)
+                    self.assertAlmostEqual(max(widths) * scale, 1.0)
+                    image = self.view._frame.image
+                    self.assertEqual(image.devicePixelRatio(), scale)
+                    self.assertEqual(image.width(), ceil(self.view.width() * scale))
+                    self.assertEqual(image.height(), ceil(self.view.height() * scale))
+
+    def test_camera_quality_returns_after_drag_pan_and_zoom(self):
+        """Возврат качества после движения"""
+        self.open_vehicle(SAMPLE)
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        start = view.rect().center()
+        end = start + QPoint(20, 10)
+        styles = []
+
+        def capture(painter, *args):
+            styles.append((painter.testRenderHint(QPainter.Antialiasing), painter.pen().style()))
+
+        def wheel():
+            event = QWheelEvent(QPointF(start), QPointF(view.mapToGlobal(start)),
+                                QPoint(), QPoint(0, 120), Qt.NoButton, Qt.NoModifier,
+                                Qt.ScrollUpdate, False)
+            app.sendEvent(view, event)
+
+        wheel()
+        self.assertFalse(view._quality_timer.isActive())
+        with patch.object(view, "FAST_VIEW_THRESHOLD", 1), patch.object(view, "_paint_block", capture):
+            QTest.mouseClick(view, Qt.LeftButton, pos=start)
+            self.assertFalse(view._quality_timer.isActive())
+            for button in (Qt.LeftButton, Qt.RightButton):
+                QTest.mousePress(view, button, pos=start)
+                QTest.mouseMove(view, end)
+                QTest.mouseRelease(view, button, pos=end)
+                self.assertTrue(view._quality_timer.isActive())
+                view.repaint()
+                self.assertEqual(styles[-1], (False, Qt.NoPen))
+                self.assertIsNone(view._frame)
+                view.reset_camera()
+                self.assertFalse(view._quality_timer.isActive())
+            wheel()
+            self.assertTrue(view._quality_timer.isActive())
+            QTest.qWait(view.QUALITY_DELAY_MS + 60)
+            self.assertFalse(view._quality_timer.isActive())
+            self.assertEqual(styles[-1], (True, Qt.SolidLine))
+            self.assertIsNotNone(view._frame)
+            wheel()
+            self.w.btnEdit.click()
+            self.assertFalse(view._quality_timer.isActive())
+
     def test_rotation_picking_and_live_reload(self):
+        """Вращение, выбор и перезагрузка"""
         path = self.open_vehicle(SAMPLE)
         self.w.btnVis.click()
+        self.wait_tasks()
         app.processEvents()
         view = self.view
         start = view.rect().center()
@@ -114,69 +293,489 @@ class VehicleViewTest(WindowTestCase):
         QTest.mouseClick(view, Qt.LeftButton, pos=QPoint(round(x), round(y)))
         self.assertEqual(view.selected, 2)
         before = view.azimuth
+        old_image = view.grab().toImage()
         changed = SAMPLE.replace(b'<o/>', b'<o r="1,0,0,0,2,0,0,0,1"/>')
         path.write_bytes(changed)
         for _ in range(100):
             if self.w.current_data == changed:
                 break
             QTest.qWait(20)
+        self.assertEqual(self.w.current_data, changed)
+        self.assertFalse(self.w.loadingPanel.isVisible())
+        self.wait_tasks()
         self.assertEqual(self.vis.cells[self.w.visSliderY].text(), "2")
         self.assertEqual(view.azimuth, before)
+        self.assertNotEqual(view.grab().toImage(), old_image)
         self.assertEqual(self.backups(), [])
         self.w.clear_folder_selection()
         self.assertFalse(view.blocks)
+        self.assertIsNone(view._frame)
         self.assertFalse(self.vis.file_mode)
         self.assertFalse(self.w.visSliderScroll.isHidden())
 
-    def test_forward_arrow_uses_vehicle_or_local_block_axis(self):
-        path = self.open_vehicle(SAMPLE, target="seat")
-        self.w.btnVis.click()
-        app.processEvents()
-        view = self.view
-        self.assertEqual(view._forward().toTuple(), (0, 0, 1))
-        self.vis.isolate_button.click()
-        # У выбранного блока матрица переводит +Z в -22X.
-        self.assertEqual(view._forward().toTuple(), (-1, 0, 0))
-        self.vis._pick(0)
-        self.assertEqual(view._forward().toTuple(), (0, 0, 1))
-        # Для симметричного куба при повороте камеры на 180° меняется
-        # направление стрелки под ним, хотя сами размеры не меняются.
-        view.elevation = pi / 8
-        view.azimuth = pi / 2
-        area = view.rect().adjusted(115, view.height() - view.ARROW_SPACE, -115, 0)
-        left = view.grab(area).toImage()
-        view.azimuth = -view.azimuth
-        self.assertNotEqual(view.grab(area).toImage(), left)
-        self.assertEqual(path.read_bytes(), SAMPLE)
-
-    def test_arrow_stays_on_fixed_plane_under_model_and_block(self):
-        self.open_vehicle(SAMPLE, target="seat")
-        self.w.btnVis.click()
-        app.processEvents()
-        view = self.view
+    def test_wedge_in_scene_isolation_and_editing(self):
+        """Скос во всех режимах"""
+        path = self.open_vehicle(WEDGE, target="02_wedge")
+        w, vis, view = self.w, self.vis, self.view
+        w.btnVis.click()
+        self.wait_tasks()
+        self.assertEqual(view.center, (0, 1, 0))
+        self.assertEqual(view.extent, (1, 1, 1))
         for isolated in (False, True):
             if isolated:
+                vis.isolate_button.click()
+            view.grab()
+            faces = view._projected[0][3]
+            self.assertEqual(sorted(poly.size() for poly, _, _ in faces), [3, 4])
+            # При данной матрице скос поднимается к -Z, справа видна боковина.
+            side = next(poly for poly, _, _ in faces if poly.size() == 3)
+            self.assertGreater(min(p.x() for p in side), -view._projection()[3] / 4)
+            self.assertAlmostEqual(min(side, key=lambda p: p.y()).x(), side.boundingRect().right())
+
+        vis.mode_button.click()
+        self.assertEqual(sorted(poly.size() for poly, _ in w.visCube.mesh_faces), [3, 4])
+        self.assertIsNone(w.visCube.mesh_reference)
+        w.visSliderZ.setValue(-3)
+        self.assertEqual(w.visCube.dimensions, (1, 1, 3))
+        self.assertFalse(w.visCube.mesh_reference.isEmpty())
+        self.assertEqual(path.read_bytes(), WEDGE)
+        w.btnVisSave.click()
+        self.wait_tasks()
+        self.assertEqual(path.read_bytes(), WEDGE.replace(b',0,-1"', b',0,-3"'))
+        self.assertEqual(view.extent, (1, 1, 3))
+        w.btnVisRestore.click()
+        self.wait_tasks()
+        self.assertEqual(path.read_bytes(), WEDGE)
+        self.assertEqual(view.extent, (1, 1, 1))
+
+    def test_wedge_and_cube_share_matrix_but_not_silhouette_or_picking(self):
+        """Различие контуров куба и скоса"""
+        cube = b'<c><o r="-1,0,0,0,1,0,0,0,-1" sc="6"><vp y="1" z="2"/></o></c>'
+        self.open_vehicle(WEDGE.replace(b'</components>', cube + b'</components>'))
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        self.vis._pick(1)
+        view.azimuth, view.elevation = pi / 2, 0
+        view.grab()
+        projected = {i: (x, y, faces) for i, x, y, faces in view._projected}
+        x, y, wedge_faces = projected[0]
+        self.assertTrue(any(poly.size() == 3 for poly, _, _ in wedge_faces))
+        self.assertTrue(all(poly.size() == 4 for poly, _, _ in projected[1][2]))
+        delta = view._projection()[3] / 4
+        QTest.mouseClick(view, Qt.LeftButton, pos=QPoint(round(x - delta), round(y - delta)))
+        self.assertEqual(view.selected, 1)
+        QTest.mouseClick(view, Qt.LeftButton, pos=QPoint(round(x + delta), round(y + delta)))
+        self.assertEqual(view.selected, 0)
+
+    def test_wedge_keeps_local_axes_when_rotated_reflected_and_flattened(self):
+        """Оси скоса при повороте, отражении и сжатии"""
+        data = WEDGE.replace(b'-1,0,0,0,1,0,0,0,-1', b'0,0,1,0,1,0,1,0,0')
+        path = self.open_vehicle(data)
+        self.w.btnVis.click()
+        self.wait_tasks()
+        self.vis.isolate_button.click()
+        self.view.azimuth, self.view.elevation = pi / 4, 26 * pi / 180
+        self.view.grab()
+        unit = self.view._projection()[3]
+        expected = [poly for poly, _, _ in self.view._projected[0][3]]
+        self.vis.mode_button.click()
+        cube = self.w.visCube
+        self.assertEqual(len(cube.mesh_faces), len(expected))
+        for (actual, _), poly in zip(cube.mesh_faces, expected):
+            self.assertEqual(actual.size(), poly.size())
+            for p, q in zip(actual, poly):
+                self.assertAlmostEqual(p.x() * unit, q.x())
+                self.assertAlmostEqual(p.y() * unit, q.y())
+        # При сжатии вдоль локальной X остаётся треугольник, а не прямоугольник.
+        self.w.visSliderZ.setValue(0)
+        self.assertEqual(cube.dimensions, (1, 1, 0))
+        self.assertEqual([poly.size() for poly, _ in cube.mesh_faces], [3])
+        self.w.btnVisRestore.click()
+        self.assertEqual(path.read_bytes(), data)
+        self.w.clear_folder_selection()
+        self.assertIsNone(cube.mesh_faces)
+
+    def test_long_wedges_keep_anchor_in_high_cell(self):
+        """Привязка длинного скоса"""
+        for name, length in (("05_wedge_2", 2), ("08_wedge_4", 4)):
+            with self.subTest(name=name):
+                data = WEDGE.replace(b"02_wedge", name.encode()).replace(
+                    b'sc="5"', f'sc="{4 * length + 1}"'.encode())
+                path = self.open_vehicle(data, name=name + ".xml", target=name)
+                w, vis, view = self.w, self.vis, self.view
+                w.btnVis.click()
+                self.wait_tasks()
+                block = view.blocks[0]
+                self.assertEqual(block.position, (0, 1, 0))
+                self.assertEqual(block.mesh.bounds(block.matrix)[2], (-0.5, length - 0.5))
+                self.assertEqual(len(block.mesh.faces), 4 * length + 1)
+                self.assertEqual(view.center, (0, 1, (length - 1) / 2))
+                self.assertEqual(view.extent, (1, 1, length))
+                # Сечения вдоль скоса идут через одну ячейку, без внутренних стенок.
+                for i in range(length + 1):
+                    z = 0.5 - i
+                    self.assertEqual(max(v[1] for v in block.mesh.vertices if v[2] == z),
+                                     0.5 - i / length)
+                vis.isolate_button.click()
+                self.assertEqual(view._view_bounds(), (view.center, view.extent))
+                view.grab()
+                _, x, y, faces = view._projected[0]
+                self.assertEqual(len(faces), 2 * length)
+                self.assertGreater(x, view._scene_center().x())
+                for poly, _, _ in faces:
+                    self.assertTrue(view.rect().contains(poly.translated(x, y).boundingRect().toAlignedRect()))
+                vis.mode_button.click()
+                self.assertEqual(w.visCube.dimensions, (1, 1, length))
+                w.visSliderZ.setValue(-2)
+                self.assertEqual(w.visCube.dimensions, (1, 1, 2 * length))
+                self.assertEqual(path.read_bytes(), data)
+                w.btnVisSave.click()
+                self.wait_tasks()
+                self.assertEqual(path.read_bytes(), data.replace(b',0,-1"', b',0,-2"'))
+                self.assertEqual(view.blocks[0].position, (0, 1, 0))
+                self.assertEqual(view.center, (0, 1, length - 1))
+                w.btnEdit.click()
+                w.clear_folder_selection()
+
+    def test_rotated_long_wedge_tip_remains_pickable_with_anchor_offscreen(self):
+        """Выбор кончика скоса"""
+        data = WEDGE.replace(b"02_wedge", b"08_wedge_4").replace(b'sc="5"', b'sc="17"')
+        data = data.replace(b"-1,0,0,0,1,0,0,0,-1", b"0,0,1,0,1,0,-1,0,0")
+        data = data.replace(b"</components>", b'<c><o><vp y="2"/></o></c></components>')
+        self.open_vehicle(data)
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        self.vis._pick(1)
+        view.azimuth = view.elevation = 0
+        view.zoom = 3
+        origin, (dx, dy, _), _, _, _ = view._projection()
+        tip = origin + dx * 2.8 + dy * 0.6
+        view.pan = view._scene_center() - tip
+        view.grab()
+        _, x, _, _ = next(p for p in view._projected if p[0] == 0)
+        self.assertGreater(x, view.width())
+        QTest.mouseClick(view, Qt.LeftButton, pos=view._scene_center().toPoint())
+        self.assertEqual(view.selected, 0)
+
+    def test_glass_selects_window_instead_of_block_behind_it(self):
+        """Выбор стекла перед блоком"""
+        data = WINDOW.replace(b"</components>", b'<c><o><vp y="1" z="-1"/></o></c></components>')
+        path = self.open_vehicle(data, target="window_1x1")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        view.azimuth = view.elevation = 0
+        view.grab()
+        unit = view._projection()[3]
+        center = view._scene_center()
+        self.vis._pick(1)
+        QTest.mouseClick(view, Qt.LeftButton, pos=center.toPoint())
+        self.assertEqual(view.selected, 0)
+        self.vis._pick(1)
+        QTest.mouseClick(view, Qt.LeftButton, pos=(center + QPointF(0.47 * unit, 0)).toPoint())
+        self.assertEqual(view.selected, 0)
+        # При повороте на 180° блок оказывается перед стеклом.
+        view.azimuth = pi
+        view.grab()
+        QTest.mouseClick(view, Qt.LeftButton, pos=center.toPoint())
+        self.assertEqual(view.selected, 1)
+        self.assertEqual(path.read_bytes(), data)
+
+    def test_glass_is_translucent_on_both_sides_and_in_editor(self):
+        """Прозрачность стекла с обеих сторон"""
+        path = self.open_vehicle(WINDOW, target="window_1x1")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        hits = []
+        view.picked.connect(hits.append)
+        for angle in (0, pi):
+            view.azimuth, view.elevation = angle, 0
+            view.grab()
+            panes = [poly for poly, _, axis in view._projected[0][3] if axis == GLASS]
+            self.assertEqual(len(panes), 1)
+            self.assertTrue(panes[0].containsPoint(QPointF(), Qt.OddEvenFill))
+            hits.clear()
+            QTest.mouseClick(view, Qt.LeftButton, pos=view._scene_center().toPoint())
+            self.assertEqual(hits, [0])
+            self.vis.isolate_button.click()
+            view.azimuth, view.elevation = angle, 0
+            view.grab()
+            center = (view._scene_center() * view.devicePixelRatioF()).toPoint()
+            alpha = view._frame.image.toImage().pixelColor(center).alpha()
+            self.assertGreater(alpha, 0)
+            self.assertLess(alpha, 255)
+            self.vis.isolate_button.click()
+        self.vis.mode_button.click()
+        self.assertEqual(self.w.visCube.dimensions, (1, 1, 1))
+        for depth in (1, 0, -1):
+            self.w.visSliderZ.setValue(depth)
+            cube = self.w.visCube
+            # У этого окна локальная X направлена по мировой Z.
+            center = cube.edges[2] * -0.375
+            self.assertTrue(any(isinstance(brush, QBrush) and poly.containsPoint(center, Qt.OddEvenFill)
+                                for poly, brush in cube.mesh_faces))
+        self.w.btnVisRestore.click()
+        self.assertEqual(path.read_bytes(), WINDOW)
+
+    def test_firetruck_windshield_is_on_the_outside_of_the_cab(self):
+        """Внешняя кромка лобового стекла"""
+        # Матрица лобового окна из firetruck.xml и плоская деталь за стеклом.
+        data = (b'<vehicle><bodies><body unique_id="616"><components>'
+                b'<c d="window_1x1"><o r="0,0,-2,0,-3,1,-11,0,0" bc="555555" '
+                b'sc="4,D5393E,D5393E,D5393E,D5393E"><vp y="-6" z="3"/></o></c>'
+                b'<c><o r="1,0,0,0,1,0,0,0,0"><vp y="-6" z="3"/></o></c>'
+                b'</components></body></bodies></vehicle>')
+        path = self.open_vehicle(data, target="window_1x1")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        block = view.blocks[0]
+        self.assertEqual(block.position, (0, -6, 3))
+        self.assertEqual(block.depth_position, (0, -6, 3.75))
+        self.assertEqual((block.color, block.rim_color), ("#555555", "#D5393E"))
+        view.azimuth, view.elevation = pi / 4, 0
+        view.grab()
+        faces = next(faces for i, _, _, faces in view._projected if i == 0)
+        pane, = (poly for poly, _, axis in faces if axis == GLASS)
+        dz = view._projection()[1][2]
+        self.assertAlmostEqual(pane.boundingRect().center().x(), 0.75 * dz.x(), places=5)
+        self.assertEqual(sum(axis == OUTER_RIM for _, _, axis in faces), 4)
+
+        # Вид сбоку. Верхний край совпадает с крышей (Z=3,5), нижний с капотом (Z=4,5).
+        view.azimuth = pi / 2
+        view.grab()
+        _, x, y, faces = next(item for item in view._projected if item[0] == 0)
+        unit = view._projection()[3]
+        for height, z in ((1.5, 3.5), (-1.5, 4.5)):
+            outer_z = max(3 - p.x() / unit for poly, _, _ in faces for p in poly
+                          if abs(p.y() / unit + height) < 1e-5)
+            self.assertAlmostEqual(outer_z, z)
+
+        for angle, expected in ((0, 0), (pi, 1)):
+            self.vis._pick(1 - expected)
+            view.azimuth = angle
+            view.grab()
+            QTest.mouseClick(view, Qt.LeftButton, pos=view._scene_center().toPoint())
+            self.assertEqual(view.selected, expected)
+        self.assertEqual(path.read_bytes(), data)
+
+    def test_geometry_factories_accept_new_sizes(self):
+        """Новые размеры блоков"""
+        self.assertEqual(wedge(6).bounds(IDENTITY)[2], (-5.5, 0.5))
+        self.assertEqual(window_frame(3, 2).grid_size, (1, 2, 3))
+        self.assertEqual(BLOCK_MESHES["window_1x1"].grid_size, (1, 1, 1))
+        with self.assertRaises(ValueError):
+            wedge(0)
+        with self.assertRaises(ValueError):
+            window_frame(rim=0.5)
+
+    def test_editing_return_label_matches_view(self):
+        """Подпись возврата из редактирования"""
+        self.open_vehicle(SAMPLE, target="seat")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        button = self.vis.mode_button
+        for isolated, label, tip in ((False, "vis_file", "tip_vis_file"),
+                                     (True, "vis_object", "tip_vis_isolate")):
+            if isolated:
                 self.vis.isolate_button.click()
-            view.reset_camera()
-            view.azimuth = pi / 2
-            view.elevation = pi / 6
-            arrow = view._projection()[-1]
-            rect = arrow.boundingRect()
-            center = view._scene_center()
-            self.assertGreater(rect.top(), center.y())
-            view.pan = QPointF(42, -19)
-            view.zoom = 1.5
-            scaled = view._projection()[-1].boundingRect()
-            self.assertAlmostEqual(scaled.width(), rect.width() * 1.5)
-            self.assertAlmostEqual(scaled.height(), rect.height() * 1.5)
-            expected = center + view.pan + (rect.center() - center) * 1.5
-            self.assertAlmostEqual(scaled.center().x(), expected.x())
-            self.assertAlmostEqual(scaled.center().y(), expected.y())
-            # Строго сбоку горизонтальная плоскость видна с ребра.
-            view.elevation = 0
-            self.assertAlmostEqual(view._projection()[-1].boundingRect().height(), 0)
+            button.click()
+            self.assertEqual(button.text(), self.texts[label])
+            self.assertEqual(button.toolTip(), self.texts[tip])
+            button.click()
+            self.assertTrue(self.vis.file_mode)
+            self.assertEqual(self.view.isolated, isolated)
+            self.assertEqual(button.text(), self.texts["vis_manual"])
+
+    def test_world_axis_sliders_and_restore_from_both_tabs(self):
+        """Ползунки в мировых осях и отмена"""
+        # monitor_hud_1 из firetruck.xml, без остальных 2077 блоков.
+        original = (b'<vehicle><c d="monitor_hud_1"><o r="0,0,14,-3,0,0,0,-1,0">'
+                    b'<vp x="4" y="-12" z="-22"/></o></c></vehicle>')
+        path = self.open_vehicle(original, target="monitor_hud_1")
+        w, vis, view = self.w, self.vis, self.view
+        w.btnEditVis.click()
+        self.wait_tasks()
+        self.assertEqual(view.extent, (3, 1, 14))
+        self.assertLess(view._projection()[1][0].x(), 0)
+        vis.isolate_button.click()
+        for restore_in_edit in (False, True):
+            vis.mode_button.click()
+            self.assertEqual(vis.mode_button.text(), self.texts["vis_object"])
+            self.assertEqual(w.visCube.dimensions, (3, 1, 14))
+            self.assertEqual([s.value() for s in vis.sliders[:3]], [-3, -1, 14])
+            self.assertEqual(len(set(vis.cells.values())), 9)
+            self.assertIs(vis.cells[w.visSliderZ], w.visMatrixR1C3)
+            w.visSliderX.setValue(0)
+            w.visSliderX.setValue(-5)
+            w.visSliderY.setValue(-2)
+            w.visSliderZ.setValue(9)
+            self.assertEqual(w.visCube.dimensions, (5, 2, 9))
+            self.assertEqual(w.visMatrixR2C1.text(), "-5")
+            self.assertEqual(w.visMatrixR3C2.text(), "-2")
+            self.assertTrue(w.btnVisSave.isEnabled())
+            self.assertEqual(w.btnVisSave.palette().color(QPalette.Button).name(), "#49d07f")
+            self.assertEqual(w.btnVisRestore.palette().color(QPalette.Button).name(), "#e1d7c7")
+            w.btnVisRestore.click()
+            self.assertEqual(w.visCube.dimensions, (3, 1, 14))
+            self.assertFalse(w.btnVisSave.isEnabled())
+            self.assertEqual(self.backups(), [])
+            self.assertEqual(path.read_bytes(), original)
+
+            w.visSliderZ.setValue(9)
+            w.btnVisSave.click()
+            self.wait_tasks()
+            self.assertEqual(path.read_bytes(), original.replace(b",14,", b",9,"))
+            self.assertEqual((self.folder / "ship.xml.bak1").read_bytes(), original)
+            self.assertEqual(self.matrix()[2], "9")
+            self.assertEqual(view.extent, (3, 1, 9))
+            if restore_in_edit:
+                w.btnEdit.click()
+                w.btnRestoreBackup.click()
+                self.wait_tasks()
+                w.btnVis.click()
+            else:
+                self.assertTrue(w.btnVisRestore.isVisible())
+                w.btnVisRestore.click()
+            self.wait_tasks()
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(w.current_data, original)
+            self.assertEqual(self.matrix()[2], "14")
+            self.assertEqual(view.extent, (3, 1, 14))
+            self.assertTrue(view.isolated)
+            self.assertEqual(self.backups(), [])
+
+    def test_isolated_component_uses_full_height_without_arrow_or_circle(self):
+        """Центрирование отдельного объекта"""
+        path = self.open_vehicle(SAMPLE, target="seat")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        self.assertFalse(view._projection()[-1].isEmpty())
+        self.vis.isolate_button.click()
+        self.assertEqual(view._scene_center(), QPointF(view.width() / 2, view.height() / 2))
+        with patch.object(view, "_draw_forward", wraps=view._draw_forward) as draw:
+            for row in (1, 0):
+                self.vis._pick(row)
+                for elevation in (pi / 8, -pi / 8):
+                    view.elevation = elevation
+                    view.grab()
+                    self.assertTrue(view._projection()[-1].isEmpty())
+            draw.assert_not_called()
+            self.vis.isolate_button.click()
+            view.grab()
+            draw.assert_called()
+        self.assertEqual(path.read_bytes(), SAMPLE)
+
+    def test_arrow_stays_on_fixed_plane_under_vehicle(self):
+        """Стрелка под транспортом"""
+        self.open_vehicle(SAMPLE, target="seat")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        view.azimuth, view.elevation = pi / 2, pi / 6
+        rect = view._projection()[-1].boundingRect()
+        center = view._scene_center()
+        self.assertGreater(rect.top(), center.y())
+        view.pan = QPointF(42, -19)
+        view.zoom = 1.5
+        scaled = view._projection()[-1].boundingRect()
+        self.assertAlmostEqual(scaled.width(), rect.width() * 1.5)
+        self.assertAlmostEqual(scaled.height(), rect.height() * 1.5)
+        expected = center + view.pan + (rect.center() - center) * 1.5
+        self.assertAlmostEqual(scaled.center().x(), expected.x())
+        self.assertAlmostEqual(scaled.center().y(), expected.y())
+        # Строго сбоку горизонтальная плоскость видна с ребра.
+        view.elevation = 0
+        self.assertAlmostEqual(view._projection()[-1].boundingRect().height(), 0)
+
+    def test_stock_wheel_dimensions_and_materials_in_both_views(self):
+        """Размеры и материалы колеса"""
+        path = self.open_vehicle(WHEEL, target="wheel_advanced_3")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        wheel = view.blocks[0]
+        self.assertEqual(wheel.position, (-1, 0, 0))
+        self.assertEqual(wheel.depth_position, (-2, 0, 0))
+        self.assertEqual(view.center, (-1.5, 0, 0))
+        self.assertEqual(view.extent, (2, 3, 3))
+        tire = [wheel.mesh.vertices[i] for material, face in wheel.mesh.faces
+                if material in (Material.RUBBER, Material.TREAD) for i in face]
+        self.assertEqual([(min(a), max(a)) for a in zip(*tire)],
+                         [(-1.5, 1.5), (0.5, 1.5), (-1.5, 1.5)])
+        self.vis.isolate_button.click()
+        for angle, expected in ((pi / 2, Material.BOLT), (-pi / 2, Material.HUB)):
+            view.azimuth, view.elevation = angle, 0
+            view.grab()
+            faces = view._projected[0][3]
+            at_center = [m for poly, _, m in faces if poly.containsPoint(QPointF(), Qt.OddEvenFill)]
+            self.assertEqual(at_center[-1], expected)
+            if angle > 0:
+                self.assertEqual(sum(m == Material.BOLT and p.size() == 6 for p, _, m in faces), 8)
+        self.vis.mode_button.click()
+        self.assertEqual(self.w.visCube.dimensions, (2, 3, 3))
+        self.w.visSliderX.setValue(-2)
+        self.assertEqual(self.w.visCube.dimensions, (4, 3, 3))
+        self.assertFalse(self.w.visCube.mesh_reference.isEmpty())
+        self.w.btnVisRestore.click()
+        self.assertEqual(path.read_bytes(), WHEEL)
+
+    def test_fast_wheel_loses_small_details_only_at_a_distance(self):
+        """Детализация колеса при приближении"""
+        self.open_vehicle(WHEEL, target="wheel_advanced_3")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        view.configure("fast", 100)
+        view.azimuth, view.elevation = pi / 4, 0
+        view.zoom = 0.02 / view.devicePixelRatioF()
+        view.grab()
+        far = view._projected[0][3]
+        self.assertIn(Material.TREAD, {m for _, _, m in far})
+        self.assertNotIn(Material.GROOVE, {m for _, _, m in far})
+        view.zoom = 1
+        view.grab()
+        near = view._projected[0][3]
+        self.assertIn(Material.GROOVE, {m for _, _, m in near})
+        self.assertGreater(len(near), len(far))
+        self.assertEqual(view.extent, (2, 3, 3))
+
+    def test_mirrored_wheels_pick_tire_and_mount_but_not_empty_corners(self):
+        """Выбор зеркальных колёс"""
+        other = (b'<c d="wheel_advanced_3" t="2"><o r="0,0,-1,-1,0,0,0,1,0" sc="1">'
+                 b'<vp x="1"/></o></c>')
+        data = WHEEL.replace(b'</components>', other + b'</components>')
+        path = self.open_vehicle(data, target="wheel_advanced_3")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        self.assertEqual(view.extent, (5, 3, 3))
+        self.assertEqual(view.blocks[1].depth_position, (2, 0, 0))
+        self.assertEqual(view.blocks[0].matrix, view.blocks[1].matrix)
+        hits = []
+        view.picked.connect(hits.append)
+        view.azimuth = view.elevation = 0
+        view.grab()
+        origin, (dx, dy, _), _, _, _ = view._projection()
+        for x in (-2, 2, -1, 1):
+            QTest.mouseClick(view, Qt.LeftButton, pos=(origin + dx * x).toPoint())
+        self.assertEqual(hits, [0, 1, 0, 1])
+        view.azimuth = pi / 2
+        view.grab()
+        origin, (_, dy, dz), _, _, _ = view._projection()
+        hits.clear()
+        QTest.mouseClick(view, Qt.LeftButton, pos=(origin + (dy + dz) * 1.3).toPoint())
+        self.assertFalse(hits)
+        QTest.mouseClick(view, Qt.LeftButton, pos=(origin + dy * 1.2).toPoint())
+        self.assertEqual(hits, [0])
+        self.assertEqual(path.read_bytes(), data)
 
     def test_old_transform_and_channels_are_view_only(self):
+        """Просмотр старых матриц и каналов"""
         old = SAMPLE.replace(b'data_version="3"', b'data_version="2"').replace(
             b'<components>', b'<local_transform 00="1" 33="1"/><components>').replace(
             b'<slot>', b'<slot><value 01="0" 32="0"/>')
@@ -185,9 +784,11 @@ class VehicleViewTest(WindowTestCase):
         self.assertFalse(self.w.btnSaveMatrix.isEnabled())
         self.assertTrue(self.w.matrixRow1Col1Edit.isReadOnly())
         self.w.btnCode.click()
+        self.wait_tasks()
         self.assertTrue(self.w.code_editor.editor.isReadOnly())
         self.assertIn('00="1"', self.w.code_editor.editor.toPlainText())
         self.w.btnVis.click()
+        self.wait_tasks()
         self.assertEqual(len(self.view.blocks), 3)
         self.assertFalse(self.w._write_selected_xml(SAMPLE))
         self.assertEqual(path.read_bytes(), old)
@@ -196,3 +797,8 @@ class VehicleViewTest(WindowTestCase):
         self.assertFalse(self.w.preview_only)
         self.assertTrue(self.w.btnSaveMatrix.isEnabled())
         self.assertFalse(self.w.matrixRow1Col1Edit.isReadOnly())
+
+
+if __name__ == "__main__":
+    from run_tests import run_file
+    run_file()

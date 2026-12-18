@@ -6,7 +6,7 @@ QFileDialog {
 
 /* Панель навигации */
 QToolButton {
-    background: #E8DDCC;
+    background: #E1D7C7;
     border: 1px solid transparent;
     border-radius: 8px;
     padding: 0;
@@ -22,8 +22,9 @@ QToolButton#toParentButton   { qproperty-icon: url(assets/icons/folder-up.svg); 
 QToolButton#newFolderButton  { qproperty-icon: url(assets/icons/folder-new.svg); }
 QToolButton#listModeButton   { qproperty-icon: url(assets/icons/folder-list.svg); }
 QToolButton#detailModeButton { qproperty-icon: url(assets/icons/folder-details.svg); }
-QToolButton:hover { background: #FFF8EB; }
-QToolButton:pressed, QToolButton:checked { background: #D8C4A8; }
+QToolButton:hover { background: #F8F1E3; }
+QToolButton:pressed { background: #CDC3B1; }
+QToolButton:checked { background: #B8E6CA; }
 
 /* Ввод пути */
 QLineEdit#fileNameEdit { placeholder-text-color: #867762; }
@@ -64,7 +65,7 @@ QDialogButtonBox { button-layout: 0; }
 
 /* Чёрно-белая тема */
 QFileDialog[theme="white"] QToolButton { background: #EAEAEA; }
-QFileDialog[theme="white"] QToolButton:hover { background: #DCDCDC; }
+QFileDialog[theme="white"] QToolButton:hover { background: #DDDDDD; }
 QFileDialog[theme="white"] QToolButton:pressed,
 QFileDialog[theme="white"] QToolButton:checked { background: #CCCCCC; }
 QFileDialog[theme="white"] #fileNameEdit { placeholder-text-color: #777777; }
