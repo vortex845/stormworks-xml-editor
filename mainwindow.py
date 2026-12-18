@@ -544,6 +544,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
         self.key_router.stop()
         self.key_router.configure(self.preferences.keys)
         self.code_editor.set_syntax_colors(self.preferences.syntax_colors)
+        self.code_editor.editor.configure_layout(self.preferences.code_font, self.preferences.wrap_objects)
         self.visualization.apply_preferences(self.preferences)
 
     def clear_cache(self):
@@ -551,6 +552,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
         active = self.mainTabs.currentWidget()
         if active is self.visTab or self.visualization.modified:
             self.visualization.viewer.clear_frame_cache()
+            self.visualization.viewer.release_gpu()
         else:
             self.tasks.cancel("scene")
             self.visualization.clear_file()
@@ -1525,6 +1527,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
             return
         self._reload_timer.stop()
         self.tasks.shutdown()
+        self.visualization.viewer.release_gpu()
         super().closeEvent(event)
 
     def clear_folder_selection(self):

@@ -55,6 +55,23 @@ class CodeTabTest(WindowTestCase):
         self.assertTrue(self.editor.find(before))
         self.editor.insertPlainText(after)
 
+    def test_object_wrap_preserves_undo_and_column(self):
+        """Переносы по объектам и размер шрифта сохраняют исходник и историю"""
+        source = b'<vehicle><c d="wheel"><o/></c><c d="door"><o/></c></vehicle>'
+        path = self.open_code(source)
+        self.replace("door", "gate")
+        app.processEvents()
+        self.editor.configure_layout(12, False)
+        app.processEvents()
+        self.assertEqual(self.editor.document().firstBlock().layout().lineCount(), 1)
+        self.editor.configure_layout(18, True)
+        app.processEvents()
+        self.assertGreater(self.editor.document().firstBlock().layout().lineCount(), 1)
+        self.assertEqual(self.editor.toPlainText(), source.decode().replace("door", "gate"))
+        self.editor.undo()
+        self.assertEqual(self.editor.toPlainText(), source.decode())
+        self.assertEqual(path.read_bytes(), source)
+
     def test_shortcuts_save_and_keep_original_format(self):
         """Поиск и сохранение сочетаниями клавиш"""
         source = codecs.BOM_UTF8 + VEHICLE
@@ -185,7 +202,9 @@ class CodeTabTest(WindowTestCase):
             self.assertLessEqual(layout.lineAt(i).naturalTextWidth(), ed.viewport().width())
         self.assertFalse(self.code.modified)
         self.assertTrue(ed.find("1,0,0"))
-        column = block.text().index("1,0,0") + len("1,0,0") + 1
+        offset = block.text().index("1,0,0") + len("1,0,0")
+        column = offset - layout.lineForTextPosition(offset).textStart() + 1
+        self.assertLess(column, 120)
         self.assertEqual(self.code.position.text(), self.texts["code_position"].format(2, column))
         ed.insertPlainText("3,0,0")
         self.code.save()

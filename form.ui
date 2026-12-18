@@ -510,7 +510,7 @@
              </size>
             </property>
             <property name="currentIndex">
-             <number>0</number>
+             <number>2</number>
             </property>
             <property name="usesScrollButtons">
              <bool>false</bool>
@@ -2245,8 +2245,8 @@
                     <rect>
                      <x>0</x>
                      <y>0</y>
-                     <width>85</width>
-                     <height>411</height>
+                     <width>164</width>
+                     <height>412</height>
                     </rect>
                    </property>
                    <layout class="QGridLayout" name="visSliderGrid" columnstretch="0,1,0">
@@ -2271,57 +2271,125 @@
                     <item row="0" column="0" colspan="3">
                      <widget class="QWidget" name="visWheelPanel" native="true">
                       <layout class="QGridLayout" name="visWheelGrid" columnstretch="1,0">
-                       <property name="leftMargin"><number>0</number></property>
-                       <property name="topMargin"><number>0</number></property>
-                       <property name="rightMargin"><number>0</number></property>
-                       <property name="bottomMargin"><number>0</number></property>
-                       <property name="spacing"><number>8</number></property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="spacing">
+                        <number>8</number>
+                       </property>
                        <item row="0" column="0" colspan="2">
                         <widget class="QLabel" name="visWheelParametersTitle">
-                         <property name="text"><string>Additional Values</string></property>
-                         <property name="alignment"><set>Qt::AlignmentFlag::AlignCenter</set></property>
+                         <property name="text">
+                          <string>Additional Values</string>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignmentFlag::AlignCenter</set>
+                         </property>
                         </widget>
                        </item>
                        <item row="1" column="0">
                         <widget class="QLabel" name="visWheelSizeLabel">
-                         <property name="text"><string>Wheel size</string></property>
-                         <property name="buddy"><cstring>visWheelSizeEdit</cstring></property>
+                         <property name="text">
+                          <string>Wheel size</string>
+                         </property>
+                         <property name="buddy">
+                          <cstring>visWheelSizeEdit</cstring>
+                         </property>
                         </widget>
                        </item>
                        <item row="1" column="1">
                         <widget class="QLineEdit" name="visWheelSizeEdit">
-                         <property name="minimumSize"><size><width>89</width><height>36</height></size></property>
-                         <property name="maximumSize"><size><width>89</width><height>36</height></size></property>
-                         <property name="alignment"><set>Qt::AlignmentFlag::AlignCenter</set></property>
-                         <property name="placeholderText"><string>—</string></property>
+                         <property name="minimumSize">
+                          <size>
+                           <width>89</width>
+                           <height>36</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>89</width>
+                           <height>36</height>
+                          </size>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignmentFlag::AlignCenter</set>
+                         </property>
+                         <property name="placeholderText">
+                          <string>—</string>
+                         </property>
                         </widget>
                        </item>
                        <item row="2" column="0">
                         <widget class="QLabel" name="visWheelStiffnessLabel">
-                         <property name="text"><string>Stiffness</string></property>
-                         <property name="buddy"><cstring>visWheelStiffnessEdit</cstring></property>
+                         <property name="text">
+                          <string>Stiffness</string>
+                         </property>
+                         <property name="buddy">
+                          <cstring>visWheelStiffnessEdit</cstring>
+                         </property>
                         </widget>
                        </item>
                        <item row="2" column="1">
                         <widget class="QLineEdit" name="visWheelStiffnessEdit">
-                         <property name="minimumSize"><size><width>89</width><height>36</height></size></property>
-                         <property name="maximumSize"><size><width>89</width><height>36</height></size></property>
-                         <property name="alignment"><set>Qt::AlignmentFlag::AlignCenter</set></property>
-                         <property name="placeholderText"><string>—</string></property>
+                         <property name="minimumSize">
+                          <size>
+                           <width>89</width>
+                           <height>36</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>89</width>
+                           <height>36</height>
+                          </size>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignmentFlag::AlignCenter</set>
+                         </property>
+                         <property name="placeholderText">
+                          <string>—</string>
+                         </property>
                         </widget>
                        </item>
                        <item row="3" column="0">
                         <widget class="QLabel" name="visWheelDampingLabel">
-                         <property name="text"><string>Damping</string></property>
-                         <property name="buddy"><cstring>visWheelDampingEdit</cstring></property>
+                         <property name="text">
+                          <string>Damping</string>
+                         </property>
+                         <property name="buddy">
+                          <cstring>visWheelDampingEdit</cstring>
+                         </property>
                         </widget>
                        </item>
                        <item row="3" column="1">
                         <widget class="QLineEdit" name="visWheelDampingEdit">
-                         <property name="minimumSize"><size><width>89</width><height>36</height></size></property>
-                         <property name="maximumSize"><size><width>89</width><height>36</height></size></property>
-                         <property name="alignment"><set>Qt::AlignmentFlag::AlignCenter</set></property>
-                         <property name="placeholderText"><string>—</string></property>
+                         <property name="minimumSize">
+                          <size>
+                           <width>89</width>
+                           <height>36</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>89</width>
+                           <height>36</height>
+                          </size>
+                         </property>
+                         <property name="alignment">
+                          <set>Qt::AlignmentFlag::AlignCenter</set>
+                         </property>
+                         <property name="placeholderText">
+                          <string>—</string>
+                         </property>
                         </widget>
                        </item>
                       </layout>

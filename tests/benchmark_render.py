@@ -1,11 +1,16 @@
-"""Повторяемый замер текущего CPU-рендера на временных копиях XML."""
+"""Повторяемый замер CPU и Vulkan на временных копиях XML."""
 
 import argparse
-from pathlib import Path
+import os
+import sys
 from statistics import median
 from time import perf_counter
 
+if "--vulkan" in sys.argv and os.name == "nt":
+    os.environ.setdefault("QT_QPA_PLATFORM", "windows")
+
 from common import ROOT, WindowTestCase, app
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QPainter, QPixmap
 
 import depth_buffer
@@ -24,11 +29,13 @@ def measure(operation, count):
     return median(elapsed)
 
 
-def benchmark(path, frames):
+def benchmark(path, frames, vulkan):
     case = WindowTestCase()
     try:
         case.setUp()
         window = case.window
+        window.setAttribute(Qt.WA_DontShowOnScreen)
+        window.visualization.viewer.renderer = "vulkan" if vulkan else "cpu"
         window.show()
         app.processEvents()
         copy = case.open_vehicle(path.read_bytes(), name=path.name)
@@ -40,7 +47,7 @@ def benchmark(path, frames):
         view.configure("auto", 100)
         view.reset_camera()
         app.processEvents()
-        scene = measure(lambda: _prepare_scene(window.current_tree.getroot()), 3)
+        scene = measure(lambda: _prepare_scene(window.current_tree.getroot(), gpu=vulkan), 3)
         print(f"\n{copy.name} · {len(view.blocks)} объектов · {view.width()}×{view.height()} "
               f"· DPR {view.devicePixelRatioF():g} · подготовка сцены {scene:.1f} мс", flush=True)
         image = QPixmap(view.size() * view.devicePixelRatioF())
@@ -50,6 +57,8 @@ def benchmark(path, frames):
             view.azimuth += 0.03
             with QPainter(image) as painter:
                 view._draw_model(painter, view._projection(), moving=moving)
+            if vulkan != view._gpu_live:
+                raise RuntimeError("Выбранный способ рендеринга недоступен")
 
         for zoom in (1, 4):
             view.reset_camera()
@@ -70,10 +79,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Медиана времени кадра на копиях XML из tests/vehicles")
     parser.add_argument("files", nargs="*", default=EXAMPLES, help="Имена файлов с расширением .xml")
     parser.add_argument("--frames", type=int, default=5, help="Число кадров в каждой серии")
+    parser.add_argument("--vulkan", action="store_true", help="Вместо CPU измерять Vulkan")
     args = parser.parse_args()
     if args.frames < 1:
         parser.error("Число кадров должно быть положительным")
-    engine = "нативный" if depth_buffer._accelerator else "Python"
+    engine = "Vulkan" if args.vulkan else "нативный" if depth_buffer._accelerator else "Python"
     print(f"Расчёт глубины · {engine} · по {args.frames} кадров в серии")
     for filename in args.files:
-        benchmark(ROOT / "tests" / "vehicles" / filename, args.frames)
+        benchmark(ROOT / "tests" / "vehicles" / filename, args.frames, args.vulkan)

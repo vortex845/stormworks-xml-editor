@@ -227,8 +227,14 @@ _WEDGES = frozenset(("02_wedge", "05_wedge_2", "08_wedge_4"))
 
 
 def default_rotation(name):
-    """Положение крепления колеса без r соответствует оси −X транспорта."""
-    return "0,0,-1,-1,0,0,0,1,0" if name == "wheel_advanced_3" else "1,0,0,0,1,0,0,0,1"
+    """Ориентация без r. У малого скоса высокая стенка смотрит по +X."""
+    return DEFAULT_ROTATIONS.get(name, "1,0,0,0,1,0,0,0,1")
+
+
+DEFAULT_ROTATIONS = {
+    "wheel_advanced_3": "0,0,-1,-1,0,0,0,1,0",
+    "02_wedge": "0,0,-1,0,1,0,1,0,0",
+}
 
 
 @lru_cache(maxsize=12)

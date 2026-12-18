@@ -11,7 +11,7 @@ import time
 import xml.etree.ElementTree as ET
 from difflib import SequenceMatcher
 
-from PySide6.QtCore import QObject, QPointF, QRect, Qt, QTimer
+from PySide6.QtCore import QObject, QPointF, QRect, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor, QFont, QPainter, QSyntaxHighlighter, QTextCharFormat,
     QTextCursor, QTextDocument, QTextFormat, QTextLayout, QTextOption,
@@ -273,6 +273,7 @@ class LineNumbers(QWidget):
 
 
 class XmlEditor(QPlainTextEdit):
+    linesChanged = Signal()
     def __init__(self, parent):
         super().__init__(parent)
         self.setObjectName("xmlEditor")
@@ -305,11 +306,27 @@ class XmlEditor(QPlainTextEdit):
         self._scroll_timer.timeout.connect(self._refresh_colors)
         self.verticalScrollBar().valueChanged.connect(self._schedule_colors)
         self._breaks = []
+        self.wrap_objects = True
         self._wrap_timer = QTimer(self)
         self._wrap_timer.setSingleShot(True)
         self._wrap_timer.timeout.connect(self._rewrap)
         self.document().contentsChange.connect(self._source_changed)
         self._layout_gutter()
+
+    def configure_layout(self, pixels, wrap_objects):
+        if self.font().pixelSize() == pixels and self.wrap_objects == wrap_objects:
+            return
+        self.wrap_objects = wrap_objects
+        font = self.font()
+        font.setPixelSize(pixels)
+        self.setFont(font)
+        self.setTabStopDistance(4 * self.fontMetrics().horizontalAdvance(" "))
+        self._layout_gutter()
+        # Снять пользовательскую разбивку строк, не меняя текст и историю undo.
+        self.setLineWrapMode(QPlainTextEdit.NoWrap)
+        self.setLineWrapMode(QPlainTextEdit.WidgetWidth)
+        self._breaks = None
+        self._wrap_timer.start(0)
 
     def _source_changed(self, position, removed, added):
         if removed or added:
@@ -319,12 +336,16 @@ class XmlEditor(QPlainTextEdit):
     def _rewrap(self):
         edited = self._breaks is None
         self._wrap_objects()
+        self.linesChanged.emit()
         if edited:
             self.ensureCursorVisible()
 
     def _wrap_objects(self, changed=None):
         """Меняем только строки QTextLayout, сохраняя текст, поиск, undo и номера XML."""
         doc = self.document()
+        if not self.wrap_objects:
+            self._breaks = []
+            return
         if self._breaks is None:
             self._breaks = _object_breaks(doc.toRawText().replace("\u2029", "\n"))
         if not self._breaks:
@@ -401,7 +422,7 @@ class XmlEditor(QPlainTextEdit):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self._layout_gutter()
-        if self._breaks:
+        if hasattr(self, "_wrap_timer"):
             self._wrap_timer.start(0)
         self._schedule_colors()
 
@@ -599,6 +620,7 @@ class CodeTab(QObject):
         strip.addSpacing(10)
         strip.addWidget(self.format)
         self.editor.cursorPositionChanged.connect(self._update_position)
+        self.editor.linesChanged.connect(self._update_position)
         self.editor.modificationChanged.connect(self._modified_changed)
         self._highlight_timer = QTimer(self)
         self._highlight_timer.setSingleShot(True)
@@ -672,8 +694,22 @@ class CodeTab(QObject):
 
     def _update_position(self):
         cursor = self.editor.textCursor()
-        self.position.setText(self.texts["code_position"].format(
-            cursor.blockNumber() + 1, cursor.positionInBlock() + 1) if self.source is not None else "")
+        if self.source is None:
+            self.position.clear()
+            return
+        block = cursor.block()
+        layout = block.layout()
+        if layout is None:
+            self.position.clear()
+            return
+        line = layout.lineForTextPosition(cursor.positionInBlock())
+        # Номер строки относится к файлу. Столбец отсчитываем с начала
+        # видимой строки после переноса, включая табуляцию и символы вне BMP.
+        start = block.position() + (line.textStart() if line.isValid() else 0)
+        cursor.clearSelection()
+        cursor.setPosition(start, QTextCursor.KeepAnchor)
+        column = len(cursor.selectedText().expandtabs(4)) + 1
+        self.position.setText(self.texts["code_position"].format(block.blockNumber() + 1, column))
 
     def _modified_changed(self, modified):
         # Не допускаем две независимые версии одного файла в форме и в коде.

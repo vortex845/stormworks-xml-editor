@@ -1,26 +1,28 @@
 """Блочная модель транспорта, редактирование его компонентов и пробный куб."""
 
 from dataclasses import dataclass
+from collections import deque
 from itertools import permutations
 from math import atan2, ceil, cos, isfinite, radians, sin, sqrt
 from os.path import basename
 import re
 import time
+import logging
 
 from PySide6.QtCore import (
     QEvent, QLineF, QObject, QPointF, QRectF, QSignalBlocker, QSortFilterProxyModel,
     QStringListModel, Qt, QTimer, Signal,
 )
 from PySide6.QtGui import (
-    QBrush, QColor, QCursor, QFont, QGradient, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF,
+    QBrush, QColor, QCursor, QFont, QGradient, QGuiApplication, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF,
     QRadialGradient, QTransform, QVector3D, qGray,
 )
 from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QLineEdit, QListView, QPushButton, QToolButton, QVBoxLayout, QWidget,
 )
-from block_geometry import GLASS, OUTER_RIM, BlockMesh, Material, block_mesh, default_rotation
+from block_geometry import DEFAULT_ROTATIONS, GLASS, OUTER_RIM, BlockMesh, Material, block_mesh, default_rotation
 from preferences import EditorPreferences
-from depth_buffer import CLIPPED, SAMPLED, VISIBLE, DepthBuffer
+from depth_buffer import CLIPPED, SAMPLED, VISIBLE, DepthBuffer, SceneInstances
 
 
 IDENTITY = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
@@ -356,7 +358,7 @@ class VisualizationTab(QObject):
                                          or ui.current_object_element is not self._last_editor_selection):
             self._set_file_mode(True)
         if self._file_dirty:
-            ui.tasks.start("scene", _prepare_scene, ui.current_tree.getroot(),
+            ui.tasks.start("scene", _prepare_scene, ui.current_tree.getroot(), self.viewer.use_vulkan(),
                            success=self._install_scene, failure=self._scene_failed)
         elif ui.current_object_element is not self._last_editor_selection:
             self._last_editor_selection = ui.current_object_element
@@ -674,6 +676,8 @@ class VisualizationTab(QObject):
     def apply_preferences(self, preferences):
         old = self._preferences
         self._preferences = preferences
+        self.viewer.wasd_speed = preferences.wasd_speed / 100
+        self.viewer.set_options(preferences)
         self.viewer.configure(preferences.quality, preferences.sensitivity)
         if (old.slider_min, old.slider_max, old.divisions) != (
                 preferences.slider_min, preferences.slider_max, preferences.divisions):
@@ -684,6 +688,8 @@ class VisualizationTab(QObject):
 
     def translate(self, texts):
         self.texts = texts
+        self.viewer.stats_format = texts["stats_line"]
+        self.viewer.caption = self.ui.visOriginal
         ui = self.ui
         ui.btnVis.setToolTip(texts["tip_visualization"])
         ui.visTitle.setText(texts["vis_title"])
@@ -1057,8 +1063,10 @@ class Scene:
     names: list
     rows: dict
     components: list
+    instances: SceneInstances
     center: tuple
     extent: tuple
+    gpu: object = None
 
 
 def _xml_color(raw, default):
@@ -1072,7 +1080,16 @@ def _display_matrix(matrix):
     return IDENTITY if any(sum(map(abs, axis)) > 200 for axis in zip(*matrix)) else matrix
 
 
-def _prepare_scene(root):
+def _gpu_scene(blocks):
+    try:
+        from vulkan_view import GpuScene
+        return GpuScene(blocks, _display_matrix)
+    except Exception:
+        logging.exception("Cannot prepare Vulkan buffers, using CPU")
+        return None
+
+
+def _prepare_scene(root, gpu=False):
     """Преобразования и габариты вычисляются один раз для каждой версии XML."""
     blocks = []
     rows = {}
@@ -1089,7 +1106,7 @@ def _prepare_scene(root):
         name = c.get("d") or obj.get("d") or "object"
         matrix = IDENTITY
         rotation = c.get("r") or obj.get("r")
-        if not rotation and name == "wheel_advanced_3":
+        if not rotation and name in DEFAULT_ROTATIONS:
             rotation = default_rotation(name)
         if rotation:
             values = _numbers(rotation.split(","), 9)
@@ -1133,9 +1150,9 @@ def _prepare_scene(root):
                     low, high = -0.5, 0.5
                 lo, hi = min(lo, center + low), max(hi, center + high)
             bounds.append((lo, hi))
-    return Scene(blocks, [b.name for b in blocks], rows, components,
+    return Scene(blocks, [b.name for b in blocks], rows, components, SceneInstances(blocks),
                  tuple((lo + hi) / 2 for lo, hi in bounds),
-                 tuple(max(1, hi - lo) for lo, hi in bounds))
+                 tuple(max(1, hi - lo) for lo, hi in bounds), _gpu_scene(blocks) if gpu and blocks else None)
 
 
 @dataclass(slots=True)
@@ -1163,6 +1180,17 @@ class VehicleView(QWidget):
         self._frame = None
         self._projected = []
         self._depth = None
+        self.renderer = "auto"
+        self._gpu = self._gpu_scene = None
+        self._gpu_live = self._gpu_failed = False
+        self.show_fps, self.diagnostics = True, False
+        self.stats_format = "{} ms · {} · {} · {} MiB"
+        self.caption = None
+        self._times = deque(maxlen=240)
+        self._idle = QTimer(self, singleShot=True, interval=1000)
+        self._idle.timeout.connect(self._idle_fps)
+        self.fps = self.frame_ms = self.visible_blocks = 0
+        self._stats_time = 0
         self._press = None
         self._controls = set()
         self._motion = QTimer(self)
@@ -1177,8 +1205,32 @@ class VehicleView(QWidget):
         self._quality_timer.timeout.connect(self.update)
         self.quality = "auto"
         self.sensitivity = 1.0
+        self.wasd_speed = 1.0
         self.setCursor(Qt.OpenHandCursor)
         self.reset_camera()
+
+    def use_vulkan(self):
+        return (self.renderer != "cpu" and not self._gpu_failed
+                and QGuiApplication.platformName() in ("windows", "xcb", "wayland"))
+
+    def release_gpu(self):
+        if self._gpu is not None:
+            self._gpu.releaseResources()
+            self._gpu.close()
+            self._gpu.deleteLater()
+        self._gpu = self._gpu_scene = None
+        self._gpu_live = False
+
+    def set_options(self, preferences):
+        if self.renderer != preferences.renderer:
+            self.release_gpu()
+            self.renderer = preferences.renderer
+            self._gpu_failed = False
+            self.clear_frame_cache()
+        self.show_fps = preferences.show_fps
+        self.diagnostics = preferences.diagnostics
+        self._stats_time = 0
+        self.update()
 
     def configure(self, quality, sensitivity):
         self.sensitivity = sensitivity / 100
@@ -1201,6 +1253,8 @@ class VehicleView(QWidget):
         super().hideEvent(event)
 
     def reset_camera(self):
+        self._times.clear()
+        self.fps = 0
         self.stop_controls()
         self.pivot = None
         self._quality_timer.stop()
@@ -1245,7 +1299,7 @@ class VehicleView(QWidget):
         dx = ("left" in held) - ("right" in held)
         dy = ("up" in held) - ("down" in held)
         forward = ("forward" in held) - ("back" in held)
-        speed = dt * self.sensitivity * (3 if "boost" in held else 1)
+        speed = dt * self.wasd_speed * (3 if "boost" in held else 1)
         # В ортографической проекции приближение вдоль луча меняет масштаб.
         zoom = min(32.0, max(0.1, self.zoom * 3 ** (speed * forward)))
         self.pan = self.pan * (zoom / self.zoom) + QPointF(dx, dy) * (
@@ -1256,11 +1310,21 @@ class VehicleView(QWidget):
     def clear_frame_cache(self):
         self._frame = None
         self._depth = None
+        if self._gpu is not None:
+            self._gpu.ids = None
 
     def set_scene(self, scene):
         self._quality_timer.stop()
         self.clear_frame_cache()
         self.blocks = scene.blocks if scene else []
+        self.instances = scene.instances if scene else None
+        self._gpu_live = False
+        self._gpu_scene = scene.gpu if scene and self.use_vulkan() else None
+        if not scene:
+            self.release_gpu()
+        self._times.clear()
+        self.fps = 0
+        self._stats_time = self.visible_blocks = 0
         self._projected.clear()
         if scene:
             self.center, self.extent = scene.center, scene.extent
@@ -1308,6 +1372,13 @@ class VehicleView(QWidget):
         self._press = None
 
     def _hit_test(self, pos):
+        if self._gpu_live:
+            try:
+                return self._gpu.pick(pos)
+            except Exception:
+                self._fallback()
+                self.update()
+                return None
         if self._depth is not None:
             hit = self._depth.pick(pos)
             if hit is not None:
@@ -1439,7 +1510,8 @@ class VehicleView(QWidget):
         # У всей модели выбор меняет только подсветку, в изоляции — саму геометрию.
         scale = self.devicePixelRatioF()
         key = (self.width(), self.height(), scale, self.azimuth, self.elevation,
-               self.zoom, self.pan.x(), self.pan.y(), self.pivot, self.selected if self.isolated else None)
+               self.zoom, self.pan.x(), self.pan.y(), self.pivot, self.isolated,
+               self.selected if self.isolated or self.use_vulkan() else None)
         if self._frame is None or self._frame.key != key:
             image = QPixmap(ceil(self.width() * scale), ceil(self.height() * scale))
             image.setDevicePixelRatio(scale)
@@ -1453,6 +1525,8 @@ class VehicleView(QWidget):
     def paintEvent(self, event):
         if not self.blocks or self.selected < 0:
             return
+        started = time.perf_counter()
+        old_frame = self._frame
         with QPainter(self) as painter:
             if self._quality_timer.isActive() and not self.isolated:
                 # Быстрый кадр рисуем напрямую. Он заменяет и геометрию для выбора мышью.
@@ -1466,36 +1540,109 @@ class VehicleView(QWidget):
 
             _, basis, camera, unit, arrow = projection
             painter.setRenderHint(QPainter.Antialiasing)
-            if not self.isolated:
+            if not self.isolated and not self._gpu_live:
                 self._draw_selection(painter)
             if not self.isolated and camera.y() < 0:
                 self._draw_forward(painter, arrow)
             self._draw_compass(painter, basis, unit)
+            fresh = self._frame is None or old_frame is not self._frame
+            self._draw_stats(painter, started, fresh)
+
+    def _fallback(self):
+        logging.exception("Vulkan renderer unavailable, using CPU")
+        self._gpu_failed = True
+        self.release_gpu()
+        self.clear_frame_cache()
+
+    def cache_bytes(self):
+        """Размер хранимого кадра, карт выбора и копий буферов в памяти приложения."""
+        total = 0
+        if self._frame:
+            pix = self._frame.image
+            total += pix.width() * pix.height() * pix.depth() // 8
+        if self._depth:
+            total += sum(a.itemsize * len(a) for a in (
+                self._depth.ids, self._depth.flags, self._depth.glass, self._depth.glass_flags) if a is not None)
+        if self._gpu is not None and self._gpu.scene:
+            total += self._gpu.cache_bytes()
+        return total
+
+    def _idle_fps(self):
+        self._times.clear()
+        self.fps = 0
+        if self.show_fps or self.diagnostics:
+            self.update()
+
+    def _draw_stats(self, painter, started, fresh):
+        now = time.perf_counter()
+        if fresh:
+            self.frame_ms = (now - started) * 1000
+            self._times.append(now)
+            self._idle.start()
+            while len(self._times) > 1 and now - self._times[0] > 1:
+                self._times.popleft()
+            elapsed = now - self._times[0]
+            if elapsed >= 0.2:
+                self.fps = round((len(self._times)-1) / elapsed)
+        lines = [f"{self.fps} FPS"] if self.show_fps else []
+        if self.diagnostics:
+            method = "Vulkan" if self._gpu_live else (
+                ("CPU / C" if self._depth.native else "CPU / Python") if self._depth else "CPU / —")
+            if self._gpu_live and (now - self._stats_time >= 0.4 or not self._quality_timer.isActive()):
+                try:
+                    self.visible_blocks = self._gpu.count_visible()
+                    self._stats_time = now
+                except Exception:
+                    self._fallback()
+                    self.update()
+                    return
+            lines.append(self.stats_format.format(f"{self.frame_ms:.1f}", self.visible_blocks, method,
+                                                  f"{self.cache_bytes()/1048576:.2f}"))
+        if not lines:
+            return
+        painter.save()
+        if self.caption:
+            painter.setFont(self.caption.font())
+            painter.setPen(self.caption.palette().windowText().color())
+        metrics = painter.fontMetrics()
+        width = min(self.width()-20, max(metrics.horizontalAdvance(s) for s in lines)+16)
+        painter.setBrush(QColor(255, 255, 255, 215))
+        ink = painter.pen()
+        painter.setPen(Qt.NoPen)
+        painter.drawRoundedRect(QRectF(8, 7, width, metrics.height()*len(lines)+8), 6, 6)
+        painter.setPen(ink)
+        for i, line in enumerate(lines):
+            painter.drawText(16, 11 + metrics.ascent() + metrics.height()*i, line)
+        painter.restore()
 
     def _draw_model(self, painter, projection, *, moving):
         origin, basis, camera, unit, arrow = projection
-        dx, dy, dz = basis
-        cx, cy, cz = camera.toTuple()
-
-        def depth(i):
-            x, y, z = self.blocks[i].depth_position
-            return cx * x + cy * y + cz * z
-
-        order = [self.selected] if self.isolated else sorted(range(len(self.blocks)), key=depth)
-        shapes = {}
+        shapes = [None] * len(self.instances.shapes)
         colors = {}
         sprites = {}
-        large_model = len(order) > 3500
+        large_model = not self.isolated and len(self.blocks) > 3500
         width, height = self.width(), self.height()
-        ox, oy = origin.toTuple()
-        xx, xy = dx.toTuple()
-        zx, zy = dz.toTuple()
-        yy = dy.y()
-        self._projected.clear()
         self._draw_zone(painter, basis, camera)
         # Стрелка лежит ниже всех блоков. Сверху её может закрывать сама модель.
         if not self.isolated and camera.y() >= 0:
             self._draw_forward(painter, arrow)
+        self._gpu_live = False
+        if not self.isolated and self.use_vulkan():
+            try:
+                from vulkan_view import VulkanView
+                if self._gpu is None:
+                    self._gpu = VulkanView()
+                if self._gpu_scene is None:
+                    self._gpu_scene = _gpu_scene(self.blocks)
+                if self._gpu_scene is None:
+                    raise RuntimeError("Missing GPU scene")
+                frame = self._gpu.draw(self._gpu_scene, self, projection, moving)
+                painter.drawImage(self.rect(), frame)
+                self._gpu_live = True
+                self._depth = None
+                return
+            except Exception:
+                self._fallback()
         # В быстром режиме убираем обводку и сглаживание граней.
         # Геометрия для выбора мышью и подсветка объекта остаются точными.
         detailed = self.quality == "high" or self.isolated
@@ -1505,44 +1652,39 @@ class VehicleView(QWidget):
         painter.setPen(QPen(QColor(35, 44, 49, 100), outline,
                             Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
                        if detailed or (not moving and unit > 4) else Qt.NoPen)
-        for i in order:
-            block = self.blocks[i]
-            x, y, z = block.position
-            px = ox + xx * x + zx * z
-            py = oy + xy * x + yy * y + zy * z
-            matrix = block.matrix
-            shape_key = (block.mesh, matrix) if block.mesh is not None else matrix
-            if shape_key not in shapes:
-                display = matrix if self.isolated else _display_matrix(matrix)
-                mesh = block.mesh
-                if moving and mesh is not None and mesh.preview is not None:
-                    span = max(sum(abs(v) * s for v, s in zip(axis, mesh.grid_size))
-                               for axis in zip(*display))
-                    if span * unit * self.devicePixelRatioF() < 16:
-                        mesh = mesh.preview
-                faces = self._shape(display, basis, camera, mesh)
-                if self.isolated:
-                    # Переставляем цвета согласно ползункам, сохраняя ориентацию скоса.
-                    axes = _slider_axes(matrix)
-                    faces = [(poly, shade, axis if isinstance(shade, (QColor, QBrush))
-                              else axes.index(_face_axis(axis)))
-                             for poly, shade, axis in faces]
-                bounds = [poly.boundingRect() for poly, _, _ in faces]
-                # Для длинного скоса vp находится у края. Ни одна грань
-                # по отдельности не охватывает весь блок при отсечении и кешировании.
-                margin = max(max(abs(r.left()), abs(r.right()), abs(r.top()), abs(r.bottom()))
-                             for r in bounds)
-                shapes[shape_key] = faces, margin
-            faces, margin = shapes[shape_key]
-            if not (-margin <= px <= width + margin and -margin <= py <= height + margin):
-                continue
-            self._projected.append((i, px, py, faces))
-        self._depth = (DepthBuffer(width, height, self.blocks, self._projected, camera)
+        groups = self.instances.groups
+        indices = (groups[self.selected],) if self.isolated else range(len(shapes))
+        for group in indices:
+            mesh, matrix = self.instances.shapes[group]
+            display = matrix if self.isolated else _display_matrix(matrix)
+            if moving and mesh is not None and mesh.preview is not None:
+                span = max(sum(abs(v) * s for v, s in zip(axis, mesh.grid_size))
+                           for axis in zip(*display))
+                if span * unit * self.devicePixelRatioF() < 16:
+                    mesh = mesh.preview
+            faces = self._shape(display, basis, camera, mesh)
+            if self.isolated:
+                # Переставляем цвета согласно ползункам, сохраняя ориентацию скоса.
+                axes = _slider_axes(matrix)
+                faces = [(poly, shade, axis if isinstance(shade, (QColor, QBrush))
+                          else axes.index(_face_axis(axis)))
+                         for poly, shade, axis in faces]
+            bounds = [poly.boundingRect() for poly, _, _ in faces]
+            # Для длинного скоса vp находится у края. Ни одна грань
+            # по отдельности не охватывает весь блок при отсечении и кешировании.
+            margin = max(max(abs(r.left()), abs(r.right()), abs(r.top()), abs(r.bottom()))
+                         for r in bounds)
+            shapes[group] = faces, margin
+
+        self._projected, records = self.instances.project(
+            (width, height), projection, shapes, self.selected if self.isolated else None)
+        self._depth = (DepthBuffer(width, height, self.blocks, self._projected, camera, shapes, records)
                        if not self.isolated and len(self._projected) > 1 else None)
+        self.visible_blocks = self._depth.visible if self._depth else len(self._projected)
         panes = []
         for i, px, py, faces in self._projected:
             block = self.blocks[i]
-            shape_key = (block.mesh, block.matrix) if block.mesh is not None else block.matrix
+            shape_key = groups[i]
             margin = shapes[shape_key][1]
             clip = None
             if self._depth is not None:

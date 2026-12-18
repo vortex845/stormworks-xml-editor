@@ -42,6 +42,12 @@ class SettingsWindow(SettingsWindowDesign):
         self.chk_autosave.setChecked(autosave_enabled)
         self.chk_remember_folder.setChecked(preferences.remember_folder)
         self.chk_confirm_save.setChecked(preferences.confirm_save)
+        self.code_font.setValue(preferences.code_font)
+        self.chk_wrap_objects.setChecked(preferences.wrap_objects)
+        self.combo_renderer.setCurrentIndex(self.combo_renderer.findData(preferences.renderer))
+        self.chk_fps.setChecked(preferences.show_fps)
+        self.chk_diagnostics.setChecked(preferences.diagnostics)
+        self.wasd_speed.valueChanged.connect(lambda value: self.wasd_value.setText(f"{value} %"))
         for mode in QUALITY_MODES:
             self.combo_quality.addItem(texts["quality_" + mode], mode)
         self.combo_quality.currentIndexChanged.connect(self._show_quality_hint)
@@ -90,6 +96,8 @@ class SettingsWindow(SettingsWindowDesign):
         self._show_quality_hint()
         self.sensitivity.setValue(preferences.sensitivity)
         self.sensitivity_value.setText(f"{preferences.sensitivity} %")
+        self.wasd_speed.setValue(preferences.wasd_speed)
+        self.wasd_value.setText(f"{preferences.wasd_speed} %")
         self.slider_min.setValue(preferences.slider_min)
         self.slider_max.setMinimum(preferences.slider_min + 1)
         self.slider_max.setValue(preferences.slider_max)
@@ -123,6 +131,12 @@ class SettingsWindow(SettingsWindowDesign):
             syntax_colors=self.colors.copy(),
             quality=self.combo_quality.currentData(),
             sensitivity=self.sensitivity.value(),
+            wasd_speed=self.wasd_speed.value(),
+            code_font=self.code_font.value(),
+            wrap_objects=self.chk_wrap_objects.isChecked(),
+            renderer=self.combo_renderer.currentData(),
+            show_fps=self.chk_fps.isChecked(),
+            diagnostics=self.chk_diagnostics.isChecked(),
             slider_min=self.slider_min.value(),
             slider_max=self.slider_max.value(),
             divisions=self.combo_step.currentData(),

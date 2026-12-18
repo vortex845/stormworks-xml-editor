@@ -2,6 +2,7 @@
    Each instance references one shared record of convex projected polygons. */
 #include <stdint.h>
 #include <math.h>
+#include <stdlib.h>
 #ifdef _WIN32
 #define EXPORT __declspec(dllexport)
 #else
@@ -10,6 +11,51 @@
 
 static int edge(double x, int size) {
     return x < 0.5 ? 0 : x >= size + 0.5 ? size : (int)ceil(x - 0.5);
+}
+
+/* Source: world xyz, sort centre xyz, shape index. A separate sort key
+   keeps the glass/wheel centre independent of the vp used for depth. */
+typedef struct { double id, x, y, z, shape, order; } Projected;
+
+static int compare_depth(const void *a, const void *b) {
+    const Projected *p = a, *q = b;
+    if (p->order < q->order) return -1;
+    if (p->order > q->order) return 1;
+    return (p->id > q->id) - (p->id < q->id);
+}
+
+EXPORT int project_blocks(int count, const double *source, const double *view,
+                          const double *margin, Projected *out) {
+    int used = 0;
+    const double *c = view + 8;
+    for (int i = 0; i < count; ++i, source += 7) {
+        int shape = (int)source[6];
+        double m = margin[shape];
+        double px = view[2] + view[4]*source[0] + view[5]*source[2];
+        double py = view[3] + view[6]*source[0] + view[7]*source[1] + view[11]*source[2];
+        if (px < -m || px > view[0]+m || py < -m || py > view[1]+m) continue;
+        double z = c[0]*source[0] + c[1]*source[1] + c[2]*source[2];
+        double order = c[0]*source[3] + c[1]*source[4] + c[2]*source[5];
+        out[used++] = (Projected){i, px, py, z, shape, order};
+    }
+    qsort(out, used, sizeof(*out), compare_depth);
+    return used;
+}
+
+EXPORT int pack_instances(int count, const Projected *data, const double *offsets, double *out) {
+    int used = 0;
+    for (int i = 0; i < count; ++i) {
+        const Projected *p = data+i;
+        double start = offsets[(int)p->shape];
+        if (start < 0) continue;
+        *out++ = p->id;
+        *out++ = p->x;
+        *out++ = p->y;
+        *out++ = p->z;
+        *out++ = start;
+        ++used;
+    }
+    return used;
 }
 
 EXPORT void raster(int w, int h, const double *shapes, const double *instances,

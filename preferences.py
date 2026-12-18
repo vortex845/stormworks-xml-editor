@@ -31,6 +31,12 @@ class EditorPreferences:
     syntax_colors: dict = field(default_factory=SYNTAX_COLORS.copy)
     quality: str = "auto"
     sensitivity: int = 100
+    wasd_speed: int = 100
+    code_font: int = 16
+    wrap_objects: bool = True
+    renderer: str = "auto"
+    show_fps: bool = True
+    diagnostics: bool = False
     slider_min: int = -10
     slider_max: int = 10
     divisions: int = 1
@@ -38,6 +44,7 @@ class EditorPreferences:
     @classmethod
     def load(cls, settings):
         quality = settings.value("render_quality", cls.quality)
+        renderer = settings.value("renderer", cls.renderer)
         divisions = read_int_setting(settings, "slider_divisions", cls.divisions, 1, 100)
         lower = read_int_setting(settings, "slider_min", cls.slider_min, -SLIDER_LIMIT, SLIDER_LIMIT)
         upper = read_int_setting(settings, "slider_max", cls.slider_max, -SLIDER_LIMIT, SLIDER_LIMIT)
@@ -55,6 +62,12 @@ class EditorPreferences:
             syntax_colors=colors,
             quality=quality if quality in QUALITY_MODES else cls.quality,
             sensitivity=read_int_setting(settings, "camera_sensitivity", cls.sensitivity, 25, 300),
+            wasd_speed=read_int_setting(settings, "wasd_speed", cls.wasd_speed, 25, 300),
+            code_font=read_int_setting(settings, "code_font", cls.code_font, 10, 32),
+            wrap_objects=bool(read_int_setting(settings, "wrap_objects", 1, 0, 1)),
+            renderer=renderer if renderer in ("auto", "cpu", "vulkan") else cls.renderer,
+            show_fps=bool(read_int_setting(settings, "show_fps", 1, 0, 1)),
+            diagnostics=bool(read_int_setting(settings, "diagnostics", 0, 0, 1)),
             slider_min=lower, slider_max=upper,
             divisions=divisions if divisions in SLIDER_DIVISIONS else cls.divisions,
         )
@@ -66,6 +79,12 @@ class EditorPreferences:
         settings.setValue("confirm_save", int(self.confirm_save))
         settings.setValue("render_quality", self.quality)
         settings.setValue("camera_sensitivity", self.sensitivity)
+        settings.setValue("wasd_speed", self.wasd_speed)
+        settings.setValue("code_font", self.code_font)
+        settings.setValue("wrap_objects", int(self.wrap_objects))
+        settings.setValue("renderer", self.renderer)
+        settings.setValue("show_fps", int(self.show_fps))
+        settings.setValue("diagnostics", int(self.diagnostics))
         settings.setValue("slider_min", self.slider_min)
         settings.setValue("slider_max", self.slider_max)
         settings.setValue("slider_divisions", self.divisions)

@@ -111,19 +111,19 @@ QPushButton[role="swatch"] {
     font-family: "Consolas", monospace;
     font-size: 15px;
 }
-QSlider#cameraSensitivity { min-height: 26px; background: transparent; border: none; }
-#cameraSensitivity::groove:horizontal { height: 5px; background: #D8CCB9; border-radius: 2px; }
-#cameraSensitivity::sub-page:horizontal { background: #827159; border-radius: 2px; }
-#cameraSensitivity::add-page:horizontal { background: transparent; border: none; }
-#cameraSensitivity::handle:horizontal {
+QSlider[control="speed"] { min-height: 26px; background: transparent; border: none; }
+QSlider[control="speed"]::groove:horizontal { height: 5px; background: #D8CCB9; border-radius: 2px; }
+QSlider[control="speed"]::sub-page:horizontal { background: #827159; border-radius: 2px; }
+QSlider[control="speed"]::add-page:horizontal { background: transparent; border: none; }
+QSlider[control="speed"]::handle:horizontal {
     background: #FFFBF4;
     border: 2px solid #514638;
     width: 12px;
     margin: -6px 0;
     border-radius: 8px;
 }
-#cameraSensitivity::handle:horizontal:hover { background: #4BDB91; border-color: #1B6D4A; }
-#cameraSensitivity::sub-page:horizontal:hover { background: #27845D; }
+QSlider[control="speed"]::handle:horizontal:hover { background: #4BDB91; border-color: #1B6D4A; }
+QSlider[control="speed"]::sub-page:horizontal:hover { background: #27845D; }
 
 /* Флажки */
 QCheckBox {
@@ -268,10 +268,10 @@ QDialog[theme="white"] QLabel[role="sectionTitle"] { background: #F4F4F4; }
 QDialog[theme="white"] #settingsTabs QTabBar::tab { background: #EAEAEA; color: #111111; }
 QDialog[theme="white"] #settingsTabs QTabBar::tab:hover { background: #DCDCDC; }
 QDialog[theme="white"] #settingsTabs QTabBar::tab:selected { background: #111111; color: white; }
-QDialog[theme="white"] #cameraSensitivity::groove:horizontal { background: #DEDEDE; }
-QDialog[theme="white"] #cameraSensitivity::sub-page:horizontal { background: #444444; }
-QDialog[theme="white"] #cameraSensitivity::handle:horizontal { background: white; border-color: #111111; }
-QDialog[theme="white"] #cameraSensitivity::handle:horizontal:hover { background: #AAAAAA; }
+QDialog[theme="white"] QSlider[control="speed"]::groove:horizontal { background: #DEDEDE; }
+QDialog[theme="white"] QSlider[control="speed"]::sub-page:horizontal { background: #444444; }
+QDialog[theme="white"] QSlider[control="speed"]::handle:horizontal { background: white; border-color: #111111; }
+QDialog[theme="white"] QSlider[control="speed"]::handle:horizontal:hover { background: #AAAAAA; }
 QDialog[theme="white"] QSpinBox::up-button:hover,
 QDialog[theme="white"] QSpinBox::down-button:hover { background: #EAEAEA; }
 QDialog[theme="white"] QFrame#similarFilesPanel { background: #F4F4F4; border-color: #E8E8E8; }

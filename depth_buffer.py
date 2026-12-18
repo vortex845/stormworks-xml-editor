@@ -4,6 +4,7 @@ from array import array
 from ctypes import CDLL, c_int, c_void_p
 from math import ceil, hypot
 from pathlib import Path
+from struct import iter_unpack
 import sys
 
 from PySide6.QtCore import Qt
@@ -20,15 +21,64 @@ def _load_accelerator():
     root = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
     name = "depth_win64.dll" if sys.platform == "win32" else "libdepth.so"
     try:
-        function = CDLL(str(root / "assets" / "native" / name)).raster
+        library = CDLL(str(root / "assets" / "native" / name))
+        function = library.raster
     except (OSError, AttributeError):
         return None
     function.argtypes = [c_int, c_int, c_void_p, c_void_p, c_int, c_void_p, c_void_p, c_void_p]
     function.restype = None
-    return function
+    for name, count in (("project_blocks", 4), ("pack_instances", 3)):
+        method = getattr(library, name, None)
+        if method is not None:
+            method.argtypes = [c_int] + [c_void_p] * count
+            method.restype = c_int
+    return library
 
 
 _accelerator = _load_accelerator()
+
+
+class SceneInstances:
+    """Неизменяемая часть сцены. Номер экземпляра равен строке объекта в 3D."""
+
+    def __init__(self, blocks):
+        self.data = array("d")
+        shapes = {}
+        self.groups = []
+        for block in blocks:
+            key = block.mesh, block.matrix
+            group = shapes.setdefault(key, len(shapes))
+            self.groups.append(group)
+            self.data.extend((*block.position, *block.depth_position, group))
+        self.shapes = list(shapes)
+
+    def project(self, size, projection, shapes, selected=None):
+        origin, (dx, dy, dz), camera, _, _ = projection
+        width, height = size
+        ox, oy = origin.toTuple()
+        xx, xy = dx.toTuple()
+        zx, zy = dz.toTuple()
+        yy = dy.y()
+        cx, cy, cz = camera.toTuple()
+        count = len(self.groups)
+        if selected is None and getattr(_accelerator, "project_blocks", None):
+            view = array("d", (width, height, ox, oy, xx, zx, xy, yy, cx, cy, cz, zy))
+            margins = array("d", (s[1] for s in shapes))
+            result = array("d", [0]) * (6 * count)
+            used = _accelerator.project_blocks(count, self.data.buffer_info()[0], view.buffer_info()[0],
+                                                margins.buffer_info()[0], result.buffer_info()[0])
+            records = iter_unpack("6d", memoryview(result)[:used*6])
+            return [(int(i), x, y, shapes[int(g)][0]) for i, x, y, _, g, _ in records], result
+
+        records = []
+        for i in range(count) if selected is None else (selected,):
+            x, y, z, a, b, c, _ = self.data[7*i:7*i+7]
+            px, py = ox + xx*x + zx*z, oy + xy*x + yy*y + zy*z
+            faces, margin = shapes[self.groups[i]]
+            if -margin <= px <= width + margin and -margin <= py <= height + margin:
+                records.append((a*cx + b*cy + c*cz, i, px, py, faces))
+        records.sort(key=lambda item: item[0])
+        return [record[1:] for record in records], None
 
 
 def _vertices(poly):
@@ -91,50 +141,57 @@ def _software(w, h, shapes, instances, depth, ids, flags):
 class DepthBuffer:
     """Координаты каждой формы храним один раз, для экземпляров достаточно смещения."""
 
-    def __init__(self, width, height, blocks, projected, camera):
+    def __init__(self, width, height, blocks, projected, camera, variants, records):
         self.width, self.height = width, height
         size = width * height
         depth = array("d", [-float("inf")]) * size
-        shapes, solid, glass = array("d"), array("d"), array("d")
-        cache = {}
-        cx, cy, cz = camera.toTuple()
-        for i, x, y, faces in projected:
-            key = id(faces)
-            if key not in cache:
-                offsets = []
-                for transparent, target in ((False, solid), (True, glass)):
-                    offset = len(shapes)
-                    shapes.append(0)
-                    for poly, _, material in faces:
-                        if (material == GLASS) != transparent or not poly.size():
-                            continue
-                        points = _vertices(poly)
-                        shapes[offset] += 1
-                        shapes.append(len(points))
-                        for point in points:
-                            shapes.extend(point)
-                    if shapes[offset]:
-                        offsets.append((target, offset))
-                cache[key] = offsets
-            a, b, c = blocks[i].position
-            z = a * cx + b * cy + c * cz
-            for target, offset in cache[key]:
-                target.extend((i, x, y, z, offset))
+        shapes = array("d")
+        offsets = (array("d"), array("d"))
+        groups = {}
+        for group, (faces, _) in enumerate(variants):
+            groups[id(faces)] = group
+            for transparent, starts in enumerate(offsets):
+                offset = len(shapes)
+                shapes.append(0)
+                for poly, _, material in faces:
+                    if (material == GLASS) != transparent or not poly.size():
+                        continue
+                    points = _vertices(poly)
+                    shapes[offset] += 1
+                    shapes.append(len(points))
+                    for point in points:
+                        shapes.extend(point)
+                starts.append(offset if shapes[offset] else -1)
 
-        def render(instances):
+        def render(starts):
+            instances = array("d")
+            if records is not None and getattr(_accelerator, "pack_instances", None):
+                instances = array("d", [0]) * (5 * len(projected))
+                count = _accelerator.pack_instances(len(projected), records.buffer_info()[0],
+                                                     starts.buffer_info()[0], instances.buffer_info()[0])
+            else:
+                cx, cy, cz = camera.toTuple()
+                for i, x, y, faces in projected:
+                    offset = starts[groups[id(faces)]]
+                    if offset >= 0:
+                        a, b, c = blocks[i].position
+                        instances.extend((i, x, y, a*cx + b*cy + c*cz, offset))
+                count = len(instances) // 5
             ids = array("I", [_EMPTY]) * size
             flags = array("B", [0]) * len(blocks)
             if _accelerator:
-                _accelerator(width, height, shapes.buffer_info()[0], instances.buffer_info()[0],
-                             len(instances) // 5, depth.buffer_info()[0],
-                             ids.buffer_info()[0], flags.buffer_info()[0])
+                _accelerator.raster(width, height, shapes.buffer_info()[0], instances.buffer_info()[0],
+                                    count, depth.buffer_info()[0], ids.buffer_info()[0], flags.buffer_info()[0])
             else:
                 _software(width, height, shapes, instances, depth, ids, flags)
             return ids, flags
 
-        self.ids, self.flags = render(solid)
+        self.native = bool(_accelerator)
+        self.ids, self.flags = render(offsets[0])
         # Стекло не стирает цвет деталей за ним, но участвует в выборе как обычная грань.
-        self.glass = render(glass)[0] if glass else None
+        self.glass, self.glass_flags = render(offsets[1]) if max(offsets[1]) >= 0 else (None, None)
+        self.visible = sum(bool((flag | (self.glass_flags[i] if self.glass_flags else 0)) & VISIBLE)
+                           for i, flag in enumerate(self.flags))
         self._regions = {}
 
     def pick(self, point):

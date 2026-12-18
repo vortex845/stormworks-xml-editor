@@ -4,7 +4,7 @@ from math import pi
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
-from common import RESOURCES, TEXTS, VEHICLE, WindowTestCase, app
+from common import RESOURCES, ROOT, TEXTS, VEHICLE, WindowTestCase, app
 from PySide6.QtCore import QPointF, Qt, qInstallMessageHandler
 from PySide6.QtGui import QKeySequence, QPalette
 from PySide6.QtSvg import QSvgRenderer
@@ -36,6 +36,77 @@ class RenderControlsTest(WindowTestCase):
         self.w.btnVis.click()
         self.wait_tasks()
         return path
+
+    def test_wedge_default_across_vehicles(self):
+        """Поворот скосов без r на AW101 и Horos III, сохранение явного r"""
+        expected = ((0, 0, -1), (0, 1, 0), (1, 0, 0))
+        for name, positions in (("Agusta Westland AW101", [(-5, 9, 59), (-5, 9, 50)]),
+                                ("Horos III", [(-1, 4, 29)])):
+            for suffix in ("", " save"):
+                with self.subTest(vehicle=name+suffix):
+                    root = ET.parse(ROOT / "tests" / "vehicles" / (name+suffix+".xml")).getroot()
+                    scene = _prepare_scene(root)
+                    for position in positions:
+                        i = next(i for i, b in enumerate(scene.blocks)
+                                 if b.name == "02_wedge" and b.position == position)
+                        self.assertEqual(scene.blocks[i].matrix, expected)
+                        self.assertIsNone(scene.components[i].find("o").get("r"))
+        source = '<vehicle><c d="02_wedge"><o r="1,0,0,0,1,0,0,0,1"/></c></vehicle>'
+        self.assertEqual(_prepare_scene(ET.fromstring(source)).blocks[0].matrix[0], (1, 0, 0))
+
+    def test_view_settings_and_speed(self):
+        """Сохранение параметров кода, скорости клавиш, режима графики и счётчиков"""
+        def edit(dialog):
+            dialog.wasd_speed.setValue(200)
+            dialog.code_font.setValue(22)
+            dialog.chk_wrap_objects.setChecked(False)
+            dialog.chk_fps.setChecked(False)
+            dialog.chk_diagnostics.setChecked(True)
+            dialog.combo_renderer.setCurrentIndex(dialog.combo_renderer.findData("cpu"))
+            dialog.findChild(QPushButton, "btnSaveSettings").click()
+        self.use_settings(edit)
+        saved = EditorPreferences.load(self.settings)
+        self.assertEqual((saved.wasd_speed, saved.code_font, saved.wrap_objects), (200, 22, False))
+        v = self.view
+        self.assertEqual((v.renderer, v.show_fps, v.diagnostics), ("cpu", False, True))
+        self.assertEqual((v.wasd_speed, v.sensitivity), (2, 1))
+        self.assertEqual(self.w.code_editor.editor.font().pixelSize(), 22)
+        self.show_scene(CROSS)
+        v.grab()
+        self.assertEqual(v.visible_blocks, 2)
+        self.assertGreater(v.frame_ms, 0)
+        self.assertGreater(v.cache_bytes(), 0)
+        v._controls.add("forward")
+        v._last_tick = 0
+        before = v.zoom
+        v._advance_camera()
+        self.assertAlmostEqual(v.zoom/before, 3**0.2)
+
+    def test_vulkan_failure_uses_cpu(self):
+        """При сбое инициализации GPU тот же кадр доступен на CPU"""
+        self.show_scene(CROSS)
+        v = self.view
+        v.clear_frame_cache()
+        with patch.object(v, "use_vulkan", return_value=True), \
+                patch("vulkan_view.VulkanView", side_effect=RuntimeError("no device")), \
+                patch("visualization.logging.exception"):
+            v.grab()
+        self.assertTrue(v._gpu_failed)
+        self.assertFalse(v._gpu_live)
+        self.assertIsNotNone(v._depth)
+        self.assertEqual(v.visible_blocks, 2)
+
+    def test_batch_depth_matches_python(self):
+        """Групповое проецирование сохраняет карту перекрытия и выбор объектов"""
+        self.show_scene(CROSS)
+        v = self.view
+        v.grab()
+        initial = v._depth.ids
+        with patch.object(depth_buffer, "_accelerator", None):
+            v.clear_frame_cache()
+            v.grab()
+            self.assertFalse(v._depth.native)
+            self.assertEqual(initial, v._depth.ids)
 
     def test_wheel_default_and_mirror_without_writing_matrix(self):
         """Колёса из ebanina без r должны смотреть в противоположные стороны по X."""

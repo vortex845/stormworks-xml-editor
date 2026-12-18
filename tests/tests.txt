@@ -3,4 +3,7 @@ python tests/run_tests.py -p test_vehicle_view.py
 python tests/run_tests.py -k camera
 python tests/benchmark_render.py
 python tests/benchmark_render.py "korable Coast Guard.xml" --frames 15
+python tests/benchmark_render.py --vulkan --frames 15
+python tests/audit_render.py
+python tests/audit_render.py --vulkan
 python -m unittest discover tests
