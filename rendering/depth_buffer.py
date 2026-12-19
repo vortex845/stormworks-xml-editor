@@ -7,10 +7,12 @@ from pathlib import Path
 from struct import iter_unpack
 import sys
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QBitmap, QImage, QRegion
+from core.resources import resource_path
 
-from block_geometry import GLASS
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QBitmap, QColor, QImage, QPainter, QRegion, qRgb
+
+from rendering.block_geometry import GLASS
 
 
 _EMPTY = 0xff000000
@@ -18,7 +20,7 @@ SAMPLED, CLIPPED, VISIBLE = 1, 2, 4
 
 
 def _load_accelerator():
-    root = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
+    root = Path(resource_path("."))
     name = "depth_win64.dll" if sys.platform == "win32" else "libdepth.so"
     try:
         library = CDLL(str(root / "assets" / "native" / name))
@@ -27,6 +29,9 @@ def _load_accelerator():
         return None
     function.argtypes = [c_int, c_int, c_void_p, c_void_p, c_int, c_void_p, c_void_p, c_void_p]
     function.restype = None
+    if hasattr(library, "raster_colors"):
+        library.raster_colors.argtypes = [c_int, c_int] + [c_void_p] * 4
+        library.raster_colors.restype = None
     for name, count in (("project_blocks", 4), ("pack_instances", 3)):
         method = getattr(library, name, None)
         if method is not None:
@@ -98,14 +103,15 @@ def _vertices(poly):
     return points
 
 
-def _software(w, h, shapes, instances, depth, ids, flags):
+def _software(w, h, shapes, instances, depth, ids, flags, colors=None):
     """Та же построчная растеризация без нативной библиотеки."""
     for k in range(0, len(instances), 5):
         index, ox, oy, oz, start = instances[k:k + 5]
         index, start = int(index), int(start)
         tag = _EMPTY + index + 1
         offset = start + 1
-        for _ in range(int(shapes[start])):
+        for face in range(int(shapes[start])):
+            value = colors[face] if colors is not None else tag
             count = int(shapes[offset])
             offset += 1
             points = [shapes[j:j + 3] for j in range(offset, offset + 3 * count, 3)]
@@ -128,14 +134,63 @@ def _software(w, h, shapes, instances, depth, ids, flags):
                 step = (zr - zl) / (right - left)
                 for x in range(max(0, ceil(ox + left - 0.5)), min(w, ceil(ox + right - 0.5))):
                     pos = y * w + x
-                    flags[index] |= SAMPLED
+                    if flags is not None:
+                        flags[index] |= SAMPLED
                     z = oz + zl + (x + 0.5 - ox - left) * step
                     if z + 1e-7 >= depth[pos]:
-                        depth[pos], ids[pos] = z, tag
-                    elif ids[pos] != tag:
+                        depth[pos], ids[pos] = z, value
+                    elif flags is not None and ids[pos] != tag:
                         flags[index] |= CLIPPED
+    if flags is None:
+        return
     for tag in set(ids) - {_EMPTY}:
         flags[tag - _EMPTY - 1] |= VISIBLE
+
+
+def draw_materials(painter, faces, scale=1.0, paint=None):
+    """Рисует ближайший материал каждого пикселя в видимой части одной детали."""
+    # Проекция уже учитывает камеру. В редакторе координаты ещё в единицах сетки.
+    transform = painter.worldTransform()
+    ox, oy = transform.dx(), transform.dy()
+    bounds = QRectF()
+    for poly, *_ in faces:
+        bounds |= poly.boundingRect()
+    target = QRectF(ox + scale * bounds.left(), oy + scale * bounds.top(),
+                    scale * bounds.width(), scale * bounds.height())
+    rect = target.intersected(QRectF(painter.window())).toAlignedRect()
+    if rect.isEmpty():
+        return
+
+    native = getattr(_accelerator, "raster_colors", None)
+    ratio = painter.device().devicePixelRatioF()
+    aa = 2 if ratio < 2 and painter.testRenderHint(QPainter.Antialiasing) else 1
+    width, height = ceil(rect.width() * ratio), ceil(rect.height() * ratio)
+    w, h = width * aa, height * aa
+    samples = ratio * aa
+    dx, dy = (ox - rect.x()) * samples, (oy - rect.y()) * samples
+    factor = scale * samples
+    shape, colors = array("d", [len(faces)]), array("I")
+    rgb = QColor(paint).getRgb()[:3] if paint else None
+    for poly, color, *_ in faces:
+        if rgb and hasattr(poly, "paint_shade"):
+            colors.append(qRgb(*(min(255, int(c * poly.paint_shade)) for c in rgb)))
+        else:
+            colors.append(color.rgb())
+        shape.append(poly.size())
+        for p, z in zip(poly, poly.depths, strict=True):
+            shape.extend((dx + factor * p.x(), dy + factor * p.y(), z))
+    depth = array("d", [-float("inf")]) * (w * h)
+    pixels = array("I", [0]) * (w * h)
+    if native:
+        native(w, h, shape.buffer_info()[0], colors.buffer_info()[0],
+               depth.buffer_info()[0], pixels.buffer_info()[0])
+    else:
+        _software(w, h, shape, (0, 0, 0, 0, 0), depth, pixels, None, colors)
+    image = QImage(pixels, w, h, 4 * w, QImage.Format_ARGB32_Premultiplied)
+    if aa > 1:
+        image = image.scaled(width, height, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+    image.setDevicePixelRatio(ratio)
+    painter.drawImage(QPointF(rect.x() - ox, rect.y() - oy), image)
 
 
 class DepthBuffer:

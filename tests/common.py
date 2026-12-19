@@ -51,15 +51,15 @@ app = QApplication.instance() or QApplication([])
 
 with mock.patch.object(QtUiTools, "loadUiType", load_ui_type):
     import mainwindow  # noqa: E402
-import settingswindow  # noqa: E402
-import ui_design  # noqa: E402
-from locales import TEXTS  # noqa: E402
+from ui import settingswindow  # noqa: E402
+from ui import dialogs, ui_design  # noqa: E402
+from core.locales import TEXTS  # noqa: E402
 
 # Если assets вложена дважды (assets/assets), окно всё равно можно проверить.
 # На саму вложенность указывает тест test_resources_are_in_place.
 RESOURCES = ROOT if (ROOT / "assets/styles/main.qss").exists() else ROOT / "assets"
 os.chdir(RESOURCES)
-ui_design.resource_path = lambda path: str(RESOURCES / path)
+dialogs.resource_path = ui_design.resource_path = lambda path: str(RESOURCES / path)
 
 IDENTITY = "1,0,0,0,1,0,0,0,1"
 
@@ -120,7 +120,7 @@ class WindowTestCase(TempFolderTestCase):
         # Окна сообщений не показываем: запоминаем текст и нажимаем кнопку
         self.messages = []
         self.accept_question = False
-        self.patch(ui_design.WarningDialog, "exec", lambda box: self.answer_message(box))
+        self.patch(dialogs.WarningDialog, "exec", lambda box: self.answer_message(box))
 
         self.settings_path = str(self.temp / "settings.ini")
         self.settings = QSettings(self.settings_path, QSettings.IniFormat)

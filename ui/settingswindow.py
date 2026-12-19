@@ -1,10 +1,10 @@
 from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import QPushButton
-from keybindings import DEFAULT_KEYS
+from core.keybindings import DEFAULT_KEYS
 
-from locales import TEXTS
-from preferences import EditorPreferences, QUALITY_MODES, SLIDER_DIVISIONS, SYNTAX_COLORS
-from ui_design import SettingsWindowDesign, SyntaxColorDialog
+from core.locales import TEXTS
+from core.preferences import EditorPreferences, QUALITY_MODES, SLIDER_DIVISIONS, SYNTAX_COLORS
+from ui.dialogs import SettingsWindowDesign, SyntaxColorDialog
 
 
 class SettingsWindow(SettingsWindowDesign):

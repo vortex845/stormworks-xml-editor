@@ -13,8 +13,8 @@ from common import ROOT, WindowTestCase, app
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPainter, QPixmap
 
-import depth_buffer
-from visualization import _prepare_scene
+from rendering import depth_buffer
+from rendering.scene import _prepare_scene
 
 
 EXAMPLES = ("firetruck.xml", "Agusta Westland AW101.xml", "korable Coast Guard.xml", "korable.xml")

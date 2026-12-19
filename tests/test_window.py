@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from common import IDENTITY, TEXTS, VEHICLE, WindowTestCase, app, mainwindow
-from ui_design import SyntaxColorDialog, WarningDialog
+from ui.dialogs import SyntaxColorDialog, WarningDialog
 
 NO_SPACE = OSError(errno.ENOSPC, "No space left on device")
 

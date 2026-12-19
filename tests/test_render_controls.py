@@ -6,15 +6,17 @@ from xml.etree import ElementTree as ET
 
 from common import RESOURCES, ROOT, TEXTS, VEHICLE, WindowTestCase, app
 from PySide6.QtCore import QPointF, Qt, qInstallMessageHandler
-from PySide6.QtGui import QKeySequence, QPalette
+from PySide6.QtGui import QColor, QImage, QKeySequence, QPainter, QPalette, QPolygonF
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel, QPushButton
 
-import depth_buffer
-from keybindings import DEFAULT_KEYS
-from preferences import EditorPreferences
-from visualization import AXIS_COLORS, FACE_COLORS, _prepare_scene
+from rendering import depth_buffer
+from rendering.block_geometry import BLOCK_MESHES, GLASS, block_mesh
+from core.keybindings import DEFAULT_KEYS
+from core.preferences import EditorPreferences
+from rendering.projection import AXIS_COLORS, FACE_COLORS
+from rendering.scene import _prepare_scene
 
 
 WHEELS = (b'<vehicle><c d="wheel_advanced_3"><o sc="1"><vp x="-4" z="-6"/></o></c>'
@@ -54,9 +56,25 @@ class RenderControlsTest(WindowTestCase):
         source = '<vehicle><c d="02_wedge"><o r="1,0,0,0,1,0,0,0,1"/></c></vehicle>'
         self.assertEqual(_prepare_scene(ET.fromstring(source)).blocks[0].matrix[0], (1, 0, 0))
 
+    def test_horos_side_windows_mirror_around_local_x(self):
+        """Боковые окна Horos III с одинаковой r отражены флагом t в точках ±2, 3, 37"""
+        for name in ("Horos III.xml", "Horos III save.xml"):
+            with self.subTest(vehicle=name):
+                scene = _prepare_scene(ET.parse(ROOT / "tests" / "vehicles" / name).getroot())
+                pair = {b.position[0]: b for b in scene.blocks
+                        if b.name == "window_1x1" and b.position[1:] == (3, 37)}
+                self.assertEqual(pair[-2].matrix, pair[2].matrix)
+                self.assertEqual(pair[-2].depth_position, (-1.62, 3, 37))
+                self.assertEqual(pair[2].depth_position, (1.62, 3, 37))
+                left, right = pair[-2].mesh, pair[2].mesh
+                self.assertEqual(right.vertices, tuple((-x, y, z) for x, y, z in left.vertices))
+                self.assertEqual(right.faces, tuple((m, ids[::-1]) for m, ids in left.faces))
+
     def test_view_settings_and_speed(self):
         """Сохранение параметров кода, скорости клавиш, режима графики и счётчиков"""
         def edit(dialog):
+            self.assertEqual(dialog.tabs.tabText(dialog.tabs.count()-1), dialog.texts["diagnostics"])
+            self.assertEqual(dialog.chk_diagnostics.text(), dialog.texts["show_stats"])
             dialog.wasd_speed.setValue(200)
             dialog.code_font.setValue(22)
             dialog.chk_wrap_objects.setChecked(False)
@@ -88,8 +106,8 @@ class RenderControlsTest(WindowTestCase):
         v = self.view
         v.clear_frame_cache()
         with patch.object(v, "use_vulkan", return_value=True), \
-                patch("vulkan_view.VulkanView", side_effect=RuntimeError("no device")), \
-                patch("visualization.logging.exception"):
+                patch("rendering.vulkan_view.VulkanView", side_effect=RuntimeError("no device")), \
+                patch("rendering.vehicle_view.logging.exception"):
             v.grab()
         self.assertTrue(v._gpu_failed)
         self.assertFalse(v._gpu_live)
@@ -107,6 +125,64 @@ class RenderControlsTest(WindowTestCase):
             v.grab()
             self.assertFalse(v._depth.native)
             self.assertEqual(initial, v._depth.ids)
+
+    def test_end_on_line_uses_nearest_endpoint(self):
+        """Взгляд вдоль сжатого блока показывает маркер на глубине ближнего конца."""
+        self.show_scene(b'<vehicle><c><o r="0,0,0,0,0,0,0,0,8"/></c><c><o/></c></vehicle>')
+        view = self.view
+        for angle in (0, pi):
+            view.azimuth, view.elevation = angle, 0
+            view.grab()
+            origin = view._projection()[0]
+            self.assertEqual(view._hit_test(origin), 0)
+            self.assertEqual(view._hit_test(origin + QPointF(5, 0)), 1)
+
+    def test_material_depth_crossing_inside_one_component(self):
+        """Два материала одного блока пересекаются. Цвет не зависит от порядка рисования."""
+        points = [QPointF(x, y) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        first, second = QPolygonF(points), QPolygonF(points)
+        first.depths, second.depths = (-1, 1, 1, -1), (1, -1, -1, 1)
+        faces = [(first, QColor("red")), (second, QColor("blue"))]
+        for backend in (depth_buffer._accelerator, None):
+            for order in (faces, faces[::-1]):
+                for ratio in (1, 1.5, 2):
+                    image = QImage(int(64*ratio), int(48*ratio), QImage.Format_ARGB32_Premultiplied)
+                    image.setDevicePixelRatio(ratio)
+                    image.fill(0)
+                    with patch.object(depth_buffer, "_accelerator", backend), QPainter(image) as painter:
+                        painter.setRenderHint(QPainter.Antialiasing)
+                        painter.translate(28, 22)
+                        depth_buffer.draw_materials(painter, order, 16)
+                    self.assertEqual(image.pixelColor(int(17*ratio), int(22*ratio)), QColor("blue"))
+                    self.assertEqual(image.pixelColor(int(39*ratio), int(22*ratio)), QColor("red"))
+                    self.assertEqual(image.pixelColor(1, 1).alpha(), 0)
+
+    def test_all_mesh_reflections_match_local_axes(self):
+        """Все сочетания t меняют координаты, ориентацию граней и фокус согласованно"""
+        def signature(mesh, signs):
+            polygons = []
+            for kind, indices in mesh.faces:
+                points = [tuple(round(value * sign, 7) for value, sign in zip(mesh.vertices[i], signs))
+                          for i in indices]
+                if signs[0] * signs[1] * signs[2] < 0:
+                    points.reverse()
+                first = points.index(min(points))
+                points = sorted(points) if kind == GLASS else points[first:] + points[:first]
+                polygons.append((str(kind), points))
+            return sorted(polygons)
+
+        for name, original in BLOCK_MESHES.items():
+            for mask in range(8):
+                with self.subTest(name=name, mask=mask):
+                    signs = tuple(-1 if mask & bit else 1 for bit in (1, 2, 4))
+                    reflected = block_mesh(name, str(mask))
+                    self.assertEqual(signature(original, signs), signature(reflected, (1, 1, 1)))
+                    if original.preview:
+                        self.assertEqual(signature(original.preview, signs),
+                                         signature(reflected.preview, (1, 1, 1)))
+                    if original.sort_center:
+                        self.assertEqual(reflected.sort_center,
+                                         tuple(a*b for a, b in zip(original.sort_center, signs)))
 
     def test_wheel_default_and_mirror_without_writing_matrix(self):
         """Колёса из ebanina без r должны смотреть в противоположные стороны по X."""
@@ -132,7 +208,9 @@ class RenderControlsTest(WindowTestCase):
         vis._pick(1)
         vis.mode_button.click()
         self.assertEqual([e.text() for e in vis.wheel_edits], ["2", "0.123456789", "0.25"])
+        self.assertEqual(w.visCube.dimensions, (2.1875, 4.125, 4.125))
         w.visWheelSizeEdit.setText("2,5")
+        self.assertEqual(w.visCube.dimensions, (2.28125, 4.6875, 4.6875))
         w.visWheelDampingEdit.clear()
         self.assertTrue(vis.modified)
         self.assertTrue(w.wheelSizeEdit.isReadOnly())
@@ -145,6 +223,104 @@ class RenderControlsTest(WindowTestCase):
         self.assertFalse(vis.modified)
         self.assertTrue(vis.file_mode)
         self.assertFalse(w.visWheelPanel.isVisible())
+        self.assertEqual(self.view.blocks[1].mesh.grid_size, (4.6875, 2.28125, 4.6875))
+
+    def test_wheel_preview_matches_five_sizes_and_resets(self):
+        """Пять размеров шины меняют диаметр и ширину, сохраняя крепление и центр"""
+        data = WHEELS.replace(b'<o sc="1">', b'<o sc="1" wheel_size="1">')
+        path = self.show_scene(data)
+        vis, cube = self.w.visualization, self.w.visCube
+        vis._pick(1)
+        vis.mode_button.click()
+        for size, pixels in (("1", 240), ("1.25", 262), ("1.5", 284), ("1.75", 307), ("2", 330)):
+            with self.subTest(size=size):
+                self.w.visWheelSizeEdit.setText(size)
+                width, height, depth = cube.dimensions
+                # Полная ширина вместе с опорой. Центр колеса расположен на 1,5 от её края.
+                self.assertEqual(width, 1.5 + height / 6)
+                self.assertEqual(height, depth)
+                self.assertAlmostEqual(height * 80, pixels, delta=1.1)
+                xml = data.replace(b'wheel_size="1"', f'wheel_size="{size}"'.encode())
+                scene = _prepare_scene(ET.fromstring(xml))
+                for block, center in zip(scene.blocks, (-5, 5)):
+                    self.assertEqual(block.depth_position, (center, 0, -6))
+                    for mesh in (block.mesh, block.mesh.preview):
+                        bounds = mesh.bounds(block.matrix)
+                        self.assertEqual(bounds[1:], ((-height/2, height/2), (-depth/2, depth/2)))
+                        outer = 1 + height / 6
+                        self.assertEqual(bounds[0], (-outer, 0.5) if center < 0 else (-0.5, outer))
+                self.assertEqual(self.view.blocks[1].mesh.grid_size, (3, 2, 3))
+        self.assertFalse(cube.mesh_reference.isEmpty())
+        self.w.btnVisRestore.click()
+        self.assertEqual(cube.dimensions, (2, 3, 3))
+        self.assertIsNone(cube.mesh_reference)
+        self.assertEqual(path.read_bytes(), data)
+
+    def test_enlarged_tire_pick_and_invalid_size_fallback(self):
+        """Выбор выступающей части шины, штатный диаметр при ошибке ввода"""
+        source = b'<vehicle><c d="wheel_advanced_3"><o wheel_size="%s"/></c></vehicle>'
+        self.show_scene(source % b'1')
+        view = self.view
+        for size, hit in ((b'1', None), (b'2', 0), (b'NaN', None), (b'1e500', None), (b'-1', None)):
+            with self.subTest(size=size):
+                view.set_scene(_prepare_scene(ET.fromstring(source % size)))
+                view.selected = 0
+                view.azimuth, view.elevation = pi / 2, 0
+                view.grab()
+                origin, (_, dy, _), _, _, _ = view._projection()
+                self.assertEqual(view._hit_test(origin + dy * 1.8), hit)
+
+    def test_suspension_wheel_size_and_orientation(self):
+        """Шины с подвеской в arctic truck и ebanina направлены наружу с обеих сторон"""
+        for name, size in (("arctic truck", 2.4), ("ebanina", 2)):
+            with self.subTest(vehicle=name):
+                scene = _prepare_scene(ET.parse(ROOT / "tests" / "vehicles" / f"{name}.xml").getroot())
+                pair = {b.position[0]: b for b in scene.blocks if b.name == "wheel_advanced_3_sus"}
+                for x in (-2, 2):
+                    wheel = pair[x]
+                    self.assertEqual(wheel.depth_position[0], x * 2)
+                    self.assertAlmostEqual(wheel.mesh.grid_size[0], 3 + (size - 1) * 1.125)
+
+    def test_implicit_pyramids_match_vehicle_symmetry(self):
+        """Отражения угловых скосов без r в AW101 и plane body"""
+        for name, kind, x, y, z, length in (
+                ("Agusta Westland AW101", "03_pyramid", 3, 9, 19, 1),
+                ("Agusta Westland AW101", "06_pyramid_2", 3, 11, 34, 2),
+                ("plane body", "09_pyramid_4", 7, 9, -49, 4)):
+            with self.subTest(vehicle=name, kind=kind):
+                root = ET.parse(ROOT / "tests" / "vehicles" / f"{name}.xml").getroot()
+                scene = _prepare_scene(root)
+                for sign in (-1, 1):
+                    block = next(b for b in scene.blocks if b.name == kind and b.position == (sign*x, y, z))
+                    self.assertEqual(block.mesh.bounds(block.matrix)[1], (-0.5, length - 0.5))
+                    tip = next(v for v in block.mesh.vertices if v[2] == 0.5 - length)
+                    world = tuple(sum(a*b for a, b in zip(tip, axis)) for axis in zip(*block.matrix))
+                    self.assertEqual(world, (-sign * 0.5, length - 0.5, 0.5))
+
+    def test_inverse_pyramids_join_matching_triangles_with_implicit_rotation(self):
+        """Стыки совпадают в мировых координатах на блоках без r, включая зеркальный борт AW101."""
+        def surface(block, coordinate, limit):
+            return {tuple(p + sum(a*b for a, b in zip(vertex, axis))
+                          for p, axis in zip(block.position, zip(*block.matrix)))
+                    for vertex in block.mesh.vertices if vertex[coordinate] == limit}
+
+        for vehicle, inv, other, length, position, adjacent in (
+            ("Agusta Westland AW101", "04_invpyramid", "03_pyramid", 1, (-3, 8, 19), (-3, 9, 19)),
+            ("Agusta Westland AW101", "04_invpyramid", "03_pyramid", 1, (3, 8, 19), (3, 9, 19)),
+            ("Agusta Westland AW101", "07_invpyramid_2", "06_pyramid_2", 2, (3, 11, 35), (3, 11, 34)),
+            ("korable", "10_invpyramid_4", "09_pyramid_4", 4, (-5, 19, 13), (-5, 19, 12)),
+        ):
+            with self.subTest(vehicle=vehicle, position=position):
+                root = ET.parse(ROOT / "tests" / "vehicles" / f"{vehicle}.xml").getroot()
+                scene = _prepare_scene(root)
+                a = next(b for b in scene.blocks if b.name == inv and b.position == position)
+                b = next(b for b in scene.blocks if b.name == other and b.position == adjacent)
+                self.assertEqual(a.mesh.bounds(a.matrix)[1], (-0.5, length-0.5))
+                # Короткие блоки стыкуются торцами, длинные — продольными гранями.
+                axis = 2 if length == 1 else 0
+                points = surface(a, axis, -0.5)
+                self.assertEqual(len(points), 2 * length + 1)
+                self.assertEqual(points, surface(b, axis, 0.5))
 
     def test_wheel_fields_and_matrix_saved_together(self):
         """Правки формы 3D сохраняются одной операцией с одним бэкапом."""

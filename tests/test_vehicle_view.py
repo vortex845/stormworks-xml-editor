@@ -2,14 +2,19 @@
 
 from math import ceil, pi
 from unittest.mock import patch
+from xml.etree import ElementTree as ET
 
 from common import WindowTestCase, app
+from audit_render import check_signs, material_samples
 from PySide6.QtCore import QPoint, QPointF, Qt
-from PySide6.QtGui import QBrush, QPainter, QPalette, QWheelEvent
+from PySide6.QtGui import QBrush, QImage, QPainter, QPalette, QWheelEvent
 from PySide6.QtTest import QTest
 
-from block_geometry import BLOCK_MESHES, GLASS, OUTER_RIM, Material, wedge, window_frame
-from visualization import IDENTITY
+from rendering.block_geometry import (
+    BLOCK_MESHES, GLASS, OUTER_RIM, SIGN_FACE, Material, block_mesh, inverse_pyramid, pyramid, wedge, window_frame,
+)
+from rendering.projection import IDENTITY
+from rendering.scene import _prepare_scene
 
 SAMPLE = b"""<vehicle data_version="3"><bodies>
 <body unique_id="12"><components>
@@ -438,6 +443,301 @@ class VehicleViewTest(WindowTestCase):
                 w.btnEdit.click()
                 w.clear_folder_selection()
 
+    def test_pyramids_in_vehicle_isolation_and_editor(self):
+        """Треугольники из игровых XML, границы по ячейкам и выбор только внутри скоса"""
+        for name, length, matrix in (("03_pyramid", 1, "0,0,-1,0,1,0,1,0,0"),
+                                     ("06_pyramid_2", 2, "0,-1,0,-1,0,0,0,0,-1"),
+                                     ("09_pyramid_4", 4, "0,-1,0,-1,0,0,0,0,-1")):
+            with self.subTest(name=name):
+                data = WEDGE.replace(b"02_wedge", name.encode()).replace(
+                    b'-1,0,0,0,1,0,0,0,-1" sc="5"', f'{matrix}" sc="{3*length+1}"'.encode())
+                path = self.open_vehicle(data, name=name + ".xml", target=name)
+                self.w.btnVis.click()
+                self.wait_tasks()
+                view = self.view
+                self.assertEqual(view.blocks[0].position, (0, 1, 0))
+                self.assertEqual(view.center, (0, 1, (length-1)/2))
+                self.assertEqual(view.extent, (1, 1, length))
+                for isolated in (False, True):
+                    if isolated:
+                        self.vis.isolate_button.click()
+                    view.azimuth, view.elevation = pi / 2, 0
+                    view.grab()
+                    origin, (_, dy, dz), _, _, _ = view._projection()
+                    column = origin + dy + dz * (0.65 * length - 0.5)
+                    self.assertEqual(view._hit_test(column - dy * 0.36), 0)
+                    self.assertIsNone(view._hit_test(column + dy * 0.27))
+                self.vis.mode_button.click()
+                cube = self.w.visCube
+                self.assertEqual(cube.dimensions, (1, 1, length))
+                self.assertEqual(len(cube.mesh_faces), length)
+                self.w.visSliderZ.setValue(-2)
+                self.assertEqual(cube.dimensions, (1, 1, 2 * length))
+                self.assertFalse(cube.mesh_reference.isEmpty())
+                self.w.btnVisRestore.click()
+                self.assertEqual(path.read_bytes(), data)
+                self.w.btnEdit.click()
+                self.w.clear_folder_selection()
+
+    def test_pipe_ports_in_vehicle_isolation_and_editor(self):
+        """Патрубки в игровых матрицах, свободные углы и тот же контур в редакторе."""
+        for name, matrix, z, ports in (
+            ("trans_straight", "0,0,-1,0,1,0,1,0,0", 1, {(0, -1), (0, 1)}),
+            ("trans_angle", "0,1,0,0,0,-1,-1,0,0", 2, {(0, -1), (-1, 0)}),
+            ("trans_t", "0,1,0,0,0,1,1,0,0", 2, {(0, -1), (0, 1), (-1, 0)}),
+        ):
+            with self.subTest(name=name):
+                data = (f'<vehicle data_version="3" bodies_id="4"><authors/><bodies><body unique_id="4">'
+                        f'<components><c d="{name}"><o r="{matrix}" sc="{len(ports)}"><vp z="{z}"/>'
+                        '</o></c></components></body></bodies><logic_node_links/></vehicle>').encode()
+                path = self.open_vehicle(data, name=name + ".xml", target=name)
+                self.w.btnVis.click()
+                self.wait_tasks()
+                view = self.view
+                mesh = view.blocks[0].mesh
+                self.assertEqual(sum(m == Material.PIPE_OPENING for m, _ in mesh.faces), len(ports))
+                edges = [(a, b) for _, face in mesh.faces for a, b in zip(face, face[1:] + face[:1])]
+                self.assertCountEqual(edges, [(b, a) for a, b in edges])
+                for isolated in (False, True):
+                    if isolated:
+                        self.vis.isolate_button.click()
+                    view.azimuth, view.elevation = pi / 2, 0
+                    view.grab()
+                    origin, (_, dy, dz), _, _, _ = view._projection()
+                    center = origin + dz * z
+                    for y, d in ((0, -1), (0, 1), (-1, 0), (1, 0), (1, 1), (-1, -1)):
+                        pt = center + dy * (y * 0.45) + dz * (d * 0.45)
+                        self.assertEqual(view._hit_test(pt), 0 if (y, d) in ports else None)
+                self.vis.mode_button.click()
+                self.assertTrue(self.w.visCube.mesh_faces)
+                self.w.visCube.grab()
+                self.assertEqual(path.read_bytes(), data)
+                self.w.btnEdit.click()
+                self.w.clear_folder_selection()
+
+    def test_pyramid_sections_and_mirrors(self):
+        """У всех восьми отражений пирамиды замкнутый контур и один острый конец"""
+        with self.assertRaises(ValueError):
+            pyramid(0)
+        for length, name in ((1, "03_pyramid"), (2, "06_pyramid_2"), (4, "09_pyramid_4")):
+            for mask in range(8):
+                with self.subTest(name=name, mask=mask):
+                    mesh = block_mesh(name, str(mask))
+                    sx, sy, sz = (-1 if mask & bit else 1 for bit in (1, 2, 4))
+                    self.assertEqual(len(mesh.faces), 3 * length + 1)
+                    self.assertEqual(len(mesh.vertices), 3 * length + 1)
+                    for i in range(length + 1):
+                        section = {(x*sx, y*sy) for x, y, z in mesh.vertices if z*sz == 0.5-length+i}
+                        self.assertEqual(section, {(0.5, -0.5), (0.5-i/length, -0.5),
+                                                   (0.5, -0.5+i/length)})
+                    edges = [(ids[i-1], v) for _, ids in mesh.faces for i, v in enumerate(ids)]
+                    self.assertCountEqual(edges, [(b, a) for a, b in edges])
+
+    def test_stock_cube_paint_and_weight_marks(self):
+        """Белый цвет без bc, явная окраска и шесть меток в плоскостях граней."""
+        scene = _prepare_scene(ET.fromstring(
+            '<vehicle><c><o sc="6"/></c><c d="01_block"><o/></c><c d="block"/>'
+            '<c d="01_block_weight"><o r="1,0,0,0,1,0,0,0,1" sc="6"><vp y="1"/></o></c>'
+            '<c d="door_panel_straight"><o/></c><c><o bc="0034FA"/></c>'
+            '<c d="01_block"><o bc="141414FF"/></c><c d="01_block_weight"><o bc="455566"/></c>'
+            '<c d="door_panel_straight"><o bc="ABCDEF"/></c></vehicle>'))
+        self.assertEqual([b.color for b in scene.blocks],
+                         ["#FFFFFF"] * 5 + ["#0034FA", "#141414", "#455566", "#ABCDEF"])
+        self.assertEqual(scene.blocks[4].matrix, ((0, 0, 1), (-1, 0, 0), (0, -1, 0)))
+        block = scene.blocks[3]
+        self.assertEqual(block.position, (0, 1, 0))
+        self.assertEqual(block.matrix, IDENTITY)
+        mesh = block.mesh
+        centers = []
+        for material, indices in mesh.faces:
+            if material == Material.WEIGHT_MARK:
+                self.assertEqual(len(indices), 4)
+                coords = zip(*(mesh.vertices[i] for i in indices))
+                centers.append(tuple(sum(values) / 4 for values in coords))
+        self.assertCountEqual(centers, [(x, 0, 0) for x in (-0.5, 0.5)] +
+                              [(0, y, 0) for y in (-0.5, 0.5)] + [(0, 0, z) for z in (-0.5, 0.5)])
+        for shape in (mesh, scene.blocks[4].mesh):
+            self.assertEqual(shape.bounds(IDENTITY), ((-0.5, 0.5),) * 3)
+            edges = [(ids[i-1], v) for _, ids in shape.faces for i, v in enumerate(ids)]
+            self.assertCountEqual(edges, [(b, a) for a, b in edges])
+
+    def test_door_panel_step_selection_and_preview(self):
+        """Через вырез виден соседний блок. После отражения вырез переходит на другую сторону."""
+        data = (b'<vehicle data_version="3"><bodies><body unique_id="4"><components>'
+                b'<c d="door_panel_straight"><o r="1,0,0,0,-1,0,0,0,-1" sc="6">'
+                b'<vp y="2"/><logic_slots><slot/><slot/></logic_slots></o></c>'
+                b'<c><o sc="6"><vp x="1" y="2"/></o></c></components></body></bodies></vehicle>')
+        path = self.open_vehicle(data, target="door_panel_straight")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        view.renderer = "cpu"
+        for isolated in (False, True):
+            if isolated:
+                self.vis.isolate_button.click()
+            view.azimuth, view.elevation = pi / 2, 0
+            view.grab()
+            origin, (_, dy, dz), _, _, _ = view._projection()
+            self.assertEqual(view._hit_test(origin + dy * 2.375 + dz * 0.25), None if isolated else 1)
+            self.assertEqual(view._hit_test(origin + dy * 2.375 - dz * 0.25), 0)
+            self.assertEqual(view._hit_test(origin + dy * 2.125 + dz * 0.25), 0)
+        self.vis.mode_button.click()
+        cube = self.w.visCube
+        self.assertTrue(cube.mesh_faces)
+        self.w.visSliderZ.setValue(-2)
+        self.assertEqual(cube.dimensions, (1, 1, 2))
+        self.assertFalse(cube.mesh_reference.isEmpty())
+        cube.grab()
+        self.w.btnVisRestore.click()
+        self.assertEqual(path.read_bytes(), data)
+
+    def test_sign_cells_and_selection_in_all_reflections(self):
+        """Два разных знака, 81 ячейка у каждого, все восемь отражений и выбор на ходу."""
+        check_signs(None)
+
+    def test_sign_image_cache_and_legacy_colors(self):
+        """Цвета gc разной длины, независимость от gca и безопасный пропуск повреждённых данных."""
+        cells = ["x", "", "F0F0F", "59FF", "103", "112233FF"] + ["141414"] * 75
+        raw = ",".join(cells)
+        components = "".join(f'<c d="{name}"><o gc="{data}" gca="FF0000" bc="ABCD01"/></c>'
+                             for name, data in (("sign_na", raw), ("sign", raw), ("sign_na", "123"),
+                                                ("sign_na", raw.replace("103", "xyz")), ("other", raw)))
+        scene = _prepare_scene(ET.fromstring(f"<vehicle>{components}</vehicle>"), gpu=True)
+        a, b, c, d, e = scene.blocks
+        self.assertIs(a.sign_image, b.sign_image)
+        self.assertIs(a.mesh, b.mesh)
+        self.assertEqual(a.matrix[1], (-1, 0, 0))
+        self.assertEqual(scene.sign_bytes, 9 * 9 * 4)
+        self.assertEqual(scene.gpu.atlas.size(), a.sign_image.size())
+        self.assertEqual([a.sign_image.pixelColor(i, 0).name() for i in range(6)],
+                         ["#ffffff", "#000000", "#0f0f0f", "#0059ff", "#000103", "#112233"])
+        self.assertTrue(all(block.sign_image is None for block in (c, d, e)))
+
+    def test_legacy_sign_numbered_cells(self):
+        """Порядок cc0 … cc80 задан индексами, дополнительные ca не подменяют основной рисунок."""
+        cells = "".join(f'<cc{i} r="{i}" g="2" b="255" a="255"/><ca{i} r="0" g="0" b="0"/>'
+                        for i in reversed(range(81)))
+        xml = f'<vehicle data_version="2"><c d="sign_na"><o>{cells}</o></c></vehicle>'
+        image = _prepare_scene(ET.fromstring(xml)).blocks[0].sign_image
+        for i in range(81):
+            self.assertEqual(image.pixelColor(i%9, i//9).getRgb(), (i, 2, 255, 255))
+        malformed = xml.replace('r="17"', 'r="300"')
+        self.assertIsNone(_prepare_scene(ET.fromstring(malformed)).blocks[0].sign_image)
+
+    def test_sign_grid_in_isolation_and_editor(self):
+        """Шахматный знак из игры, рисунок только на +Y, сохранность XML при растяжении."""
+        raw = ",".join("141414" if i % 2 else "x" for i in range(81))
+        xml = (f'<vehicle><c d="sign_na"><o r="1,0,0,0,1,0,0,0,1" sc="6" gc="{raw}">'
+               '<vp y="1"/><logic_slots><slot/></logic_slots></o></c></vehicle>').encode()
+        path = self.open_vehicle(xml, target="sign_na")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        v = self.view
+        self.vis.isolate_button.click()
+        self.assertEqual(len(v.blocks[0].mesh.faces), 6)
+        for angle in (-pi/4, pi/4):
+            v.azimuth, v.elevation = pi/4, angle
+            v.grab()
+            self.assertEqual(sum(kind == SIGN_FACE for _, _, kind in v._projected[0][3]), int(angle > 0))
+        origin, (dx, dy, _), *_ = v._projection()
+        image = v._frame.image.toImage()
+        for x, color in ((0, "#ffffff"), (1, "#141414")):
+            p = origin + dy*1.5 + dx*(x/9)
+            self.assertEqual(image.pixelColor((p * v.devicePixelRatioF()).toPoint()).name(), color)
+        self.vis.mode_button.click()
+        cube = self.w.visCube
+        for scale in (1, -2):
+            self.w.visSliderX.setValue(scale)
+            cube.grab()
+            textures = [color for _, color in cube.mesh_faces if isinstance(color, QImage)]
+            self.assertEqual(textures, [v.blocks[0].sign_image])
+            self.assertEqual(cube.dimensions, (abs(scale), 1, 1))
+        self.w.btnVisRestore.click()
+        self.assertEqual(path.read_bytes(), xml)
+
+    def test_inverse_pyramid_sections_and_game_rotations(self):
+        """Выпуклый блок со срезанным углом, привязкой к полному торцу и без перегородок."""
+        with self.assertRaises(ValueError):
+            inverse_pyramid(0)
+        for name, length, rotation, count in (
+            ("04_invpyramid", 1, "0,0,-1,0,1,0,1,0,0", 7),
+            ("07_invpyramid_2", 2, "0,-1,0,-1,0,0,0,0,-1", 12),
+            ("10_invpyramid_4", 4, "0,-1,0,-1,0,0,0,0,-1", 22),
+        ):
+            with self.subTest(name=name):
+                xml = (f'<vehicle><c d="{name}"><o r="{rotation}" sc="{count}">'
+                       '<vp y="1"/></o></c></vehicle>').encode()
+                path = self.open_vehicle(xml, name=name+".xml", target=name)
+                self.w.btnVis.click()
+                self.wait_tasks()
+                view = self.view
+                mesh = view.blocks[0].mesh
+                self.assertEqual(len(mesh.faces), count)
+                self.assertEqual(view.extent, (1, 1, length))
+                self.assertEqual(view.center, (0, 1, (length-1)/2))
+                edges = [(ids[i-1], v) for _, ids in mesh.faces for i, v in enumerate(ids)]
+                self.assertCountEqual(edges, [(b, a) for a, b in edges])
+                for i in range(length+1):
+                    section = {(x, y) for x, y, z in mesh.vertices if z == 0.5-length+i}
+                    self.assertEqual(section, {(0.5, -0.5), (0.5, 0.5), (-0.5, -0.5),
+                                               (0.5-i/length, 0.5), (-0.5, -0.5+i/length)})
+                for isolated in (False, True):
+                    if isolated:
+                        self.vis.isolate_button.click()
+                    view.azimuth, view.elevation = pi / 4, pi / 6
+                    view.grab()
+                    faces = view._projected[0][3]
+                    self.assertEqual(sum(poly.size() >= 3 for poly, _, _ in faces), 3 * length + 1)
+                self.vis.mode_button.click()
+                self.assertEqual(self.w.visCube.dimensions, (1, 1, length))
+                self.w.visSliderZ.setValue(-2)
+                self.assertEqual(self.w.visCube.dimensions, (1, 1, 2*length))
+                self.w.btnVisRestore.click()
+                self.assertEqual(path.read_bytes(), xml)
+                self.w.btnEdit.click()
+                self.w.clear_folder_selection()
+
+    def test_seat_controls_open_spaces_and_paint(self):
+        """Сиденья с разными органами управления, окраской и свободными участками ячейки."""
+        for name, depth, sc in (("seat_compact", 3, 7), ("seat_racing", 4, 14)):
+            with self.subTest(name=name):
+                xml = (f'<vehicle><c d="{name}"><o r="1,0,0,0,1,0,0,0,1" sc="{sc}" bc="C02020">'
+                       '<vp y="1"/><logic_slots><slot/></logic_slots><trim_x_display text="0"/>'
+                       '</o></c></vehicle>').encode()
+                path = self.open_vehicle(xml, name=name+".xml", target=name)
+                self.w.btnVis.click()
+                self.wait_tasks()
+                view = self.view
+                self.assertEqual(view.extent, (3, 5, depth))
+                self.assertEqual(view.center, (0, 3, (depth-3)/2))
+                mesh = view.blocks[0].mesh
+                self.assertLess(len(mesh.preview.faces), len(mesh.faces))
+                self.assertEqual(mesh.bounds(IDENTITY), mesh.preview.bounds(IDENTITY))
+                for isolated in (False, True):
+                    if isolated:
+                        self.vis.isolate_button.click()
+                    view.azimuth, view.elevation = pi / 2, 0
+                    view.grab()
+                    origin, (_, dy, dz), _, _, _ = view._projection()
+                    self.assertIsNone(view._hit_test(origin + dy*4.8 + dz))
+                    self.assertEqual(view._hit_test(origin + dy*1.5 + dz*2), 0 if depth == 4 else None)
+                    if depth == 3:
+                        self.assertEqual(view._hit_test(origin + dy*2.5 + dz*1.16), 0)
+                    headrest = origin + dy*5 - dz*1.19
+                    self.assertEqual(view._hit_test(headrest), 0)
+                    pixel = (headrest * view.devicePixelRatioF()).toPoint()
+                    color = view._frame.image.toImage().pixelColor(pixel)
+                    self.assertGreater(color.red(), 3 * color.green())
+                self.vis.mode_button.click()
+                self.assertEqual(self.w.visCube.dimensions, (3, 5, depth))
+                self.w.visSliderX.setValue(-2)
+                self.w.visCube.grab()
+                self.assertEqual(self.w.visCube.dimensions, (6, 5, depth))
+                self.w.btnVisRestore.click()
+                self.assertEqual(path.read_bytes(), xml)
+                self.w.btnEdit.click()
+                self.w.clear_folder_selection()
+
     def test_rotated_long_wedge_tip_remains_pickable_with_anchor_offscreen(self):
         """Выбор кончика скоса"""
         data = WEDGE.replace(b"02_wedge", b"08_wedge_4").replace(b'sc="5"', b'sc="17"')
@@ -514,7 +814,7 @@ class VehicleViewTest(WindowTestCase):
             self.w.visSliderZ.setValue(depth)
             cube = self.w.visCube
             # У этого окна локальная X направлена по мировой Z.
-            center = cube.edges[2] * -0.375
+            center = cube.edges[2] * -0.38
             self.assertTrue(any(isinstance(brush, QBrush) and poly.containsPoint(center, Qt.OddEvenFill)
                                 for poly, brush in cube.mesh_faces))
         self.w.btnVisRestore.click()
@@ -534,14 +834,14 @@ class VehicleViewTest(WindowTestCase):
         view = self.view
         block = view.blocks[0]
         self.assertEqual(block.position, (0, -6, 3))
-        self.assertEqual(block.depth_position, (0, -6, 3.75))
+        self.assertEqual(block.depth_position, (0, -6, 3.76))
         self.assertEqual((block.color, block.rim_color), ("#555555", "#D5393E"))
         view.azimuth, view.elevation = pi / 4, 0
         view.grab()
         faces = next(faces for i, _, _, faces in view._projected if i == 0)
         pane, = (poly for poly, _, axis in faces if axis == GLASS)
         dz = view._projection()[1][2]
-        self.assertAlmostEqual(pane.boundingRect().center().x(), 0.75 * dz.x(), places=5)
+        self.assertAlmostEqual(pane.boundingRect().center().x(), 0.76 * dz.x(), places=4)
         self.assertEqual(sum(axis == OUTER_RIM for _, _, axis in faces), 4)
 
         # Вид сбоку. Верхний край совпадает с крышей (Z=3,5), нижний с капотом (Z=4,5).
@@ -560,6 +860,47 @@ class VehicleViewTest(WindowTestCase):
             view.grab()
             QTest.mouseClick(view, Qt.LeftButton, pos=view._scene_center().toPoint())
             self.assertEqual(view.selected, expected)
+        self.assertEqual(path.read_bytes(), data)
+
+    def test_window_stretch_above_reference_cube(self):
+        """Третье число r растягивает раму и смещает стекло от центра ячейки"""
+        data = WINDOW.replace(b'<components>', b'<components><c><o r="1,0,0,0,1,0,0,0,1" sc="6"/></c>')
+        path = self.open_vehicle(data, target="window_1x1")
+        self.w.btnEditVis.click()
+        self.wait_tasks()
+        self.vis.mode_button.click()
+        cube = self.w.visCube
+        for size in range(1, 6):
+            with self.subTest(size=size):
+                self.w.visSliderZ.setValue(size)
+                self.assertEqual(self.vis._edited[2], str(size))
+                self.assertEqual(cube.dimensions, (1, 1, size))
+                self.assertEqual(cube.cell_guide is not None, size > 1)
+                self.assertAlmostEqual(cube.shadow_size[1], 0.24 * size)
+                self.assertAlmostEqual((cube.shadow_offset + cube.edges[2] * 0.38).manhattanLength(), 0)
+        self.w.btnVisRestore.click()
+        self.vis.mode_button.click()
+        view = self.view
+        for size in range(1, 6):
+            with self.subTest(size=size):
+                root = ET.fromstring(data)
+                root.find('.//c[@d="window_1x1"]/o').set("r", f"0,0,{size},0,-1,0,1,0,0")
+                view.set_scene(_prepare_scene(root))
+                view.selected = 1
+                view.azimuth, view.elevation = pi / 2, 0
+                view.grab()
+                self.assertEqual(view.extent, (1, 2, size))
+                window = view.blocks[1]
+                self.assertAlmostEqual(window.depth_position[2], -0.38 * size)
+                origin, (_, dy, dz), _, _, _ = view._projection()
+                vp = origin + dy
+                self.assertIsNone(view._hit_test(vp))
+                self.assertEqual(view._hit_test(vp - dz * (0.38 * size)), 1)
+                self.assertEqual(view._hit_test(origin), 0)
+                faces = next(f for i, _, _, f in view._projected if i == 1)
+                depths = [p.x() / dz.x() for poly, _, _ in faces for p in poly]
+                self.assertAlmostEqual(min(depths), -0.50 * size, places=5)
+                self.assertAlmostEqual(max(depths), -0.26 * size, places=5)
         self.assertEqual(path.read_bytes(), data)
 
     def test_geometry_factories_accept_new_sizes(self):
@@ -723,6 +1064,60 @@ class VehicleViewTest(WindowTestCase):
         self.assertFalse(self.w.visCube.mesh_reference.isEmpty())
         self.w.btnVisRestore.click()
         self.assertEqual(path.read_bytes(), WHEEL)
+
+    def test_tire_scales_about_hub_with_fixed_mount(self):
+        """Ширина шины пропорциональна диаметру, подвеска и опора не меняются"""
+        for name, center in (("wheel_advanced_3", 1), ("wheel_advanced_3_sus", 2)):
+            for flag in ("0", "2", "4", "6"):
+                y = -center if int(flag) & 2 else center
+                original = block_mesh(name, flag)
+                for size in (0.5, 1, 1.25, 1.5, 1.75, 2, 4):
+                    with self.subTest(wheel=name, flag=flag, size=size):
+                        wheel = block_mesh(name, flag, str(size))
+                        self.assertEqual(wheel.sort_center, (0, y, 0))
+                        for mesh, base in ((wheel, original), (wheel.preview, original.preview)):
+                            tire = [mesh.vertices[i] for m, face in mesh.faces
+                                    if m in (Material.RUBBER, Material.TREAD) for i in face]
+                            low, high = min(p[1] for p in tire), max(p[1] for p in tire)
+                            self.assertEqual((low + high) / 2, y)
+                            self.assertEqual(3 * (high - low), max(p[0] for p in tire) * 2)
+                            self.assertEqual(high - low, 1 + (size - 1) * 0.375)
+                            fixed = (Material.HUB, Material.ARM, Material.PIVOT, Material.DAMPER, Material.COIL)
+                            for_mesh = [{m.vertices[i] for kind, face in m.faces
+                                         if kind in fixed for i in face} for m in (mesh, base)]
+                            self.assertTrue(for_mesh[0])
+                            self.assertEqual(*for_mesh)
+
+    def test_suspension_open_frame_and_coil(self):
+        """Сквозное крепление, раздельные витки и стойка, пересчёт размера до сохранения"""
+        data = b'<vehicle><c d="wheel_advanced_3_sus"><o wheel_size="1"/></c></vehicle>'
+        path = self.open_vehicle(data, target="wheel_advanced_3_sus")
+        self.w.btnVis.click()
+        self.wait_tasks()
+        view = self.view
+        self.assertEqual(view.extent, (3, 3, 3))
+        view.azimuth = view.elevation = 0
+        view.grab()
+        origin, (dx, dy, _), _, _, _ = view._projection()
+        self.assertIsNone(view._hit_test(origin))
+        for where in (origin + dx * 0.42, origin - dx * 1.02 + dy * 1.37, origin - dx * 2):
+            self.assertEqual(view._hit_test(where), 0)
+        # Проверяем готовые пиксели, а не положение витков в списке граней.
+        view.azimuth, view.elevation = -25*pi/180, 25*pi/180
+        view.grab()
+        image = view._frame.image.toImage()
+        materials = set()
+        for x, y, kind, expected in material_samples(view._projected[0], view.width(), view.height()):
+            point = (QPointF(x+0.5, y+0.5) * view.devicePixelRatioF()).toPoint()
+            actual = image.pixelColor(int((x+0.5)*view.devicePixelRatioF()),
+                                      int((y+0.5)*view.devicePixelRatioF()))
+            self.assertEqual(actual, expected, (kind, point))
+            materials.add(kind)
+        self.assertTrue({Material.ARM, Material.COIL, Material.DAMPER}.issubset(materials))
+        self.vis.mode_button.click()
+        self.w.visWheelSizeEdit.setText("2")
+        self.assertEqual(self.w.visCube.dimensions, (3.1875, 4.125, 4.125))
+        self.assertEqual(path.read_bytes(), data)
 
     def test_fast_wheel_loses_small_details_only_at_a_distance(self):
         """Детализация колеса при приближении"""

@@ -3,40 +3,30 @@
 from array import array
 from collections import defaultdict
 from functools import lru_cache
+from math import isqrt
 from pathlib import Path
 from struct import pack
-import sys
+from core.resources import resource_path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import (
-    QColor, QImage, QRhi, QRhiBuffer, QRhiDepthStencilClearValue, QRhiGraphicsPipeline,
+    QColor, QImage, QPainter, QRhi, QRhiBuffer, QRhiDepthStencilClearValue, QRhiGraphicsPipeline,
+    QRhiSampler, QRhiTexture,
     QRhiShaderResourceBinding, QRhiShaderStage, QRhiVertexInputAttribute,
     QRhiVertexInputBinding, QRhiVertexInputLayout, QRhiViewport, QShader, QVector3D,
 )
 from PySide6.QtWidgets import QRhiWidget
 
-from block_geometry import BlockMesh, GLASS, Material, OUTER_RIM
+from rendering.block_geometry import (
+    BlockMesh, GLASS, Material, OUTER_RIM, PAINTED_MATERIALS, SIGN_FACE, SIGN_SIZE, cube,
+)
 
 
-def _cube():
-    faces = []
-    for axis in range(3):
-        for sign in (1, -1):
-            corners = []
-            for u, v in ((-1,-1), (1,-1), (1,1), (-1,1)):
-                point = [0, 0, 0]
-                point[axis] = sign / 2
-                point[(axis+1)%3] = u / 2
-                point[(axis+2)%3] = v * sign / 2
-                corners.append(tuple(point))
-            faces.append((axis, corners))
-    return BlockMesh.from_polygons(faces)
-
-
-_CUBE = _cube()
-_DOT = BlockMesh.from_polygons([(4, [(x, y, 0) for x, y in
-    ((-3, -1), (-1, -3), (1, -3), (3, -1), (3, 1), (1, 3), (-1, 3), (-3, 1))])])
-_LINE = BlockMesh.from_polygons([(5, [(0, -.5, 0), (1, -.5, 0), (1, .5, 0), (0, .5, 0)])])
+_CUBE = cube()
+_MARKER = ((-3, -1), (-1, -3), (1, -3), (3, -1), (3, 1), (1, 3), (-1, 3), (-3, 1))
+_DOT = BlockMesh.from_polygons([(4, [(x, y, 0) for x, y in _MARKER])])
+# X выбирает конец отрезка, YZ задают маркер для взгляда вдоль отрезка.
+_LINE = BlockMesh.from_polygons([(5, [(int(x > 0), x, y) for x, y in _MARKER])])
 _VERTEX_BYTES = 13 * 4
 _INSTANCE_BYTES = 19 * 4
 
@@ -47,12 +37,15 @@ def _rgb(color):
 
 
 def _geometry(mesh, glass, vertices):
+    uv = dict(zip(mesh.texture_corners, ((0, 0), (0, 1), (1, 1), (1, 0))))
     for kind, ids in mesh.faces:
         if (kind == GLASS) != glass:
             continue
         points = [QVector3D(*mesh.vertices[i]) for i in ids]
         normal = QVector3D.normal(points[0], points[1], points[2]).toTuple()
-        if isinstance(kind, Material):
+        if kind in PAINTED_MATERIALS:
+            material = (0, 0, 0, -1)
+        elif isinstance(kind, Material):
             material = (*_rgb(kind.value), 1)
         elif mesh is _DOT or mesh is _LINE:
             material = (0, 0, 0, kind)
@@ -62,6 +55,8 @@ def _geometry(mesh, glass, vertices):
         for j in range(1, len(ids)-1):
             for k, idx in enumerate((0, j, j+1)):
                 edges = (k == 0, k == 1 or j+2 < len(ids), k == 2 or j != 1)
+                if kind == SIGN_FACE:
+                    material = (*uv[ids[idx]], SIGN_SIZE, -2)
                 vertices.extend((*points[idx].toTuple(), *normal, *material, *edges))
 
 
@@ -81,14 +76,39 @@ def _instance_shape(mesh, matrix):
     return _LINE, a, (tuple(y-x for x, y in zip(a, b)), zero, zero)
 
 
+def _sign_atlas(images):
+    """По одной плитке на уникальный рисунок, координаты в пикселях от левого верхнего угла."""
+    if not images:
+        blank = QImage(1, 1, QImage.Format_RGBA8888)
+        blank.fill(Qt.white)
+        return blank, {}
+    columns = isqrt(len(images) - 1) + 1
+    rows = (len(images) + columns - 1) // columns
+    atlas = QImage(columns * SIGN_SIZE, rows * SIGN_SIZE, QImage.Format_RGBA8888)
+    if atlas.isNull():
+        raise MemoryError("Cannot allocate sign texture")
+    atlas.fill(Qt.white)
+    positions = {}
+    with QPainter(atlas) as painter:
+        for i, (key, image) in enumerate(images.items()):
+            x, y = (i % columns) * SIGN_SIZE, (i // columns) * SIGN_SIZE
+            painter.drawImage(x, y, image)
+            positions[key] = (x, y, 0)
+    return atlas, positions
+
+
 class GpuScene:
     """Одна сетка на тип блока, один набор атрибутов на экземпляр."""
 
     def __init__(self, blocks, display_matrix):
         groups = defaultdict(list)
+        images = {}
         for i, b in enumerate(blocks):
             mesh, delta, axes = _instance_shape(b.mesh or _CUBE, display_matrix(b.matrix))
             groups[mesh].append((i, delta, axes))
+            if b.sign_image is not None:
+                images[b.sign_image.cacheKey()] = b.sign_image
+        self.atlas, tiles = _sign_atlas(images)
         vertices, instances = array("f"), array("f")
         self.draws = []
         for mesh, indices in groups.items():
@@ -96,7 +116,12 @@ class GpuScene:
             for i, delta, (a, c, d) in indices:
                 b = blocks[i]
                 origin = tuple(x+y for x, y in zip(b.position, delta))
-                instances.extend((*origin, i+1, *a, *c, *d, *_rgb(b.color), *_rgb(b.rim_color or b.color)))
+                # У знака нет оконного обода. Его три значения хранят адрес плитки.
+                if mesh.texture_corners:
+                    rim = tiles[b.sign_image.cacheKey()] if b.sign_image is not None else (-1, -1, 0)
+                else:
+                    rim = _rgb(b.rim_color or b.color)
+                instances.extend((*origin, i+1, *a, *c, *d, *_rgb(b.color), *rim))
             for glass in (False, True):
                 first = len(vertices) * 4
                 _geometry(mesh, glass, vertices)
@@ -155,9 +180,16 @@ class VulkanView(QRhiWidget):
         self.vertices = self._create(rhi.newBuffer(QRhiBuffer.Type.Immutable, vertex, len(self.scene.vertices)))
         self.instances = self._create(rhi.newBuffer(QRhiBuffer.Type.Immutable, vertex, len(self.scene.instances)))
         self.uniforms = self._create(rhi.newBuffer(QRhiBuffer.Type.Dynamic, QRhiBuffer.UsageFlag.UniformBuffer, 64))
+        self.texture = self._create(rhi.newTexture(QRhiTexture.Format.RGBA8, self.scene.atlas.size()))
+        nearest = QRhiSampler.Filter.Nearest
+        clamp = QRhiSampler.AddressMode.ClampToEdge
+        self.sampler = self._create(rhi.newSampler(nearest, nearest, QRhiSampler.Filter.None_, clamp, clamp))
         self.bindings = rhi.newShaderResourceBindings()
         binding = QRhiShaderResourceBinding
-        self.bindings.setBindings([binding.uniformBuffer(0, binding.StageFlag.VertexStage, self.uniforms)])
+        self.bindings.setBindings([
+            binding.uniformBuffer(0, binding.StageFlag.VertexStage, self.uniforms),
+            binding.sampledTexture(1, binding.StageFlag.FragmentStage, self.texture, self.sampler),
+        ])
         self._create(self.bindings)
         layout = QRhiVertexInputLayout()
         layout.setBindings([QRhiVertexInputBinding(_VERTEX_BYTES),
@@ -171,7 +203,7 @@ class VulkanView(QRhiWidget):
                 attrs.append(attr(slot, len(attrs), fmt, offset))
                 offset += 4*n
         layout.setAttributes(attrs)
-        root = Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "assets" / "shaders"
+        root = Path(resource_path(".")) / "assets" / "shaders"
         stages = []
         for suffix, kind in (("vert", QRhiShaderStage.Type.Vertex), ("frag", QRhiShaderStage.Type.Fragment)):
             shader = QShader.fromSerialized((root / f"vehicle.{suffix}.qsb").read_bytes())
@@ -205,6 +237,7 @@ class VulkanView(QRhiWidget):
             if self.upload:
                 batch.uploadStaticBuffer(self.vertices, self.scene.vertices)
                 batch.uploadStaticBuffer(self.instances, self.scene.instances)
+                batch.uploadTexture(self.texture, self.scene.atlas)
                 self.upload = False
             batch.updateDynamicBuffer(self.uniforms, 0, self.camera)
             target = self.renderTarget()
@@ -279,5 +312,5 @@ class VulkanView(QRhiWidget):
         return len(colors)
 
     def cache_bytes(self):
-        size = len(self.scene.vertices) + len(self.scene.instances)
+        size = len(self.scene.vertices) + len(self.scene.instances) + self.scene.atlas.sizeInBytes()
         return size + (self.ids.sizeInBytes() if self.ids is not None else 0)

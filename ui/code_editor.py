@@ -13,7 +13,7 @@ from difflib import SequenceMatcher
 
 from PySide6.QtCore import QObject, QPointF, QRect, Qt, QTimer, Signal
 from PySide6.QtGui import (
-    QColor, QFont, QPainter, QSyntaxHighlighter, QTextCharFormat,
+    QColor, QFont, QFontMetricsF, QPainter, QSyntaxHighlighter, QTextCharFormat,
     QTextCursor, QTextDocument, QTextFormat, QTextLayout, QTextOption,
 )
 from PySide6.QtWidgets import (
@@ -21,8 +21,8 @@ from PySide6.QtWidgets import (
     QTextEdit, QToolButton, QVBoxLayout, QWidget,
 )
 
-from locales import TEXTS
-from preferences import SYNTAX_COLORS
+from core.locales import TEXTS
+from core.preferences import SYNTAX_COLORS
 
 
 _ENCODING = re.compile(r"""^<\?xml\s+[^>]*?\bencoding\s*=\s*['"]([\w.-]+)['"]""")
@@ -284,7 +284,7 @@ class XmlEditor(QPlainTextEdit):
         font.setStyleStrategy(QFont.PreferNoShaping)
         font.setPixelSize(16)
         self.setFont(font)
-        self.setTabStopDistance(4 * self.fontMetrics().horizontalAdvance(" "))
+        self.setTabStopDistance(4 * QFontMetricsF(self.font()).horizontalAdvance(" "))
         self.setLineWrapMode(QPlainTextEdit.WidgetWidth)
         self.setWordWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -320,7 +320,7 @@ class XmlEditor(QPlainTextEdit):
         font = self.font()
         font.setPixelSize(pixels)
         self.setFont(font)
-        self.setTabStopDistance(4 * self.fontMetrics().horizontalAdvance(" "))
+        self.setTabStopDistance(4 * QFontMetricsF(self.font()).horizontalAdvance(" "))
         self._layout_gutter()
         # Снять пользовательскую разбивку строк, не меняя текст и историю undo.
         self.setLineWrapMode(QPlainTextEdit.NoWrap)
@@ -562,6 +562,7 @@ class XmlEditor(QPlainTextEdit):
                     self.document().markContentsDirty(pos, block.length())
         if changed:
             self._wrap_objects(changed)
+            self.linesChanged.emit()
 
 
 class CodeTab(QObject):
@@ -702,13 +703,16 @@ class CodeTab(QObject):
         if layout is None:
             self.position.clear()
             return
-        line = layout.lineForTextPosition(cursor.positionInBlock())
-        # Номер строки относится к файлу. Столбец отсчитываем с начала
-        # видимой строки после переноса, включая табуляцию и символы вне BMP.
-        start = block.position() + (line.textStart() if line.isValid() else 0)
-        cursor.clearSelection()
-        cursor.setPosition(start, QTextCursor.KeepAnchor)
-        column = len(cursor.selectedText().expandtabs(4)) + 1
+        offset = cursor.positionInBlock()
+        line = layout.lineForTextPosition(offset)
+        # Строка относится к XML, столбец — к сетке на экране. Qt уже учёл
+        # переносы, табуляцию, составные символы и ширину подставленных шрифтов.
+        if line.isValid():
+            x = line.cursorToX(offset)[0] - line.x()
+        else:
+            x = self.editor.cursorRect(cursor).x() - self.editor.document().documentMargin()
+        cell = self.editor.tabStopDistance() / 4
+        column = 1 + max(0, round(x / cell))
         self.position.setText(self.texts["code_position"].format(block.blockNumber() + 1, column))
 
     def _modified_changed(self, modified):

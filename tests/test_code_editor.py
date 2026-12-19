@@ -10,8 +10,8 @@ from PySide6.QtGui import QPalette, QTextCursor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QPlainTextEdit, QToolButton
 
-import code_editor
-from ui_design import FolderDialog
+from ui import code_editor
+from ui.dialogs import FolderDialog
 
 
 class IndexTest(unittest.TestCase):
@@ -72,6 +72,28 @@ class CodeTabTest(WindowTestCase):
         self.assertEqual(self.editor.toPlainText(), source.decode())
         self.assertEqual(path.read_bytes(), source)
 
+    def test_visual_column_tracks_caret_after_wrap_and_wide_text(self):
+        """Табуляция и широкие символы занимают реальную ширину на экране."""
+        source = '<vehicle>\n\t<c d="wheel"><o name="漢字漢字漢字漢字漢字"/></c><c d="door"/></vehicle>'
+        path = self.open_code(source.encode())
+        ed = self.editor
+        for size, wrap in ((16, False), (18, True), (12, False)):
+            ed.configure_layout(size, wrap)
+            app.processEvents()
+            block = ed.document().findBlockByNumber(1)
+            for pos in (1, block.text().index('"/>'), block.text().index('<c d="door"')):
+                cursor = QTextCursor(block)
+                cursor.setPosition(block.position() + pos)
+                ed.setTextCursor(cursor)
+                x = ed.cursorRect().x() - ed.document().documentMargin()
+                column = 1 + round(x / (ed.tabStopDistance() / 4))
+                self.assertEqual(self.code.position.text(), self.texts["code_position"].format(2, column))
+                if pos == 1:
+                    self.assertEqual(column, 5)
+                elif wrap and block.text()[pos:].startswith("<c"):
+                    self.assertEqual(column, 1)
+        self.assertEqual(path.read_bytes(), source.encode())
+
     def test_shortcuts_save_and_keep_original_format(self):
         """Поиск и сохранение сочетаниями клавиш"""
         source = codecs.BOM_UTF8 + VEHICLE
@@ -125,7 +147,7 @@ class CodeTabTest(WindowTestCase):
         """Подсветка UTF-16, переносов и отмены"""
         source = ('<v><!-- comment\nr="ignore" -->\n<c d="wheel"><o title="🛞" custom_prop="42"\n'
                   ' r="1,0,0,\n0,1,0,0,0,1" script="--\nr=ignore"/></c></v>').encode()
-        with patch("code_editor.LARGE_DOCUMENT", 1):
+        with patch("ui.code_editor.LARGE_DOCUMENT", 1):
             self.open_code(source)
         self.assertEqual(self.color_at('r="ignore'), "#97a3af")
         self.assertEqual(self.color_at("custom_prop"), "#ffd193")
@@ -151,7 +173,7 @@ class CodeTabTest(WindowTestCase):
     def test_combined_edits_scan_only_local_tags_and_reuse_cached_ranges(self):
         """Разбор только изменённых тегов"""
         source = b'<v><c d="wheel"/>\n' + b'<o r="1,0,0"/>\n' * 150 + b'</v>'
-        with patch("code_editor.LARGE_DOCUMENT", 1):
+        with patch("ui.code_editor.LARGE_DOCUMENT", 1):
             self.open_code(source)
         ed = self.editor
         bar = ed.verticalScrollBar()
@@ -215,7 +237,7 @@ class CodeTabTest(WindowTestCase):
         """Подсветка при прокрутке"""
         source = (b'<v><c d="wheel"><o title="' + b'x' * 12000 +
                   b'" r="1,0,0,0,1,0,0,0,1"/></c>\n' + b'<c d="door"/>\n' * 100 + b'</v>')
-        with patch("code_editor.LARGE_DOCUMENT", 1):
+        with patch("ui.code_editor.LARGE_DOCUMENT", 1):
             self.open_code(source)
         first = self.editor.document().firstBlock()
         self.assertEqual(self.color_at("title"), "#ffd193")

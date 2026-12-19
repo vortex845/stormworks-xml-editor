@@ -58,8 +58,10 @@ EXPORT int pack_instances(int count, const Projected *data, const double *offset
     return used;
 }
 
-EXPORT void raster(int w, int h, const double *shapes, const double *instances,
-                   int count, double *depth, uint32_t *ids, uint8_t *flags) {
+/* The scene stores component IDs. A single mesh stores the winning face's ARGB. */
+static void raster_impl(int w, int h, const double *shapes, const double *instances,
+                        int count, double *depth, uint32_t *ids, uint8_t *flags,
+                        const uint32_t *colors) {
     for (int k = 0; k < count; ++k) {
         const double *inst = instances + 5 * k;
         int index = (int)inst[0];
@@ -68,6 +70,7 @@ EXPORT void raster(int w, int h, const double *shapes, const double *instances,
         const double *p = shapes + (int)inst[4];
         int polygons = (int)*p++;
         for (int f = 0; f < polygons; ++f) {
+            uint32_t value = colors ? colors[f] : id;
             int n = (int)*p++;
             const double *v = p;
             p += 3 * n;
@@ -96,17 +99,28 @@ EXPORT void raster(int w, int h, const double *shapes, const double *instances,
                 double z = oz + zl + (start + 0.5 - ox - left) * dz;
                 for (int x = start; x < end; ++x, z += dz) {
                     int offset = row * w + x;
-                    flags[index] |= 1;
+                    if (flags) flags[index] |= 1;
                     if (z + 1e-7 >= depth[offset]) {
                         depth[offset] = z;
-                        ids[offset] = id;
-                    } else if (ids[offset] != id) {
+                        ids[offset] = value;
+                    } else if (flags && ids[offset] != id) {
                         flags[index] |= 2;
                     }
                 }
             }
         }
     }
+}
+
+EXPORT void raster(int w, int h, const double *shapes, const double *instances,
+                   int count, double *depth, uint32_t *ids, uint8_t *flags) {
+    raster_impl(w, h, shapes, instances, count, depth, ids, flags, NULL);
     for (int i = 0; i < w * h; ++i)
         if (ids[i] != 0xff000000u) flags[ids[i] - 0xff000001u] |= 4;
+}
+
+EXPORT void raster_colors(int w, int h, const double *shape, const uint32_t *colors,
+                          double *depth, uint32_t *pixels) {
+    const double origin[5] = {0};
+    raster_impl(w, h, shape, origin, 1, depth, pixels, NULL, colors);
 }

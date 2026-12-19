@@ -8,8 +8,8 @@ from PySide6.QtCore import QEvent, QObject, QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFrame, QPlainTextEdit
 
-import code_editor
-import visualization
+from ui import code_editor
+from rendering import visualization
 
 
 class BackgroundTest(WindowTestCase):

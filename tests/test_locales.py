@@ -3,7 +3,7 @@ import os
 import string
 import unittest
 
-from common import TEXTS
+from common import ROOT, TEXTS
 from PySide6.QtCore import QLibraryInfo
 
 
@@ -42,6 +42,17 @@ class LocalesTest(unittest.TestCase):
         for code in TEXTS:
             with self.subTest(language=code):
                 self.assertTrue(os.path.exists(os.path.join(folder, f"qtbase_{code}.qm")))
+
+    def test_installer_languages(self):
+        """Мастер установки передаёт редактору его коды языков и переводит обе галочки."""
+        script = (ROOT / "build_tools/installer.iss").read_text(encoding="utf-8-sig")
+        languages = {line.split('"')[1] for line in script.splitlines()
+                     if line.startswith("Name: ") and "MessagesFile:" in line}
+        self.assertEqual(languages, set(TEXTS))
+        for code in languages:
+            for key in ("WelcomeLabel1", "WelcomeLabel2", "DesktopLink", "MenuLink"):
+                with self.subTest(language=code, message=key):
+                    self.assertRegex(script, rf"(?m)^{code}\.{key}=\S.+$")
 
 
 if __name__ == "__main__":

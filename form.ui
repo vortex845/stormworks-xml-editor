@@ -2972,7 +2972,7 @@
   <customwidget>
    <class>CubeView</class>
    <extends>QWidget</extends>
-   <header>visualization</header>
+   <header>rendering.cube_view</header>
   </customwidget>
  </customwidgets>
  <resources/>

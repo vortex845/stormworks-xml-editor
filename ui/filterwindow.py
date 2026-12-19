@@ -1,5 +1,5 @@
-from locales import TEXTS
-from ui_design import FilterWindowDesign
+from core.locales import TEXTS
+from ui.dialogs import FilterWindowDesign
 
 
 class FilterWindow(FilterWindowDesign):

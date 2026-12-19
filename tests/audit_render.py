@@ -2,20 +2,22 @@
 
 import argparse
 from collections import Counter
-from math import isfinite, radians
+from math import ceil, isfinite, radians
 import os
 import sys
-from xml.etree.ElementTree import ParseError
+from xml.etree.ElementTree import ParseError, fromstring
 
 if "--vulkan" in sys.argv and os.name == "nt":
     os.environ.setdefault("QT_QPA_PLATFORM", "windows")
 
 from common import ROOT, app, mainwindow
-from PySide6.QtGui import QPainter, QPixmap
+from PySide6.QtGui import QImage, QPainter, QPixmap
 from PySide6.QtCore import QPointF
-from block_geometry import BLOCK_MESHES
-from depth_buffer import _vertices
-from visualization import VehicleView, _prepare_scene, _mesh_faces, _display_matrix
+from rendering.block_geometry import BASIC_BLOCKS, BLOCK_MESHES, PIPES, SEATS, WHEELS_3X3
+from rendering.depth_buffer import _vertices
+from rendering.vehicle_view import VehicleView
+from rendering.scene import _prepare_scene, _display_matrix
+from rendering.projection import _mesh_faces
 
 
 def check_shapes(scene, projection, seen):
@@ -58,8 +60,135 @@ def surface_depth(view, index, pt, projection):
     return max(values, default=None)
 
 
-def audit(folder, vulkan):
+def material_samples(projected, width, height):
+    """Независимо определяем цвет ближайшей грани в центре и четырёх частях пикселя."""
+    _, ox, oy, faces = projected
+    samples = {}
+    offsets = ((0.5, 0.5), (0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75))
+    step = 5
+    for poly, color, material in faces:
+        points = _vertices(poly)
+        x, y, z = points[0]
+        for b, c in zip(points[1:], points[2:]):
+            bx, by, bz = b[0]-x, b[1]-y, b[2]-z
+            cx, cy, cz = c[0]-x, c[1]-y, c[2]-z
+            det = bx*cy - by*cx
+            if abs(det) < 1e-9:
+                continue
+            left = max(0, int(ox + min(x, b[0], c[0])) // step * step)
+            top = max(0, int(oy + min(y, b[1], c[1])) // step * step)
+            right = min(width, ceil(ox + max(x, b[0], c[0])))
+            bottom = min(height, ceil(oy + max(y, b[1], c[1])))
+            for py in range(top, bottom, step):
+                for px in range(left, right, step):
+                    for k, (dx, dy) in enumerate(offsets):
+                        u, v = px+dx-ox-x, py+dy-oy-y
+                        s, t = (u*cy-v*cx)/det, (bx*v-by*u)/det
+                        if min(s, t, 1-s-t) < 0:
+                            continue
+                        layers = samples.setdefault((px, py), [None] * 5)
+                        depth = z + s*bz + t*cz
+                        if layers[k] is None or depth + 1e-7 >= layers[k][0]:
+                            layers[k] = depth, material, color
+    for (x, y), layers in samples.items():
+        if all(layers) and all(layer[1:] == layers[0][1:] for layer in layers[1:]):
+            yield x, y, layers[0][1], layers[0][2]
+
+
+def check_materials(gpu):
+    """Карта номеров объектов не различает виток, рычаг и шину одного колеса."""
+    view = VehicleView(None)
+    view.resize(360, 300)
+    view.renderer = "cpu"
+    view.isolated = True
+    target = QImage(view.size(), QImage.Format_ARGB32_Premultiplied)
+    checked = Counter()
+    errors = 0
+    for name in WHEELS_3X3 + PIPES + SEATS + ("01_block_weight", "door_panel_straight"):
+        for mask in range(8):
+            size = (1, 1.25, 1.5, 2)[mask % 4]
+            xml = f'<vehicle><c d="{name}" t="{mask}"><o wheel_size="{size}"/></c></vehicle>'
+            scene = _prepare_scene(fromstring(xml), gpu=gpu is not None)
+            view.set_scene(scene)
+            for angle, elevation in ((-25, 25), (145, -20), (5, 75), (45, 26)):
+                view.selected = 0
+                view.azimuth, view.elevation = radians(angle), radians(elevation)
+                view.zoom = 1.28
+                projection = view._projection()
+                target.fill(0)
+                with QPainter(target) as painter:
+                    view._draw_model(painter, projection, moving=False)
+                images = [("CPU", target)]
+                if gpu is not None:
+                    view.selected = -1  # Отключаем зелёную подсветку при сверке исходного цвета.
+                    images.append(("Vulkan", gpu.draw(scene.gpu, view, projection, False)))
+                for x, y, kind, expected in material_samples(view._projected[0], view.width(), view.height()):
+                    checked[kind.name] += 1
+                    for engine, image in images:
+                        px = int((x+0.5)*image.width()/view.width())
+                        py = int((y+0.5)*image.height()/view.height())
+                        actual = image.pixelColor(px, py)
+                        if max(abs(a-b) for a, b in zip(expected.getRgb(), actual.getRgb())) > 4:
+                            if errors < 8:
+                                print("COLOR", engine, name, mask, angle, x, y, kind.name,
+                                      expected.name(), actual.name())
+                            errors += 1
+    print("Material samples", sum(checked.values()), dict(checked), "mismatches", errors)
+    assert checked["COIL"] and checked["DAMPER"] and checked["ARM"]
+    assert checked["PIPE"] and checked["PIPE_RIM"] and checked["PIPE_OPENING"]
+    assert checked["UPHOLSTERY"] and checked["HARNESS"] and checked["GRIP"]
+    assert checked["BLOCK_PAINT"] and checked["WEIGHT_MARK"] and checked["DOOR_SEAL"]
+    return errors
+
+
+def check_signs(gpu):
+    """Проверяем центр каждой ячейки двух разных рисунков при всех отражениях."""
+    view = VehicleView(None)
+    view.resize(360, 300)
+    view.renderer = "cpu"
+    target = QImage(view.size(), QImage.Format_ARGB32_Premultiplied)
+    patterns = [[f"{i*3:02x}{255-i:02x}{i:02x}" for i in range(81)],
+                ["x" if i % 2 == 0 else "141414" for i in range(81)]]
+    checked = 0
+    for mask in range(8):
+        xml = "".join(f'<c d="{name}" t="{mask}"><o r="1,0,0,0,1,0,0,0,1" '
+                      f'gc="{",".join(patterns[j])}"><vp x="{2*j-1}"/></o></c>'
+                      for j, name in enumerate(("sign_na", "sign")))
+        scene = _prepare_scene(fromstring(f"<vehicle>{xml}</vehicle>"), gpu=gpu is not None)
+        view.set_scene(scene)
+        view.selected = -1
+        sx, sy, sz = (-1 if mask & bit else 1 for bit in (1, 2, 4))
+        view.azimuth, view.elevation = radians(13), radians(55 * sy)
+        view.zoom = 76 / view._projection()[3]
+        projection = view._projection()
+        origin, (dx, dy, dz), *_ = projection
+        target.fill(0)
+        with QPainter(target) as painter:
+            view._draw_model(painter, projection, moving=True)
+        images = [target]
+        if gpu is not None:
+            images.append(gpu.draw(scene.gpu, view, projection, False))
+        for j, cells in enumerate(patterns):
+            center = origin + dx * (2*j-1) + dy * (sy/2)
+            for i, cell in enumerate(cells):
+                pos = center + dx * (sx*(i%9-4)/9) + dz * (sz*(i//9-4)/9)
+                expected = 0xffffff if cell == "x" else int(cell, 16)
+                for image in images:
+                    x = int(pos.x() * image.width() / view.width())
+                    y = int(pos.y() * image.height() / view.height())
+                    assert image.pixel(x, y) == 0xff000000 | expected, (mask, j, i, x, y)
+                assert view._hit_test(pos) == j
+                if gpu is not None:
+                    assert gpu.pick(pos) == j
+                checked += 1
+    print("Sign cells", checked)
+
+
+def audit(folder, vulkan, extended=False):
     files = sorted(folder.glob("*.xml"))
+    angles = [(56, 24), (219, -18)]
+    if extended:
+        angles.extend(((0, 0), (90, 0), (180, 0), (270, 0), (15, 82), (195, -82)))
     view = VehicleView(None)
     view.resize(360, 300)
     view.renderer = "cpu"
@@ -70,9 +199,11 @@ def audit(folder, vulkan):
     rendered = compared = differ = ties = blocks = 0
     gpu = None
     if vulkan:
-        from vulkan_view import VulkanView
+        from rendering.vulkan_view import VulkanView
         gpu = VulkanView()
     try:
+        check_signs(gpu)
+        color_errors = check_materials(gpu)
         for number, path in enumerate(files, 1):
             try:
                 vehicle = mainwindow.MainWindow._prepare_vehicle(path.read_bytes())
@@ -86,17 +217,19 @@ def audit(folder, vulkan):
                 names = set()
                 for i, (block, element) in enumerate(zip(scene.blocks, scene.components, strict=True)):
                     assert scene.rows[element] == i
+                    names.add(block.name)
                     if block.mesh:
                         counts[block.name] += 1
-                        names.add(block.name)
                         obj = element.find("o")
                         if not element.get("r") and (obj is None or not obj.get("r")):
                             defaults[block.name] += 1
-                    elif block.name != "object":
+                    elif block.name not in BASIC_BLOCKS:
                         unsupported[block.name] += 1
+                    else:
+                        counts[block.name] += 1
                 models.update(names)
                 blocks += len(scene.blocks)
-                for angle, elevation in ((56, 24), (219, -18)):
+                for angle, elevation in angles:
                     view.azimuth, view.elevation = radians(angle), radians(elevation)
                     projection = view._projection()
                     check_shapes(scene, projection, seen)
@@ -141,17 +274,22 @@ def audit(folder, vulkan):
             gpu.releaseResources()
             gpu.close()
     print(f"XML {len(files)}, blocks {blocks}, views {rendered}, unique mesh/matrix {len(seen)}")
+    print("Standard cubes", sum(counts[name] for name in BASIC_BLOCKS))
     for name in BLOCK_MESHES:
         print(f"{name} · files {models[name]}, instances {counts[name]}, implicit r {defaults[name]}")
-    print("Fallback cube", len(unsupported), unsupported.most_common(5))
+    print(f"Без специальной геометрии: {len(unsupported)} типов. Первые 20 по числу экземпляров")
+    print(" №  Имя XML                                  Блоков   Файлов")
+    for rank, (name, count) in enumerate(unsupported.most_common(20), 1):
+        print(f"{rank:2}  {name:40} {count:6} {models[name]:8}")
     print("Interior samples", compared, "equal-depth ties", ties, "mismatches", differ)
     print("Invalid XML", invalid)
     print("Empty", skipped, "errors", errors)
-    return bool(errors or differ or not rendered)
+    return bool(errors or differ or color_errors or not rendered)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--vulkan", action="store_true", help="Сравнить видимые поверхности CPU и Vulkan")
+    parser.add_argument("--extended", action="store_true", help="Проверить восемь ракурсов каждого файла")
     args = parser.parse_args()
-    sys.exit(audit(ROOT / "tests" / "vehicles", args.vulkan))
+    sys.exit(audit(ROOT / "tests" / "vehicles", args.vulkan, args.extended))

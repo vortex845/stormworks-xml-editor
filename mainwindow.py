@@ -5,7 +5,6 @@ import os
 import re
 import xml.etree.ElementTree as ET
 from xml.parsers import expat
-from xml.sax.saxutils import escape
 import shutil
 import filecmp
 import errno
@@ -13,16 +12,20 @@ import datetime
 from dataclasses import dataclass
 from functools import partial
 
-from background_tasks import BackgroundTasks
+from core.xml_io import BackupError, FileChanged, _check_version, patch_attributes, replace_file
+from core.vehicle_filter import VERSION_MARKS, VERSION_WORDS, _hidden_rows, list_files, read_words_setting
+from core.background_tasks import BackgroundTasks
 
 # Импорт пользовательских модулей и окон
-from settingswindow import SettingsWindow
-from preferences import EditorPreferences, read_int_setting
-from block_geometry import default_rotation
-from filterwindow import FilterWindow
-from locales import TEXTS
-from ui_design import MainWindowDesign, resource_path
-from visualization import iter_vehicle_components
+from ui.settingswindow import SettingsWindow
+from core.preferences import EditorPreferences, read_int_setting
+from rendering.block_geometry import default_rotation, wheel_3x3
+from ui.filterwindow import FilterWindow
+from core.locales import TEXTS
+from core.resources import resource_path
+from ui.ui_design import MainWindowDesign
+from ui.dialogs import exec_dialog
+from rendering.scene import iter_vehicle_components
 
 from PySide6.QtWidgets import QApplication, QDialog, QListWidgetItem
 from PySide6.QtGui import QIcon, QPixmapCache
@@ -30,10 +33,6 @@ from PySide6.QtCore import QFileSystemWatcher, QSettings, QSignalBlocker, Qt, QT
 
 # Обработчик логов с ротацией по дате
 from logging.handlers import TimedRotatingFileHandler
-
-# Загрузка интерфейса из .ui файла
-from PySide6.QtUiTools import loadUiType
-
 
 # Компилируем регулярку один раз на уровне модуля.
 # Подходит любая обычная запись числа, включая экспоненту: 1, -0.5, .5, -4.37E-08.
@@ -48,242 +47,13 @@ WHEEL_ATTRS = ("wheel_size", "stiffness_factor", "damping_factor")
 NO_FILES_TEXTS = {t.get("no_files", "") for t in TEXTS.values()}
 
 
-class FileChanged(Exception):
-    """Игра успела записать новую версию во время сохранения."""
-
-
-class BackupError(Exception):
-    def __init__(self, cause, prepared):
-        super().__init__(str(cause))
-        self.cause = cause
-        self.prepared = prepared
-
-
-def _check_version(path, expected):
-    with open(path, "rb") as source:
-        if source.read() != expected:
-            raise FileChanged()
-
-
-def replace_file(path, data, expected=None):
-    """Заменяет содержимое файла целиком. При любом сбое прежний файл не меняется.
-
-    Данные сначала полностью записываются рядом, во временный файл, и только
-    потом он одним действием занимает место прежнего. Если писать прямо в файл,
-    сбой посреди записи оставит обрывок.
-    """
-    temp_path = path + ".tmp"
-    try:
-        with open(temp_path, "wb") as f:
-            f.write(data)
-            # Без этого при отключении питания замена может попасть на диск
-            # раньше самих данных
-            f.flush()
-            os.fsync(f.fileno())
-        if expected is not None:
-            _check_version(path, expected)
-        os.replace(temp_path, path)
-    except Exception:
-        try:
-            os.remove(temp_path)
-        except OSError:
-            pass
-        raise
-
-
-# Начало открывающего тега и один атрибут в нём
-TAG_RE = re.compile(rb"<[^\s/>]+")
-ATTR_RE = re.compile(rb"""\s+([^\s=/>"']+)\s*=\s*("[^"]*"|'[^']*')""")
-
-
-def patch_attributes(data, changes):
-    """Меняет в тексте XML только указанные атрибуты, остальное остаётся байт в байт.
-
-    data - содержимое файла, changes - {номер элемента: {атрибут: значение}}.
-    Элементы нумеруются с нуля в порядке документа, значение None удаляет атрибут.
-
-    ElementTree.write() здесь не подходит: он собирает файл заново, теряет
-    комментарии и заменяет переносы строк внутри атрибутов (Lua-скрипты) пробелами.
-    """
-    offsets = {}
-    element_count = 0
-    parser = expat.ParserCreate()
-
-    def on_start(_name, _attributes):
-        nonlocal element_count
-        if element_count in changes:
-            offsets[element_count] = parser.CurrentByteIndex
-        element_count += 1
-
-    parser.StartElementHandler = on_start
-    parser.Parse(data, True)
-
-    edits = []
-    for index, attributes in changes.items():
-        tag = TAG_RE.match(data, offsets[index]) if index in offsets else None
-        if tag is None:
-            raise ValueError("XML element not found")
-
-        # Положение каждого атрибута: весь атрибут и его значение в кавычках
-        spans = {}
-        position = tag.end()
-        attribute = ATTR_RE.match(data, position)
-        while attribute:
-            spans[attribute.group(1).decode("utf-8", "replace")] = (
-                attribute.span(), attribute.span(2)
-            )
-            position = attribute.end()
-            attribute = ATTR_RE.match(data, position)
-
-        for name, value in attributes.items():
-            if value is None:
-                if name in spans:
-                    edits.append((*spans[name][0], b""))
-                continue
-            quoted = '"' + escape(value, {'"': "&quot;"}) + '"'
-            if name in spans:
-                edits.append(
-                    (*spans[name][1], quoted.encode("ascii", "xmlcharrefreplace")))
-            else:
-                new_attribute = f" {name}={quoted}"
-                edits.append(
-                    (position, position, new_attribute.encode(
-                        "ascii", "xmlcharrefreplace"))
-                )
-
-    if not edits:
-        return data
-    # Матрица и параметры колеса могут находиться в разных тегах. Собираем
-    # результат один раз, без полной копии XML на каждое изменённое поле.
-    source = memoryview(data)
-    parts = []
-    cursor = 0
-    for start, end, text in sorted(edits, key=lambda edit: edit[0]):
-        parts.extend((source[cursor:start], text))
-        cursor = end
-    parts.append(source[cursor:])
-    return b"".join(parts)
-
-
-Ui_MainWindow, _ = loadUiType(resource_path("form.ui"))
+if getattr(sys, "frozen", False):
+    # Форма скомпилирована при сборке. На компьютере пользователя нет uic.
+    from form_ui import Ui_MainWindow
+else:
+    from PySide6.QtUiTools import loadUiType
+    Ui_MainWindow, _ = loadUiType(resource_path("form.ui"))
 # from form_ui import Ui_MainWindow
-
-# Слова перед номером версии: "boat v2", "tank mk3"
-VERSION_WORDS = frozenset((
-    "v", "ver", "version", "mk", "mark", "rev"
-))
-
-# Пометки в конце названия, которые можно выбрать в окне фильтра.
-VERSION_MARKS = frozenset((
-    "copy", "old", "new", "final", "backup", "test", "wip", "fixed", "alpha", "beta", "save"
-))
-
-
-# Переводы учитываем только при проверке пометки или слова перед номером.
-# Один флажок управляет всеми написаниями, независимо от языка интерфейса.
-FILTER_WORD_ALIASES = {
-    "копия": "copy", "kopie": "copy", "copia": "copy", "copie": "copy",
-    "コピー": "copy", "副本": "copy", "複製": "copy", "複本": "copy",
-    "в": "v", "версия": "version",
-}
-
-
-def is_filter_word(word, selected):
-    return word in selected or FILTER_WORD_ALIASES.get(word) in selected
-
-
-def base_vehicle_name(file_name, marks=VERSION_MARKS, version_words=VERSION_WORDS):
-    """Возвращает название постройки без версии, номера и пометок вроде "copy".
-
-    marks и version_words - пометки и слова версии, которые выбраны в фильтре.
-
-    Две постройки похожи, если эти названия совпали. Сходство строк (difflib)
-    не подходит: у "fire truck" и "dump truck" оно выше, чем у файла и его копии.
-
-    Номер отбрасываем, только если он похож на номер версии. Короткие имена
-    (Mi-8, T-34) и трёхзначные номера (Boeing 737) считаем названиями моделей:
-    лучше показать лишний файл, чем скрыть другую постройку.
-    """
-    name = os.path.splitext(file_name)[0].lower()
-    words = re.findall(r"[^\W\d_]+|\d+", name)
-
-    while len(words) > 1:
-        if is_filter_word(words[-1], marks):
-            words.pop()
-            continue
-
-        # Номера в конце: одно число или несколько, как в "1.2"
-        start = len(words)
-        while start > 0 and words[start - 1].isdigit():
-            start -= 1
-        numbers = words[start:]
-        if not numbers:
-            break
-
-        if start > 1 and is_filter_word(words[start - 1], version_words):
-            words = words[:start - 1]
-            continue
-
-        # Иероглиф считаем за две буквы: "戦車" - полноценное название
-        letter_count = sum(
-            2 if ord(letter) > 0x2E80 else 1
-            for word in words[:start] if not word.isdigit() for letter in word
-        )
-        if letter_count < 4 or any(len(number) > 2 for number in numbers):
-            break
-        words = words[:start]
-
-    return " ".join(words) or name
-
-
-def list_files(folder_path, name_pattern):
-    """Возвращает файлы папки, имена которых подходят под регулярное выражение.
-
-    glob здесь не подходит: скобки в пути вроде "[abc]" он считает шаблоном и
-    находит файлы соседних папок, а имена, которые начинаются с точки, пропускает.
-    """
-    matches = re.compile(name_pattern, re.IGNORECASE).search
-    paths = []
-    try:
-        with os.scandir(folder_path) as entries:
-            for entry in entries:
-                if not matches(entry.name):
-                    continue
-                try:
-                    if entry.is_file():
-                        paths.append(entry.path)
-                except OSError:
-                    # Например, недоступная ссылка не должна скрыть остальные файлы.
-                    continue
-    except OSError as e:
-        logging.error(f"Failed to read folder {folder_path}: {e}")
-        return []
-
-    return paths
-
-
-def _hidden_rows(names, query, hide_similar=False, marks=(), versions=()):
-    """Сравнение строк не требует доступа к QListWidget."""
-    seen, hidden = set(), set()
-    for i, name in enumerate(names):
-        if query and query not in name.lower():
-            hidden.add(i)
-        elif hide_similar:
-            base = base_vehicle_name(name, marks, versions)
-            if base in seen:
-                hidden.add(i)
-            seen.add(base)
-    return hidden
-
-
-def read_words_setting(app_settings, key, allowed):
-    """Читает выбранные слова фильтра. Если их ещё не сохраняли, выбраны все."""
-    value = app_settings.value(key)
-    if value is None:
-        return frozenset(allowed)
-    if isinstance(value, (list, tuple)):
-        value = "|".join(value)
-    return frozenset(word for word in str(value).split("|") if word in allowed)
 
 
 # Журналы приложения: app_2026-12-14.log. Если программа работает после полуночи,
@@ -291,14 +61,16 @@ def read_words_setting(app_settings, key, allowed):
 LOG_NAME_PATTERN = r"^app_\d{4}-\d{2}-\d{2}\.log(\.\d{4}-\d{2}-\d{2})?$"
 
 
+def _log_directory():
+    """Установленная программа хранит журналы отдельно от заменяемых файлов."""
+    if getattr(sys, "frozen", False) and os.environ.get("LOCALAPPDATA"):
+        return os.path.join(os.environ["LOCALAPPDATA"], "SW XML Editor", "logs")
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+
+
 def setup_logging(retention_weeks=1):
     """Настраивает ежедневную ротацию логов и хранение за выбранное число недель."""
-    if getattr(sys, 'frozen', False):
-        app_dir = os.path.dirname(sys.executable)
-    else:
-        app_dir = os.path.dirname(os.path.abspath(__file__))
-
-    log_dir = os.path.join(app_dir, "logs")
+    log_dir = _log_directory()
 
     if not os.path.exists(log_dir):
         try:
@@ -507,7 +279,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
         settings.btn_clear_logs.clicked.connect(lambda: self.clear_all_logs(settings))
         settings.btn_clear_cache.clicked.connect(self.clear_cache)
 
-        if self._exec_dialog(settings) == QDialog.Accepted:
+        if exec_dialog(settings) == QDialog.Accepted:
             self.preferences = settings.get_preferences()
             new_lang_code = settings.get_selected_lang_code()
             if new_lang_code != self.current_lang:
@@ -550,6 +322,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
     def clear_cache(self):
         """Освобождает повторно создаваемые данные, не трогая файлы и правки."""
         active = self.mainTabs.currentWidget()
+        wheel_3x3.cache_clear()
         if active is self.visTab or self.visualization.modified:
             self.visualization.viewer.clear_frame_cache()
             self.visualization.viewer.release_gpu()
@@ -573,7 +346,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
             VERSION_MARKS, VERSION_WORDS,
             self.filter_marks, self.filter_version_words
         )
-        if self._exec_dialog(dialog) == QDialog.Accepted:
+        if exec_dialog(dialog) == QDialog.Accepted:
             self.hide_similar = dialog.get_hide_similar()
             self.filter_marks = dialog.get_marks()
             self.filter_version_words = dialog.get_version_words()
@@ -1428,9 +1201,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
 
     @staticmethod
     def _delete_logs(retention):
-        app_dir = os.path.dirname(sys.executable if getattr(sys, "frozen", False)
-                                  else os.path.abspath(__file__))
-        log_dir = os.path.join(app_dir, "logs")
+        log_dir = _log_directory()
         if not os.path.exists(log_dir):
             return 0, None
 
@@ -1582,6 +1353,9 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
 
 
 if __name__ == "__main__":
+    if getattr(sys, "frozen", False):
+        # Относительные пути к логотипу в форме и изображениям в QSS.
+        os.chdir(resource_path("."))
     app = QApplication(sys.argv)
 
     app_settings = QSettings("Vortex845", "StormworksXMLEditor")

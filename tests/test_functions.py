@@ -9,8 +9,9 @@ import xml.etree.ElementTree as ET
 from unittest import mock
 
 from common import RESOURCES, ROOT, VEHICLE, TempFolderTestCase, mainwindow
+from core.vehicle_filter import base_vehicle_name, list_files
 from mainwindow import (
-    NUMBER_RE, base_vehicle_name, list_files, patch_attributes, read_int_setting, replace_file,
+    NUMBER_RE, patch_attributes, read_int_setting, replace_file,
     setup_logging,
 )
 
@@ -18,7 +19,8 @@ from mainwindow import (
 class ProjectTest(unittest.TestCase):
     def test_resources_are_in_place(self):
         """Без этих файлов приложение не запустится из папки проекта."""
-        code = "\n".join(path.read_text(encoding="utf-8") for path in ROOT.glob("*.py"))
+        code = "\n".join(path.read_text(encoding="utf-8") for folder in ("", "core", "ui", "rendering")
+                         for path in (ROOT / folder).glob("*.py"))
         style = "\n".join(path.read_text(encoding="utf-8")
                           for path in (RESOURCES / "assets/styles").glob("*.qss"))
         paths = set(re.findall(r"assets/[\w./-]+\.(?:svg|png|ico|ttf|qss)", code + style))
@@ -270,6 +272,19 @@ class LoggingTest(TempFolderTestCase):
         self.assertEqual(len(self.names()), 2)
         for name in self.names():
             self.assertRegex(name, mainwindow.LOG_NAME_PATTERN)
+
+    def test_installed_logs(self):
+        """Сборка пишет и очищает журналы в LocalAppData, не затрагивая исходники."""
+        self.old_log("app_2025-01-01.log", 1)
+        profile = self.temp / "профиль пользователя"
+        with mock.patch.object(mainwindow.sys, "frozen", True, create=True), \
+                mock.patch.dict(os.environ, {"LOCALAPPDATA": str(profile)}):
+            setup_logging()
+            folder = profile / "SW XML Editor" / "logs"
+            self.assertEqual(len(list(folder.glob("app_*.log"))), 1)
+            self.assertEqual(mainwindow.MainWindow._delete_logs(1), (1, None))
+            self.assertEqual(len(list(folder.glob("app_*.log"))), 1)
+            self.assertEqual(self.names(), {"app_2025-01-01.log"})
 
 
 if __name__ == "__main__":

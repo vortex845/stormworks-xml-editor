@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 import re
-from keybindings import DEFAULT_KEYS, load_keys
+from core.keybindings import DEFAULT_KEYS, load_keys
 
 
 SYNTAX_COLORS = {
