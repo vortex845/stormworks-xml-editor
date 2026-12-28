@@ -54,11 +54,11 @@ QToolTip { background-color: #FFFFFF; color: #000000; border-color: #333333; }
 #navigationBar QPushButton:checked { background-color: #C7C7C7; }
 #navigationBar QPushButton:checked:hover { background-color: #BDBDBD; }
 #navigationBar QPushButton:pressed { background-color: #DADADA; }
-#editTab QLabel#folderPathLabel {
+#homeTab QLabel#homeFolderPathLabel, #editTab QLabel#folderPathLabel {
     border-color: #AAAAAA;
     background: #FAFAFA;
 }
-#editTab QLabel#folderPathLabel[empty="true"] {
+#homeTab QLabel#homeFolderPathLabel[empty="true"], #editTab QLabel#folderPathLabel[empty="true"] {
     background-color: #F5F5F5;
     color: #222222;
     border-color: #888888;

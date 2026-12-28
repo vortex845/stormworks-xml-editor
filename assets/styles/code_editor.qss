@@ -57,6 +57,8 @@
 }
 #windowRoot[theme="white"] #codeTab QLineEdit:focus { border-color: #111111; }
 #windowRoot #codeTab QLineEdit#codeSearch[missing="true"] { border-color: #C34841; }
+#windowRoot #codeTab QLabel#codeMessage[invalid="true"],
+#windowRoot[theme="white"] #codeTab QLabel#codeMessage[invalid="true"] { color: #A22F26; }
 
 #codeContainer { background: #292C31; border-radius: 11px; }
 #codeContainer QPlainTextEdit {
@@ -79,6 +81,7 @@
 #codeContainer QScrollBar::handle { border-radius: 5px; background: #5D646D; }
 #codeContainer QScrollBar::handle:vertical { min-height: 35px; }
 #codeContainer QScrollBar::handle:hover { background: #828B95; }
+#codeContainer QScrollBar::handle:disabled { background: transparent; }
 #codeContainer QScrollBar::add-line, #codeContainer QScrollBar::sub-line {
     width: 0;
     height: 0;

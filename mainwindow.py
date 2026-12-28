@@ -272,7 +272,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
         settings = SettingsWindow(
             self, self.current_lang, self.autosave_enabled, self.current_bg,
             self.backup_count, self.log_retention_weeks,
-            preferences=self.preferences,
+            preferences=self.preferences, use_vulkan=self.visualization.viewer.use_vulkan,
         )
         # Очистка выполняется отдельно, выбранные настройки применяем только по «Сохранить».
         settings.btn_clear_backups.clicked.connect(lambda: self.clear_all_backups(settings))

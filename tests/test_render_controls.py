@@ -1,7 +1,7 @@
 """Регрессии ориентации компонентов, глубины сцены и горячих клавиш."""
 
 from math import pi
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from xml.etree import ElementTree as ET
 
 from common import RESOURCES, ROOT, TEXTS, VEHICLE, WindowTestCase, app
@@ -40,7 +40,7 @@ class RenderControlsTest(WindowTestCase):
         return path
 
     def test_wedge_default_across_vehicles(self):
-        """Поворот скосов без r на AW101 и Horos III, сохранение явного r"""
+        """Скосы AW101 и Horos III без матрицы повёрнуты правильно, заданная матрица сохраняется"""
         expected = ((0, 0, -1), (0, 1, 0), (1, 0, 0))
         for name, positions in (("Agusta Westland AW101", [(-5, 9, 59), (-5, 9, 50)]),
                                 ("Horos III", [(-1, 4, 29)])):
@@ -57,7 +57,7 @@ class RenderControlsTest(WindowTestCase):
         self.assertEqual(_prepare_scene(ET.fromstring(source)).blocks[0].matrix[0], (1, 0, 0))
 
     def test_horos_side_windows_mirror_around_local_x(self):
-        """Боковые окна Horos III с одинаковой r отражены флагом t в точках ±2, 3, 37"""
+        """Боковые окна Horos III отражаются по X даже при одинаковых матрицах"""
         for name in ("Horos III.xml", "Horos III save.xml"):
             with self.subTest(vehicle=name):
                 scene = _prepare_scene(ET.parse(ROOT / "tests" / "vehicles" / name).getroot())
@@ -71,19 +71,22 @@ class RenderControlsTest(WindowTestCase):
                 self.assertEqual(right.faces, tuple((m, ids[::-1]) for m, ids in left.faces))
 
     def test_view_settings_and_speed(self):
-        """Сохранение параметров кода, скорости клавиш, режима графики и счётчиков"""
+        """Настройки редактора кода, камеры, графики и счётчиков сохраняются"""
         def edit(dialog):
             self.assertEqual(dialog.tabs.tabText(dialog.tabs.count()-1), dialog.texts["diagnostics"])
             self.assertEqual(dialog.chk_diagnostics.text(), dialog.texts["show_stats"])
+            dialog.combo_renderer.setCurrentIndex(dialog.combo_renderer.findData("cpu"))
+            dialog.combo_quality.setCurrentIndex(dialog.combo_quality.findData("fast"))
+            self.assertEqual(dialog.combo_quality.currentText(), "Производительность")
             dialog.wasd_speed.setValue(200)
             dialog.code_font.setValue(22)
             dialog.chk_wrap_objects.setChecked(False)
             dialog.chk_fps.setChecked(False)
             dialog.chk_diagnostics.setChecked(True)
-            dialog.combo_renderer.setCurrentIndex(dialog.combo_renderer.findData("cpu"))
             dialog.findChild(QPushButton, "btnSaveSettings").click()
         self.use_settings(edit)
         saved = EditorPreferences.load(self.settings)
+        self.assertEqual((saved.quality, self.view.quality), ("fast", "fast"))
         self.assertEqual((saved.wasd_speed, saved.code_font, saved.wrap_objects), (200, 22, False))
         v = self.view
         self.assertEqual((v.renderer, v.show_fps, v.diagnostics), ("cpu", False, True))
@@ -91,7 +94,7 @@ class RenderControlsTest(WindowTestCase):
         self.assertEqual(self.w.code_editor.editor.font().pixelSize(), 22)
         self.show_scene(CROSS)
         v.grab()
-        self.assertEqual(v.visible_blocks, 2)
+        self.assertIsNotNone(v._depth)
         self.assertGreater(v.frame_ms, 0)
         self.assertGreater(v.cache_bytes(), 0)
         v._controls.add("forward")
@@ -100,22 +103,150 @@ class RenderControlsTest(WindowTestCase):
         v._advance_camera()
         self.assertAlmostEqual(v.zoom/before, 3**0.2)
 
-    def test_vulkan_failure_uses_cpu(self):
-        """При сбое инициализации GPU тот же кадр доступен на CPU"""
+    def test_gpu_locks_quality_and_preserves_cpu_choice(self):
+        """Автовыбор и Vulkan фиксируют высокое качество до возврата на CPU."""
+        def edit(dialog):
+            renderer, quality = dialog.combo_renderer, dialog.combo_quality
+            renderer.setCurrentIndex(renderer.findData("cpu"))
+            self.assertTrue(quality.isEnabled())
+            quality.setCurrentIndex(quality.findData("fast"))
+            for mode in ("auto", "vulkan"):
+                renderer.setCurrentIndex(renderer.findData(mode))
+                self.assertFalse(quality.isEnabled())
+                self.assertEqual(quality.currentData(), "high")
+                self.assertEqual(dialog.quality_hint.text(), dialog.texts["quality_hint_gpu"])
+                self.assertEqual(dialog.get_preferences().quality, "fast")
+            dialog.reset_view.click()
+            dialog.accept()
+
+        def reopen(dialog):
+            renderer, quality = dialog.combo_renderer, dialog.combo_quality
+            self.assertFalse(quality.isEnabled())
+            self.assertEqual(quality.currentData(), "high")
+            renderer.setCurrentIndex(renderer.findData("cpu"))
+            self.assertTrue(quality.isEnabled())
+            self.assertEqual(quality.currentData(), "fast")
+            self.assertEqual(dialog.quality_hint.text(), dialog.texts["quality_hint_fast"])
+            dialog.reset_view.click()
+            self.assertEqual(quality.currentData(), "auto")
+            dialog.reject()
+
+        with patch("rendering.vehicle_view.QGuiApplication.platformName", return_value="windows"):
+            self.use_settings(edit)
+            self.assertEqual(EditorPreferences.load(self.settings).quality, "fast")
+            self.use_settings(reopen)
+
+    def test_cpu_quality_in_motion_and_at_rest(self):
+        """CPU сохраняет три варианта сглаживания и контуров при движении и остановке."""
         self.show_scene(CROSS)
         v = self.view
+        v.set_options(EditorPreferences(renderer="cpu"))
+        target = QImage(v.size(), QImage.Format_ARGB32_Premultiplied)
+        with patch.object(v, "FAST_VIEW_THRESHOLD", 1):
+            for mode, moving, stationary in (("auto", False, True), ("fast", False, False), ("high", True, True)):
+                v.configure(mode, 100)
+                for motion, expected in ((True, moving), (False, stationary)):
+                    with self.subTest(mode=mode, moving=motion), QPainter(target) as painter:
+                        v._draw_model(painter, v._projection(), moving=motion)
+                        self.assertEqual(painter.testRenderHint(QPainter.Antialiasing), expected)
+                        self.assertEqual(painter.pen().style(), Qt.SolidLine if expected else Qt.NoPen)
+
+    def test_stats_fields_in_all_languages(self):
+        """Отдельно от FPS выводятся время кадра, способ отрисовки и объём кеша."""
+        v = self.view
+        v.show_fps = False
+        v.diagnostics = True
+        v.frame_ms = 12.5
+        image = QImage(580, 80, QImage.Format_ARGB32_Premultiplied)
+        with QPainter(image) as painter:
+            for lang, texts in TEXTS.items():
+                with self.subTest(lang=lang):
+                    v.stats_format = texts["stats_line"]
+                    spy = Mock(wraps=painter)
+                    v._draw_stats(spy, 0, False)
+                    spy.drawText.assert_called_once()
+                    line = spy.drawText.call_args.args[-1]
+                    self.assertEqual(line, v.stats_format.format("12.5", "CPU", "0.00"))
+                    self.assertEqual(len(line.split(" · ")), 3)
+        self.assertEqual(TEXTS["ru"]["show_stats"], "Показывать время кадра, способ отрисовки и объём кеша")
+
+    def test_gpu_stats_skip_picking_and_cache_only_at_rest(self):
+        """Статистика Vulkan не запрашивает карту выбора при движении и в покое."""
+        self.show_scene(CROSS)
+        v = self.view
+        v.diagnostics = True
+        gpu = Mock(scene=None)
+        gpu.draw.return_value = QImage(v.size(), QImage.Format_ARGB32_Premultiplied)
+        gpu.draw.return_value.fill(Qt.transparent)
+        gpu.pick.return_value = 1
+        with (patch.object(v, "_gpu", gpu), patch.object(v, "_gpu_scene", object()),
+              patch.object(v, "use_vulkan", return_value=True)):
+            for mode in ("auto", "fast", "high"):
+                with self.subTest(mode=mode), patch.object(v, "_simplified", wraps=v._simplified) as simplify:
+                    v.configure(mode, 100)
+                    v.reset_camera()
+                    v.clear_frame_cache()
+                    gpu.reset_mock()
+                    v.grab()
+                    for _ in range(4):
+                        v.azimuth += 0.02
+                        v._camera_moved()
+                        v.grab()
+                        self.assertIsNone(v._frame)
+                        self.assertTrue(v._gpu_live)
+                    v._quality_timer.stop()
+                    v.grab()
+                    self.assertIsNotNone(v._frame)
+                    simplify.assert_not_called()
+                    frame = v._frame
+                    for enabled in (False, True):
+                        v.set_options(EditorPreferences(diagnostics=enabled, renderer=v.renderer))
+                        v.grab()
+                        self.assertIs(v._frame, frame)
+                    gpu.count_visible.assert_not_called()
+                    gpu.id_image.assert_not_called()
+                    gpu.pick.assert_not_called()
+                    point = QPointF(v.rect().center())
+                    self.assertEqual(v._hit_test(point), 1)
+                    gpu.pick.assert_called_once_with(point)
+
+    def test_visible_ids_ignore_background_and_repeated_pixels(self):
+        """Номера 1, 257 и 65537 различаются в RGB. Фон и повторы не добавляют объектов."""
+        image = QImage(7, 1, QImage.Format_RGBA8888)
+        image.fill(Qt.transparent)
+        for i, value in enumerate((1, 257, 1, 65537, 257, 65537)):
+            image.setPixelColor(i, 0, QColor(value & 255, (value >> 8) & 255, value >> 16))
+        before = image.copy()
+        for backend in (depth_buffer._accelerator, None):
+            with patch.object(depth_buffer, "_accelerator", backend):
+                self.assertEqual(depth_buffer.count_visible_ids(image, 65537), 3)
+                self.assertEqual(depth_buffer.count_visible_ids(image, 257), 2)
+                self.assertEqual(depth_buffer.count_visible_ids(image, 0), 0)
+                self.assertEqual(depth_buffer.count_visible_ids(QImage(), 1), 0)
+                self.assertEqual(image, before)
+
+    def test_vulkan_failure_uses_cpu(self):
+        """При сбое Vulkan уже первый кадр использует качество CPU, выбор в настройках доступен."""
+        self.show_scene(CROSS)
+        v = self.view
+        v.configure("fast", 100)
         v.clear_frame_cache()
-        with patch.object(v, "use_vulkan", return_value=True), \
+        with patch("rendering.vehicle_view.QGuiApplication.platformName", return_value="windows"), \
+                patch.object(v, "_simplified", wraps=v._simplified) as simplify, \
                 patch("rendering.vulkan_view.VulkanView", side_effect=RuntimeError("no device")), \
                 patch("rendering.vehicle_view.logging.exception"):
             v.grab()
+            simplify.assert_called_once_with(False)
+            self.assertTrue(v._simplified(False))
+            self.assertFalse(v.use_vulkan())
+            self.use_settings(lambda dialog: self.assertTrue(dialog.combo_quality.isEnabled()))
         self.assertTrue(v._gpu_failed)
         self.assertFalse(v._gpu_live)
         self.assertIsNotNone(v._depth)
-        self.assertEqual(v.visible_blocks, 2)
+        self.assertIn(v._hit_test(v._projection()[0]), (0, 1))
 
     def test_batch_depth_matches_python(self):
-        """Групповое проецирование сохраняет карту перекрытия и выбор объектов"""
+        """Групповая проекция сохраняет перекрытие блоков и выбор мышью"""
         self.show_scene(CROSS)
         v = self.view
         v.grab()
@@ -158,7 +289,7 @@ class RenderControlsTest(WindowTestCase):
                     self.assertEqual(image.pixelColor(1, 1).alpha(), 0)
 
     def test_all_mesh_reflections_match_local_axes(self):
-        """Все сочетания t меняют координаты, ориентацию граней и фокус согласованно"""
+        """При всех отражениях блока координаты, грани и фокус камеры согласованы"""
         def signature(mesh, signs):
             polygons = []
             for kind, indices in mesh.faces:
@@ -185,7 +316,7 @@ class RenderControlsTest(WindowTestCase):
                                          tuple(a*b for a, b in zip(original.sort_center, signs)))
 
     def test_wheel_default_and_mirror_without_writing_matrix(self):
-        """Колёса из ebanina без r должны смотреть в противоположные стороны по X."""
+        """Колёса без заданной матрицы направлены в противоположные стороны по оси X"""
         path = self.open_vehicle(WHEELS, target="wheel_advanced_3")
         self.assertEqual([e.text() for e in self.w.matrix_edits], "0,0,-1,-1,0,0,0,1,0".split(","))
         self.w.btnVis.click()
@@ -199,7 +330,7 @@ class RenderControlsTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), WHEELS)
 
     def test_wheel_fields_follow_3d_selection_and_preserve_implicit_matrix(self):
-        """В 3D выбираем второе колесо без r, правки первого и лишний r недопустимы."""
+        """При правке второго колеса первое не меняется, лишняя матрица в XML не появляется"""
         data = (b'<vehicle><c d="wheel"><o wheel_size="1"/></c>'
                 b'<c d="wheel_advanced_3" wheel_size="2"><o wheel_size="9" '
                 b'stiffness_factor="0.123456789" damping_factor="0.25"/></c></vehicle>')
@@ -226,7 +357,7 @@ class RenderControlsTest(WindowTestCase):
         self.assertEqual(self.view.blocks[1].mesh.grid_size, (4.6875, 2.28125, 4.6875))
 
     def test_wheel_preview_matches_five_sizes_and_resets(self):
-        """Пять размеров шины меняют диаметр и ширину, сохраняя крепление и центр"""
+        """Пять размеров шины меняют ширину и диаметр без смещения центра и крепления"""
         data = WHEELS.replace(b'<o sc="1">', b'<o sc="1" wheel_size="1">')
         path = self.show_scene(data)
         vis, cube = self.w.visualization, self.w.visCube
@@ -257,7 +388,7 @@ class RenderControlsTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), data)
 
     def test_enlarged_tire_pick_and_invalid_size_fallback(self):
-        """Выбор выступающей части шины, штатный диаметр при ошибке ввода"""
+        """Выступающая часть шины доступна для выбора, а ошибка ввода возвращает штатный диаметр"""
         source = b'<vehicle><c d="wheel_advanced_3"><o wheel_size="%s"/></c></vehicle>'
         self.show_scene(source % b'1')
         view = self.view
@@ -271,8 +402,8 @@ class RenderControlsTest(WindowTestCase):
                 self.assertEqual(view._hit_test(origin + dy * 1.8), hit)
 
     def test_suspension_wheel_size_and_orientation(self):
-        """Шины с подвеской в arctic truck и ebanina направлены наружу с обеих сторон"""
-        for name, size in (("arctic truck", 2.4), ("ebanina", 2)):
+        """На трёх моделях шины с подвеской имеют заданный диаметр и направлены наружу"""
+        for name, size in (("arctic truck", 2.4), ("new truck", 3), ("Ripsaw EV3 F4 Trailer", 2)):
             with self.subTest(vehicle=name):
                 scene = _prepare_scene(ET.parse(ROOT / "tests" / "vehicles" / f"{name}.xml").getroot())
                 pair = {b.position[0]: b for b in scene.blocks if b.name == "wheel_advanced_3_sus"}
@@ -282,7 +413,7 @@ class RenderControlsTest(WindowTestCase):
                     self.assertAlmostEqual(wheel.mesh.grid_size[0], 3 + (size - 1) * 1.125)
 
     def test_implicit_pyramids_match_vehicle_symmetry(self):
-        """Отражения угловых скосов без r в AW101 и plane body"""
+        """Скосы без матрицы в AW101 и plane body учитывают отражение"""
         for name, kind, x, y, z, length in (
                 ("Agusta Westland AW101", "03_pyramid", 3, 9, 19, 1),
                 ("Agusta Westland AW101", "06_pyramid_2", 3, 11, 34, 2),
@@ -323,7 +454,7 @@ class RenderControlsTest(WindowTestCase):
                 self.assertEqual(points, surface(b, axis, 0.5))
 
     def test_wheel_fields_and_matrix_saved_together(self):
-        """Правки формы 3D сохраняются одной операцией с одним бэкапом."""
+        """Матрица и параметры колеса в 3D сохраняются одной операцией с одной резервной копией"""
         path = self.open_vehicle(VEHICLE, target="wheel")
         w, vis = self.w, self.w.visualization
         w.btnVis.click()
@@ -448,7 +579,7 @@ class RenderControlsTest(WindowTestCase):
                     self.assertEqual(v.selected, expected)
 
     def test_camera_navigation_stops_in_search_and_on_tab_change(self):
-        """Остановка камеры при вводе текста и смене вкладки"""
+        """Камера останавливается при вводе текста и смене вкладки"""
         self.show_scene(CROSS)
         v = self.view
         v.setFocus()
@@ -475,7 +606,7 @@ class RenderControlsTest(WindowTestCase):
         QTest.keyRelease(self.w, Qt.Key_A)
 
     def test_bindings_conflicts_save_cancel_reset_and_home(self):
-        """Конфликты сочетаний, сохранение, отмена, сброс и главная страница"""
+        """Настройки выявляют повтор клавиш, а главная страница отображает сохранённые сочетания"""
         def edit(dialog):
             dialog.tabs.setCurrentIndex(3)
             dialog.show()

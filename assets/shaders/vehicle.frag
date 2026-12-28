@@ -12,8 +12,12 @@ void main() {
         color = vec4(vec3(id & 255u, (id >> 8u) & 255u, id >> 16u) / 255.0, 1.0);
         return;
     }
-    vec3 d = distanceToEdge / max(fwidth(distanceToEdge), vec3(0.00001));
-    float edge = 1.0 - smoothstep(0.0, max(0.01,info.z), min(d.x,min(d.y,d.z)));
+    // Line width is constant for the entire pass. Skip derivatives without outlines.
+    float edge = 0.0;
+    if (info.z > 0.0) {
+        vec3 d = distanceToEdge / max(fwidth(distanceToEdge), vec3(0.00001));
+        edge = 1.0 - smoothstep(0.0, max(0.01,info.z), min(d.x,min(d.y,d.z)));
+    }
     vec3 rgb = face.rgb;
     if (tile.x >= 0.0) {
         // The very last texel belongs to this tile even at a shared edge.

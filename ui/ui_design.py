@@ -518,25 +518,25 @@ class MainWindowDesign(QMainWindow):
         self.guideScroll.verticalScrollBar().setValue(0)
 
     def _update_folder_label(self, folder_path):
-        """Показывает открытую папку или сообщает, что папка не открыта."""
+        """Синхронизирует путь на главной странице и в редакторе."""
         texts = TEXTS[self.current_lang]
         self.btnClearFolder.setEnabled(bool(folder_path))
-        self.folderPathLabel.setProperty("empty", not folder_path)
-        self.folderPathLabel.style().unpolish(self.folderPathLabel)
-        self.folderPathLabel.style().polish(self.folderPathLabel)
-        if not folder_path:
-            self.folderPathLabel.setText(texts["folder_none"])
-            self.folderPathLabel.setToolTip("")
-            return
-
-        path = os.path.normpath(folder_path)
+        path = os.path.normpath(folder_path) if folder_path else ""
         prefix = texts["folder_current"].format("")
-        # Длинный путь сокращаем в середине: важны и диск, и последняя папка
-        room = self.folderPathLabel.width() - 20 - \
-            self.folderPathLabel.fontMetrics().horizontalAdvance(prefix)
-        shown = self.folderPathLabel.fontMetrics().elidedText(path, Qt.ElideMiddle, room)
-        self.folderPathLabel.setText(texts["folder_current"].format(shown))
-        self.folderPathLabel.setToolTip(path)
+        # После перевода кнопок на главной странице меняется место для пути.
+        self.homeLayout.activate()
+        for label in (self.homeFolderPathLabel, self.folderPathLabel):
+            label.setProperty("empty", not path)
+            label.style().unpolish(label)
+            label.style().polish(label)
+            label.setToolTip(path)
+            if path:
+                metrics = label.fontMetrics()
+                room = max(0, label.width() - 20 - metrics.horizontalAdvance(prefix))
+                shown = metrics.elidedText(path, Qt.ElideMiddle, room)
+                label.setText(texts["folder_current"].format(shown))
+            else:
+                label.setText(texts["folder_none"])
 
     def _show_vehicle_count(self, total_count, hidden_count):
         if hidden_count > 0:

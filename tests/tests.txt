@@ -1,9 +1,22 @@
 python tests/run_tests.py
 python tests/run_tests.py -p test_vehicle_view.py
 python tests/run_tests.py -k camera
+python tests/run_tests.py -v
+python tests/test_locales.py
+python tests/test_native_depth.py
+python tests/test_vulkan_view.py
+
+# Покрытие Python и C. Нужны coverage.py, GCC и gcov из одного комплекта GCC.
+# В Windows поддерживается MinGW из C:/Qt/Tools. Для ручного выбора добавьте его bin в PATH.
+# На этапе замера библиотека глубины с тестовым отказом выделения памяти собирается в build/coverage-native.
+# Поставляемая DLL остаётся без изменений. Для проверки GPU требуется Vulkan.
+python tests/measure_coverage.py
+# Python — build/coverage-html/index.html и build/coverage-app.json
+# C — build/coverage-native/depth_buffer.c.gcov
+
 python tests/benchmark_render.py
 python tests/benchmark_render.py "korable Coast Guard.xml" --frames 15
 python tests/benchmark_render.py --vulkan --frames 15
 python tests/audit_render.py
 python tests/audit_render.py --vulkan
-python -m unittest discover tests
+python -m unittest discover tests -v

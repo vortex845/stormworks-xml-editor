@@ -52,7 +52,7 @@ class VehicleViewTest(WindowTestCase):
         app.processEvents()
 
     def test_edit_summary_is_permanent_and_follows_xml_order_across_tabs(self):
-        """Счётчик объектов по порядку XML"""
+        """Счётчик в редакторе и в 3D следует порядку объектов в XML"""
         w = self.w
         summary = w.objectSummaryLabel
         self.assertEqual(summary.text(), "Объект 0 из 0")
@@ -87,7 +87,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(summary.text(), "Object 0 of 0")
 
     def test_components_and_manual_sliders_are_independent(self):
-        """Независимость ползунков и транспорта"""
+        """Ручная настройка куба не меняет модель транспорта"""
         w = self.w
         path = self.open_vehicle(SAMPLE, target="seat")
         w.matrixRow1Col1Edit.setText("9")
@@ -129,7 +129,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(self.backups(), [])
 
     def test_first_frame_uses_final_viewport_size(self):
-        """Размер первого кадра"""
+        """Первый кадр занимает всю область просмотра"""
         self.open_vehicle(SAMPLE)
         sizes = []
         draw = self.view._draw_model
@@ -146,7 +146,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(sizes, [self.view.size()])
 
     def test_frame_reused_for_repaints_selection_and_picking(self):
-        """Кеш при выборе объекта"""
+        """Выбор объекта использует уже отрисованный кадр"""
         self.open_vehicle(SAMPLE, target="seat")
         self.w.btnVis.click()
         self.wait_tasks()
@@ -171,7 +171,7 @@ class VehicleViewTest(WindowTestCase):
             self.assertEqual(render.call_count, 3)
 
     def test_frame_follows_camera_viewport_and_cache_cleanup(self):
-        """Обновление кадра при движении камеры"""
+        """Движение камеры обновляет кадр и область выбора"""
         path = self.open_vehicle(SAMPLE, target="seat")
         self.w.btnVis.click()
         self.wait_tasks()
@@ -212,7 +212,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertIsNone(view._frame)
 
     def test_zoom_limits_outlines_to_one_physical_pixel(self):
-        """Толщина контура при увеличении"""
+        """При увеличении модели толщина контура остаётся равной одному пикселю"""
         self.open_vehicle(SAMPLE, target="seat")
         self.w.btnVis.click()
         self.wait_tasks()
@@ -236,7 +236,7 @@ class VehicleViewTest(WindowTestCase):
                     self.assertEqual(image.height(), ceil(self.view.height() * scale))
 
     def test_camera_quality_returns_after_drag_pan_and_zoom(self):
-        """Возврат качества после движения"""
+        """После остановки камеры восстанавливается детализация"""
         self.open_vehicle(SAMPLE)
         self.w.btnVis.click()
         self.wait_tasks()
@@ -254,8 +254,13 @@ class VehicleViewTest(WindowTestCase):
                                 Qt.ScrollUpdate, False)
             app.sendEvent(view, event)
 
-        wheel()
-        self.assertFalse(view._quality_timer.isActive())
+        # Маленькая модель тоже рисуется напрямую, но сохраняет детализацию.
+        with patch.object(view, "_paint_block", capture):
+            wheel()
+            view.repaint()
+            self.assertEqual(styles[-1], (True, Qt.SolidLine))
+            self.assertIsNone(view._frame)
+        view.reset_camera()
         with patch.object(view, "FAST_VIEW_THRESHOLD", 1), patch.object(view, "_paint_block", capture):
             QTest.mouseClick(view, Qt.LeftButton, pos=start)
             self.assertFalse(view._quality_timer.isActive())
@@ -280,7 +285,7 @@ class VehicleViewTest(WindowTestCase):
             self.assertFalse(view._quality_timer.isActive())
 
     def test_rotation_picking_and_live_reload(self):
-        """Вращение, выбор и перезагрузка"""
+        """После поворота камеры и обновления XML можно выбрать нужный объект"""
         path = self.open_vehicle(SAMPLE)
         self.w.btnVis.click()
         self.wait_tasks()
@@ -319,7 +324,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertFalse(self.w.visSliderScroll.isHidden())
 
     def test_wedge_in_scene_isolation_and_editing(self):
-        """Скос во всех режимах"""
+        """Скошенный блок сохраняет форму во всех режимах просмотра"""
         path = self.open_vehicle(WEDGE, target="02_wedge")
         w, vis, view = self.w, self.vis, self.view
         w.btnVis.click()
@@ -354,7 +359,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(view.extent, (1, 1, 1))
 
     def test_wedge_and_cube_share_matrix_but_not_silhouette_or_picking(self):
-        """Различие контуров куба и скоса"""
+        """Контур выбора различает куб и скошенный блок"""
         cube = b'<c><o r="-1,0,0,0,1,0,0,0,-1" sc="6"><vp y="1" z="2"/></o></c>'
         self.open_vehicle(WEDGE.replace(b'</components>', cube + b'</components>'))
         self.w.btnVis.click()
@@ -374,7 +379,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(view.selected, 0)
 
     def test_wedge_keeps_local_axes_when_rotated_reflected_and_flattened(self):
-        """Оси скоса при повороте, отражении и сжатии"""
+        """Поворот, отражение и сжатие скоса учитывают его локальные оси"""
         data = WEDGE.replace(b'-1,0,0,0,1,0,0,0,-1', b'0,0,1,0,1,0,1,0,0')
         path = self.open_vehicle(data)
         self.w.btnVis.click()
@@ -402,7 +407,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertIsNone(cube.mesh_faces)
 
     def test_long_wedges_keep_anchor_in_high_cell(self):
-        """Привязка длинного скоса"""
+        """Длинный скос привязан к ячейке у высокого торца"""
         for name, length in (("05_wedge_2", 2), ("08_wedge_4", 4)):
             with self.subTest(name=name):
                 data = WEDGE.replace(b"02_wedge", name.encode()).replace(
@@ -562,7 +567,7 @@ class VehicleViewTest(WindowTestCase):
             self.assertCountEqual(edges, [(b, a) for a, b in edges])
 
     def test_door_panel_step_selection_and_preview(self):
-        """Через вырез виден соседний блок. После отражения вырез переходит на другую сторону."""
+        """Вырез пропускает щелчки. Предпросмотр растяжения панели не меняет файл."""
         data = (b'<vehicle data_version="3"><bodies><body unique_id="4"><components>'
                 b'<c d="door_panel_straight"><o r="1,0,0,0,-1,0,0,0,-1" sc="6">'
                 b'<vp y="2"/><logic_slots><slot/><slot/></logic_slots></o></c>'
@@ -739,7 +744,7 @@ class VehicleViewTest(WindowTestCase):
                 self.w.clear_folder_selection()
 
     def test_rotated_long_wedge_tip_remains_pickable_with_anchor_offscreen(self):
-        """Выбор кончика скоса"""
+        """Кончик скоса можно выбрать, даже когда его опорная ячейка за экраном"""
         data = WEDGE.replace(b"02_wedge", b"08_wedge_4").replace(b'sc="5"', b'sc="17"')
         data = data.replace(b"-1,0,0,0,1,0,0,0,-1", b"0,0,1,0,1,0,-1,0,0")
         data = data.replace(b"</components>", b'<c><o><vp y="2"/></o></c></components>')
@@ -760,7 +765,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(view.selected, 0)
 
     def test_glass_selects_window_instead_of_block_behind_it(self):
-        """Выбор стекла перед блоком"""
+        """Щелчок по стеклу выбирает окно перед блоком"""
         data = WINDOW.replace(b"</components>", b'<c><o><vp y="1" z="-1"/></o></c></components>')
         path = self.open_vehicle(data, target="window_1x1")
         self.w.btnVis.click()
@@ -784,7 +789,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), data)
 
     def test_glass_is_translucent_on_both_sides_and_in_editor(self):
-        """Прозрачность стекла с обеих сторон"""
+        """Через стекло видно объекты с обеих сторон окна"""
         path = self.open_vehicle(WINDOW, target="window_1x1")
         self.w.btnVis.click()
         self.wait_tasks()
@@ -821,7 +826,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), WINDOW)
 
     def test_firetruck_windshield_is_on_the_outside_of_the_cab(self):
-        """Внешняя кромка лобового стекла"""
+        """Кромка лобового стекла пожарной машины направлена наружу"""
         # Матрица лобового окна из firetruck.xml и плоская деталь за стеклом.
         data = (b'<vehicle><bodies><body unique_id="616"><components>'
                 b'<c d="window_1x1"><o r="0,0,-2,0,-3,1,-11,0,0" bc="555555" '
@@ -904,7 +909,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), data)
 
     def test_geometry_factories_accept_new_sizes(self):
-        """Новые размеры блоков"""
+        """Генераторы скосов и окон принимают новые размеры и отклоняют недопустимые"""
         self.assertEqual(wedge(6).bounds(IDENTITY)[2], (-5.5, 0.5))
         self.assertEqual(window_frame(3, 2).grid_size, (1, 2, 3))
         self.assertEqual(BLOCK_MESHES["window_1x1"].grid_size, (1, 1, 1))
@@ -914,7 +919,7 @@ class VehicleViewTest(WindowTestCase):
             window_frame(rim=0.5)
 
     def test_editing_return_label_matches_view(self):
-        """Подпись возврата из редактирования"""
+        """Кнопка возврата из редактирования указывает на транспорт или отдельный объект"""
         self.open_vehicle(SAMPLE, target="seat")
         self.w.btnVis.click()
         self.wait_tasks()
@@ -932,7 +937,7 @@ class VehicleViewTest(WindowTestCase):
             self.assertEqual(button.text(), self.texts["vis_manual"])
 
     def test_world_axis_sliders_and_restore_from_both_tabs(self):
-        """Ползунки в мировых осях и отмена"""
+        """Ползунки работают по мировым осям, отмена синхронизирует обе вкладки"""
         # monitor_hud_1 из firetruck.xml, без остальных 2077 блоков.
         original = (b'<vehicle><c d="monitor_hud_1"><o r="0,0,14,-3,0,0,0,-1,0">'
                     b'<vp x="4" y="-12" z="-22"/></o></c></vehicle>')
@@ -990,7 +995,7 @@ class VehicleViewTest(WindowTestCase):
             self.assertEqual(self.backups(), [])
 
     def test_isolated_component_uses_full_height_without_arrow_or_circle(self):
-        """Центрирование отдельного объекта"""
+        """Отдельный объект расположен в центре кадра без стрелки направления"""
         path = self.open_vehicle(SAMPLE, target="seat")
         self.w.btnVis.click()
         self.wait_tasks()
@@ -1012,7 +1017,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), SAMPLE)
 
     def test_arrow_stays_on_fixed_plane_under_vehicle(self):
-        """Стрелка под транспортом"""
+        """Стрелка направления остаётся под транспортом при повороте камеры"""
         self.open_vehicle(SAMPLE, target="seat")
         self.w.btnVis.click()
         self.wait_tasks()
@@ -1034,7 +1039,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertAlmostEqual(view._projection()[-1].boundingRect().height(), 0)
 
     def test_stock_wheel_dimensions_and_materials_in_both_views(self):
-        """Размеры и материалы колеса"""
+        """Шина, диск и крепление колеса имеют заданные размеры и материалы"""
         path = self.open_vehicle(WHEEL, target="wheel_advanced_3")
         self.w.btnVis.click()
         self.wait_tasks()
@@ -1120,7 +1125,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), data)
 
     def test_fast_wheel_loses_small_details_only_at_a_distance(self):
-        """Детализация колеса при приближении"""
+        """При приближении камеры становятся видны болты колеса"""
         self.open_vehicle(WHEEL, target="wheel_advanced_3")
         self.w.btnVis.click()
         self.wait_tasks()
@@ -1140,7 +1145,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(view.extent, (2, 3, 3))
 
     def test_mirrored_wheels_pick_tire_and_mount_but_not_empty_corners(self):
-        """Выбор зеркальных колёс"""
+        """Щелчок выбирает зеркальные колёса только внутри их контура"""
         other = (b'<c d="wheel_advanced_3" t="2"><o r="0,0,-1,-1,0,0,0,1,0" sc="1">'
                  b'<vp x="1"/></o></c>')
         data = WHEEL.replace(b'</components>', other + b'</components>')
@@ -1170,7 +1175,7 @@ class VehicleViewTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), data)
 
     def test_old_transform_and_channels_are_view_only(self):
-        """Просмотр старых матриц и каналов"""
+        """Старые матрицы и каналы доступны для просмотра без записи в XML"""
         old = SAMPLE.replace(b'data_version="3"', b'data_version="2"').replace(
             b'<components>', b'<local_transform 00="1" 33="1"/><components>').replace(
             b'<slot>', b'<slot><value 01="0" 32="0"/>')

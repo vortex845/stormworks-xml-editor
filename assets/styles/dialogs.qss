@@ -172,6 +172,12 @@ QComboBox::down-arrow {
     height: 15px;
 }
 QComboBox:hover, QLineEdit#fileNameEdit:hover, QSpinBox:hover { border-color: #BFA889; }
+QComboBox#qualityComboBox:disabled {
+    color: #796A58;
+    background: #E9E1D2;
+    border-color: #D9CBB5;
+}
+QComboBox#qualityComboBox::down-arrow:disabled { image: none; }
 QSpinBox { padding-right: 32px; max-height: 36px; }
 QSpinBox QLineEdit { background: transparent; border: none; }
 QSpinBox::up-button, QSpinBox::down-button {
@@ -316,6 +322,11 @@ QDialog[theme="white"] QAbstractItemView {
 QDialog[theme="white"] QComboBox:hover,
 QDialog[theme="white"] QSpinBox:hover,
 QDialog[theme="white"] #fileNameEdit:hover { border-color: #999999; }
+QDialog[theme="white"] QComboBox#qualityComboBox:disabled {
+    color: #666666;
+    background: #EAEAEA;
+    border-color: #D4D4D4;
+}
 QDialog[theme="white"] QSpinBox QLineEdit { background: transparent; }
 QDialog[theme="white"] QListView::item:hover,
 QDialog[theme="white"] QTreeView::item:hover { background: #EAEAEA; }

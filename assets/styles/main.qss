@@ -300,7 +300,7 @@ QPushButton:pressed {
     background-color: rgba(116, 91, 61, 12);
     color: #837766;
 }
-QLabel#folderPathLabel {
+#homeTab QLabel#homeFolderPathLabel, #editTab QLabel#folderPathLabel {
     color: #514638;
     border: 1px dashed #AA9F8C;
     border-radius: 8px;
@@ -309,7 +309,7 @@ QLabel#folderPathLabel {
     font-size: 14px;
 }
 
-#editTab QLabel#folderPathLabel[empty="true"] {
+#homeTab QLabel#homeFolderPathLabel[empty="true"], #editTab QLabel#folderPathLabel[empty="true"] {
     background-color: #FBEDD2;
     color: #854618;
     border-color: #D6AE71;

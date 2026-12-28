@@ -12,7 +12,7 @@ class SettingsWindow(SettingsWindowDesign):
 
     def __init__(self, parent=None, current_lang="en", autosave_enabled=True,
                  current_bg="gradient", current_backup_count=3,
-                 current_log_retention_weeks=1, *, preferences=None):
+                 current_log_retention_weeks=1, *, preferences=None, use_vulkan=None):
         texts = TEXTS[current_lang]
         super().__init__(parent, texts, current_bg)
         self.texts = texts
@@ -50,7 +50,11 @@ class SettingsWindow(SettingsWindowDesign):
         self.wasd_speed.valueChanged.connect(lambda value: self.wasd_value.setText(f"{value} %"))
         for mode in QUALITY_MODES:
             self.combo_quality.addItem(texts["quality_" + mode], mode)
+        self._cpu_quality = preferences.quality
+        self._use_vulkan = use_vulkan
         self.combo_quality.currentIndexChanged.connect(self._show_quality_hint)
+        self.combo_renderer.currentIndexChanged.connect(self._sync_quality)
+        self._sync_quality()
         self.sensitivity.valueChanged.connect(
             lambda value: self.sensitivity_value.setText(f"{value} %"))
         for divisions in SLIDER_DIVISIONS:
@@ -88,12 +92,25 @@ class SettingsWindow(SettingsWindowDesign):
         if self._validate_keys():
             super().accept()
 
+    def _sync_quality(self):
+        """Показываем фиксированное качество GPU, сохраняя выбор для CPU."""
+        renderer = self.combo_renderer.currentData()
+        gpu = self._use_vulkan(renderer) if self._use_vulkan else renderer != "cpu"
+        self.combo_quality.setEnabled(not gpu)
+        mode = "high" if gpu else self._cpu_quality
+        self.combo_quality.setCurrentIndex(self.combo_quality.findData(mode))
+        self._show_quality_hint()
+
     def _show_quality_hint(self):
-        self.quality_hint.setText(self.texts["quality_hint_" + self.combo_quality.currentData()])
+        if self.combo_quality.isEnabledTo(self):
+            self._cpu_quality = self.combo_quality.currentData()
+            self.quality_hint.setText(self.texts["quality_hint_" + self._cpu_quality])
+        else:
+            self.quality_hint.setText(self.texts["quality_hint_gpu"])
 
     def _set_view(self, preferences):
-        self.combo_quality.setCurrentIndex(self.combo_quality.findData(preferences.quality))
-        self._show_quality_hint()
+        if self.combo_quality.isEnabledTo(self):
+            self.combo_quality.setCurrentIndex(self.combo_quality.findData(preferences.quality))
         self.sensitivity.setValue(preferences.sensitivity)
         self.sensitivity_value.setText(f"{preferences.sensitivity} %")
         self.wasd_speed.setValue(preferences.wasd_speed)
@@ -129,7 +146,7 @@ class SettingsWindow(SettingsWindowDesign):
             remember_folder=self.chk_remember_folder.isChecked(),
             confirm_save=self.chk_confirm_save.isChecked(),
             syntax_colors=self.colors.copy(),
-            quality=self.combo_quality.currentData(),
+            quality=self._cpu_quality,
             sensitivity=self.sensitivity.value(),
             wasd_speed=self.wasd_speed.value(),
             code_font=self.code_font.value(),

@@ -161,7 +161,6 @@ def _prepare_scene(root, gpu=False):
             continue
         rows[c] = rows[obj] = len(blocks)
         components.append(c)
-        default_color = "#A8B9C1"
         image = None
         if name in BASIC_BLOCKS or name in ("01_block_weight", "door_panel_straight"):
             default_color = Material.BLOCK_PAINT.value
@@ -176,7 +175,9 @@ def _prepare_scene(root, gpu=False):
             default_color = Material.PIPE.value
         elif name in SEATS:
             default_color = Material.UPHOLSTERY.value
-        color = _xml_color(obj.get("bc", c.get("bc", "")), default_color)
+        else:
+            default_color = "#A8B9C1" if c.get("d") else "#C4CFD2"
+        color = _xml_color(obj.get("bc") or c.get("bc", ""), default_color)
         mesh = block_mesh(name, c.get("t"), c.get("wheel_size", obj.get("wheel_size")))
         depth_position, rim_color = position, None
         if mesh is not None and mesh.sort_center is not None:

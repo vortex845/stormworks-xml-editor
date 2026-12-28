@@ -1,14 +1,14 @@
 # Stormworks XML Editor · справочник исходного кода
 
-Начните с [mainwindow.py](mainwindow.py). Команда `python mainwindow.py` из корня проекта запускает приложение. Разметка хранится в [form.ui](form.ui), перечень модулей Qt Creator — в [pyproject.toml](pyproject.toml). Для работы с 3D есть отдельный [разбор рендера](RENDERING.md) и [замеры производительности](PERFORMANCE.md).
+Начните с [mainwindow.py](mainwindow.py). Команда `python mainwindow.py` из корня проекта запускает приложение. Разметка хранится в [form.ui](form.ui), перечень модулей Qt Creator — в [pyproject.toml](pyproject.toml).
 
 Справочник охватывает собственные файлы Python и C, включая тесты, вложенные функции и обработчики сигналов. Ссылки в таблицах ведут на строку определения. Полное имя перед скобками указывает класс или внешнюю функцию. Унаследованные методы Qt, автоматически созданные методы dataclass, безымянные lambda и содержимое окружений и сборок отдельно не перечисляются.
 
 ## Как данные проходят через приложение
 
 1. **Открытие.** MainWindow выбирает каталог и файл. BackgroundTasks читает байты, а _prepare_vehicle формирует VehicleData. Обработчик _display_vehicle в главном потоке устанавливает дерево и сообщает вкладкам о смене версии.
-2. **Просмотр.** Форма обращается к узлам дерева, CodeTab декодирует исходные байты, VisualizationTab запрашивает Scene. Фоновый результат проверяется по номеру запроса. Изменение выбора само по себе не требует повторного чтения документа.
-3. **Изменение.** Активный черновик блокирует конкурирующие способы записи. Форма и 3D собирают адресные изменения атрибутов. Редактор кода передаёт весь текст с сохранением кодировки и переводов строк.
+2. **Просмотр.** Вкладка «Редактор» (editTab) обращается к узлам дерева, CodeTab декодирует исходные байты, VisualizationTab запрашивает Scene. Фоновый результат проверяется по номеру запроса. Изменение выбора само по себе не требует повторного чтения документа.
+3. **Изменение.** Активный черновик блокирует конкурирующие способы записи. Вкладки «Редактор» и «3D-просмотр» собирают адресные изменения атрибутов. Редактор кода передаёт весь текст с сохранением кодировки и переводов строк.
 4. **Сохранение.** _write_selected_xml и _commit проверяют версию файла, при необходимости создают резервную копию и вызывают replace_file. После успеха все представления получают новый снимок.
 5. **Внешняя запись.** Наблюдатель Qt планирует чтение через таймер. При наличии правок редактор запрашивает решение пользователя. Предыдущий документ остаётся доступен до установки нового.
 
@@ -46,14 +46,20 @@
 | [`tests/audit_render.py`](#tests-audit-render-py) | Проверяет все XML в tests/vehicles, сопоставляет CPU с Vulkan и отдельно учитывает совпадающие по глубине поверхности. |
 | [`tests/benchmark_render.py`](#tests-benchmark-render-py) | Замер времени подготовки сцены, движения камеры, детального кадра и повторного показа на временных копиях XML. |
 | [`tests/common.py`](#tests-common-py) | Единая среда интеграционных тестов. Создаёт QApplication, изолирует пользовательские данные и управляет настоящими виджетами через QtTest. |
+| [`tests/measure_coverage.py`](#tests-measure-coverage-py) | Измеряет покрытие Python и C за один запуск. Команда из корня проекта — `python tests/measure_coverage.py`. |
+| [`tests/native_alloc.c`](#tests-native-alloc-c) | Имитирует нехватку памяти в тестовой библиотеке при измерении покрытия. В поставляемую библиотеку не входит. |
 | [`tests/run_tests.py`](#tests-run-tests-py) | Точка запуска unittest с выбором тестов по файлу или имени, индикатором выполнения и кодом возврата для автоматизации. |
 | [`tests/test_background_tasks.py`](#tests-test-background-tasks-py) | Регрессии фоновой загрузки, отклика интерфейса, гонок редактирования и защиты данных. |
 | [`tests/test_code_editor.py`](#tests-test-code-editor-py) | Проверки лексического анализа, визуальной разметки, сохранения XML и согласованности оформления. |
+| [`tests/test_console.py`](#tests-test-console-py) | Проверяет статусы, подробности ошибок, пропуски и сводку консольного отчёта. |
 | [`tests/test_functions.py`](#tests-test-functions-py) | Модульные проверки записи, выборочного изменения атрибутов, фильтрации и ротации журналов. |
 | [`tests/test_locales.py`](#tests-test-locales-py) | Проверяет согласованность всех языковых словарей и сохранность форматных полей при переводе. |
+| [`tests/test_native_depth.py`](#tests-test-native-depth-py) | Проверяет все пять экспортов буфера глубины через ctypes, включая совпадение результатов с расчётом на Python. |
 | [`tests/test_render_controls.py`](#tests-test-render-controls-py) | Интеграционные проверки ориентации, карты глубины, управления камерой, настроек и сохранения параметров колёс. |
 | [`tests/test_vehicle_view.py`](#tests-test-vehicle-view-py) | Проверяет форму, ориентацию, изоляцию, кеширование и пересечения объектов при движении камеры. |
+| [`tests/test_vulkan_view.py`](#tests-test-vulkan-view-py) | Проверяет подготовку данных Vulkan, обработку сбоев, команды рисования и работу с реальным устройством. |
 | [`tests/test_window.py`](#tests-test-window-py) | Интеграционные проверки главного окна, навигации, локализации, файлов, восстановления и настроек. |
+| [`tests/vulkan_device.py`](#tests-vulkan-device-py) | Отдельный процесс Qt проверяет кадры и выбор на устройстве Vulkan. Код 77 обозначает недоступность Vulkan при первичной инициализации. |
 
 ## Запуск и управление документом
 
@@ -97,12 +103,12 @@
 | [`MainWindow._parse_vehicle(data)`](mainwindow.py#L466) | `@staticmethod` Разбирает XML для обычного режима, проверяя поддерживаемое представление документа. Отклоняет ввод с нулевыми байтами, поскольку точечная запись атрибутов несовместима с UTF-16. |
 | [`MainWindow._parse_for_display(cls, data)`](mainwindow.py#L474) | `@classmethod` Пробует штатный разбор. Для поддерживаемого старого синтаксиса возвращает адаптированное дерево с признаком только чтения. Для data_version=2 подставляет префикс перед числовыми именами в копии байтов. На диск она не попадает. |
 | [`MainWindow._set_preview_only(self, enabled)`](mainwindow.py#L490) | Меняет режим только чтения и доступность команд для текущего транспорта. |
-| [`MainWindow.update_edit_locks(self)`](mainwindow.py#L495) | Согласует блокировку полей формы и кода, когда черновик принадлежит другой вкладке. |
+| [`MainWindow.update_edit_locks(self)`](mainwindow.py#L495) | Согласует блокировку полей вкладки «Редактор» и кода, когда черновик принадлежит другой вкладке. |
 | [`MainWindow._confirm_discard(self)`](mainwindow.py#L501) | Проверяет согласие на потерю правок в 3D и исходном коде. Отказ останавливает переход. |
 | [`MainWindow._watch_current_file(self)`](mainwindow.py#L504) | Обновляет отслеживаемый путь, включая повторную регистрацию после замены XML игрой. |
 | [`MainWindow._schedule_reload(self)`](mainwindow.py#L510) | Планирует отложенную синхронизацию, чтобы серия уведомлений файловой системы не запускала несколько обновлений сразу. |
 | [`MainWindow._has_pending_edits(self)`](mainwindow.py#L515) | Проверяет наличие правок во всех трёх представлениях документа. |
-| [`MainWindow._has_field_edits(self)`](mainwindow.py#L518) | Сравнивает текст полей формы с запомненными при загрузке значениями. |
+| [`MainWindow._has_field_edits(self)`](mainwindow.py#L518) | Сравнивает текст полей вкладки «Редактор» с запомненными при загрузке значениями. |
 | [`MainWindow._resume_deferred_reload(self)`](mainwindow.py#L521) | Возобновляет отложенную синхронизацию, когда локальный ввод больше не блокирует обновление. |
 | [`MainWindow._sync_selected_file(self, *, for_save=False)`](mainwindow.py#L525) | Перечитываем файл после записи игрой, не затрагивая открытый черновик. Передаёт предыдущие байты и сведения об отложенной версии в задачу повторного чтения. |
 | [`MainWindow._save_read_failed(self, error)`](mainwindow.py#L538) | Сообщает об ошибке доступа при проверке или записи выбранного XML. |
@@ -118,7 +124,7 @@
 | [`MainWindow._object_coordinates(element, matrix_element)`](mainwindow.py#L664) | `@staticmethod` Для выбранного объекта отсутствующие координаты считаем нулевыми. |
 | [`MainWindow.find_matrix_element(element)`](mainwindow.py#L678) | `@staticmethod` Возвращает элемент, в котором лежит матрица объекта. Игра может пропускать матрицу. Тогда это &lt;o&gt;, в который матрица попадёт, если пользователь её изменит. |
 | [`MainWindow.find_attribute_owner(self, element, attribute, obj=None)`](mainwindow.py#L694) | Возвращает сам элемент или вложенный &lt;o&gt;, в котором есть атрибут. |
-| [`MainWindow.load_wheel_fields(self, element, edits, obj=None)`](mainwindow.py#L709) | Обе формы сохраняют каждый параметр в том теге, где он был задан. |
+| [`MainWindow.load_wheel_fields(self, element, edits, obj=None)`](mainwindow.py#L709) | Вкладки «Редактор» и «3D-просмотр» сохраняют каждый параметр в том теге, где он был задан. |
 | [`MainWindow._remember_loaded_values(self, matrix_values, wheel_values)`](mainwindow.py#L725) | Запоминает значения из файла, чтобы отличать правки пользователя. |
 | [`MainWindow._update_edit_summary(self)`](mainwindow.py#L733) | Обновляет номер выбранного компонента и общее число по исходному порядку XML. |
 | [`MainWindow.on_object_selected(self, item)`](mainwindow.py#L744) | Показывает координаты, матрицу и параметры колеса выбранного объекта. |
@@ -134,12 +140,12 @@
 | [`MainWindow._confirm_save_without_backup(self, error)`](mainwindow.py#L922) | Показывает причину сбоя бэкапа и спрашивает, сохранять ли без него. |
 | [`MainWindow._collect_wheel_changes(self, form)`](mainwindow.py#L930) | Проверяет доступные поля колеса и формирует изменения для владельцев атрибутов. Пустое поле означает удаление. |
 | [`MainWindow.save_matrix_changes(self)`](mainwindow.py#L942) | Записывает значения матрицы и параметров колеса в XML-элемент. Собирает изменённые значения и вызывает общую процедуру записи только при наличии допустимых изменений. |
-| [`MainWindow.save_component_changes(self, target, matrix)`](mainwindow.py#L979) | Выбор в 3D независим от сортировки и выделения в списке формы. Проверяет блокировку и параметры колеса. Объединяет их с переданным r перед вызовом _patch_vehicle. |
+| [`MainWindow.save_component_changes(self, target, matrix)`](mainwindow.py#L979) | Выбор в 3D независим от сортировки и выделения в списке на вкладке «Редактор». Проверяет блокировку и параметры колеса. Объединяет их с переданным r перед вызовом _patch_vehicle. |
 | [`MainWindow._patch_vehicle(cls, tree, data, changes)`](mainwindow.py#L998) | `@classmethod` Собирает изменения по элементам, сопоставляет их с порядком обхода дерева и проверяет исправленный XML. |
 | [`MainWindow._lock_write(self, operation)`](mainwindow.py#L1007) | Устанавливает вид операции записи, приостанавливает обновления и временно блокирует редактирование. |
 | [`MainWindow._resume_close(self)`](mainwindow.py#L1018) | Продолжает отложенное закрытие после окончания критической операции. |
 | [`MainWindow._commit(cls, prepare, path, original, limit)`](mainwindow.py#L1024) | `@classmethod` Проверяет исходную версию, создаёт копию при необходимости и атомарно заменяет файл после повторной сверки. Если результирующие байты совпадают с исходными, резервная копия не создаётся. |
-| [`MainWindow._write_selected_xml(self, prepare, *, saved_row=None, invalid=None)`](mainwindow.py#L1039) | Единая очередь записи из формы и редактора XML. Обработчик prepare готовит проверенные данные. При включённом подтверждении перед записью показывается путь. После записи обновляется общий документ. |
+| [`MainWindow._write_selected_xml(self, prepare, *, saved_row=None, invalid=None)`](mainwindow.py#L1039) | Единая очередь записи со вкладок «Редактор» и «Код XML». Обработчик prepare готовит проверенные данные. При включённом подтверждении перед записью показывается путь. После записи обновляется общий документ. |
 | [`MainWindow._write_selected_xml.submit(make_vehicle, limit)`](mainwindow.py#L1046) | Планирует фоновую запись с указанным лимитом резервных копий и обработчиками результата. |
 | [`MainWindow._write_selected_xml.saved(prepared)`](mainwindow.py#L1050) | Снимает блокировку, устанавливает сохранённую версию и сообщает об успехе. |
 | [`MainWindow._write_selected_xml.failed(error)`](mainwindow.py#L1060) | Обрабатывает конфликт версий, повреждённый XML и ошибку бэкапа. Запись без копии требует подтверждения. |
@@ -333,97 +339,105 @@
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`_encoding(text)`](ui/code_editor.py#L32) | Находит кодировку по декларации XML и возвращает каноническое имя кодека. По умолчанию используется UTF-8. |
-| [`_restore_endings(original, edited, newline)`](ui/code_editor.py#L37) | Qt отдаёт LF. В XML с CRLF внутри Lua-скрипта могут быть обычные LF. |
-| [`_object_breaks(text)`](ui/code_editor.py#L64) | Позиции для вёрстки в единицах UTF-16. Вложенный &lt;o&gt; остаётся с &lt;c&gt;. Разрывы относятся к разметке Qt. При сохранении они не добавляются в файл. |
-| [`_decode_xml(data)`](ui/code_editor.py#L79) | Снимает UTF-8 BOM, декодирует документ и возвращает кодировку, стиль переноса, исходный и нормализованный тексты, признак большого документа. |
-| [`_prepare_code(prepare, source, original, edited, newline)`](ui/code_editor.py#L89) | Восстанавливает переводы строк и BOM, кодирует изменённый текст и передаёт байты на проверку перед записью. |
-| [`_scan_colors(text, offset=0)`](ui/code_editor.py#L98) | Индекс диапазонов в координатах UTF-16. Не обращается к QTextDocument. |
-| [`_scan_colors.add(start, size, kind)`](ui/code_editor.py#L103) | Добавляет диапазон лексемы с поправкой на смещение фрагмента в общем документе. |
+| [`_encoding(text)`](ui/code_editor.py#L33) | Находит кодировку по декларации XML и возвращает каноническое имя кодека. По умолчанию используется UTF-8. |
+| [`_restore_endings(original, edited, newline)`](ui/code_editor.py#L38) | Qt отдаёт LF. В XML с CRLF внутри Lua-скрипта могут быть обычные LF. |
+| [`_xml_lines(text)`](ui/code_editor.py#L68) | Разбирает теги, пропуская разметку внутри кавычек, комментариев и CDATA. Для каждой исходной строки возвращает смещения тегов в UTF-16, уровни отступов в ячейках и ширину имеющихся пробелов и табуляции. |
+| [`_decode_xml(data)`](ui/code_editor.py#L111) | В фоновом потоке снимает UTF-8 BOM, определяет кодировку и вид перевода строки. Возвращает исходный и нормализованный текст вместе с данными для отображения вложенности. |
+| [`_expected_tag(text, code)`](ui/code_editor.py#L121) | При обрыве XML или ошибке вложенности определяет последний открытый тег по событиям Expat, учитывая самозакрывающиеся элементы, комментарии и CDATA. |
+| [`_check_xml(text)`](ui/code_editor.py#L138) | Проверяет черновик по частям без построения дерева и возвращает позицию, код ошибки и ожидаемый тег либо None. |
+| [`_prepare_code(prepare, source, original, edited, newline)`](ui/code_editor.py#L150) | Восстанавливает переводы строк и BOM. Передаёт байты на строгую проверку перед записью. При ошибке учитывает скрытый BOM и уточняет ожидаемый закрывающий тег. |
+| [`_scan_colors(text, offset=0)`](ui/code_editor.py#L170) | Индекс диапазонов в координатах UTF-16. Не обращается к QTextDocument. |
+| [`_scan_colors.add(start, size, kind)`](ui/code_editor.py#L175) | Добавляет диапазон лексемы с поправкой на смещение фрагмента в общем документе. |
 
 #### Функции модуля code_editor.py
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`_color_index(text)`](ui/code_editor.py#L116) | Строит массивы начал, концов и типов участков подсветки для полного документа. |
-| [`_update_index(text, previous=None, prefix=0, suffix=0, old_length=0)`](ui/code_editor.py#L120) | Повторно разбираем только область между неизменёнными началами тегов. Возвращает новый индекс и сведения о границах замены. Незакрытая кавычка может расширить пересчёт до конца текста. |
-| [`_update_index.opening(i)`](ui/code_editor.py#L129) | Отличает начало тега от одиночного закрывающего символа для выбора границ повторного разбора. |
-| [`_update_index.merge(values, middle)`](ui/code_editor.py#L149) | Объединяет неизменённый префикс, пересчитанную часть и сдвинутый хвост одного массива индекса. |
+| [`_color_index(text)`](ui/code_editor.py#L188) | Строит массивы начал, концов и типов участков подсветки для полного документа. |
+| [`_update_index(text, previous=None, prefix=0, suffix=0, old_length=0)`](ui/code_editor.py#L192) | Повторно разбираем только область между неизменёнными началами тегов. Возвращает новый индекс и сведения о границах замены. Незакрытая кавычка может расширить пересчёт до конца текста. |
+| [`_update_index.opening(i)`](ui/code_editor.py#L201) | Отличает начало тега от одиночного закрывающего символа для выбора границ повторного разбора. |
+| [`_update_index.merge(values, middle)`](ui/code_editor.py#L221) | Объединяет неизменённый префикс, пересчитанную часть и сдвинутый хвост одного массива индекса. |
 
-#### [`class XmlHighlighter(QSyntaxHighlighter)`](ui/code_editor.py#L162)
+#### [`class XmlHighlighter(QSyntaxHighlighter)`](ui/code_editor.py#L234)
 
 Распознаёт имена любых атрибутов, включая многострочные значения. Состояния TEXT, TAG, COMMENT, CDATA и режимы кавычек позволяют продолжать разбор между блоками.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`XmlHighlighter.__init__(self, document)`](ui/code_editor.py#L175) | Подключает подсветку к документу и подготавливает форматы синтаксических категорий. |
-| [`XmlHighlighter.set_colors(self, colors)`](ui/code_editor.py#L179) | Обновляет палитру тегов, комментариев, имён объектов, атрибутов и матрицы. |
-| [`XmlHighlighter.highlightBlock(self, text)`](ui/code_editor.py#L190) | Разбирает текущий текстовый блок с учётом состояния предыдущего и сохраняет состояние на следующую строку. |
-| [`XmlHighlighter.highlightBlock.apply(pos, length, kind)`](ui/code_editor.py#L191) | Применяет формат найденной категории к участку блока средствами QSyntaxHighlighter. |
-| [`XmlHighlighter.scan(cls, text, state, mark)`](ui/code_editor.py#L197) | `@classmethod` Проходит текст с учётом кавычек и границ тегов. Передаёт диапазоны обработчику и возвращает конечное лексическое состояние. |
+| [`XmlHighlighter.__init__(self, document)`](ui/code_editor.py#L247) | Подключает подсветку к документу и подготавливает форматы синтаксических категорий. |
+| [`XmlHighlighter.set_colors(self, colors)`](ui/code_editor.py#L251) | Обновляет палитру тегов, комментариев, имён объектов, атрибутов и матрицы. |
+| [`XmlHighlighter.highlightBlock(self, text)`](ui/code_editor.py#L262) | Разбирает текущий текстовый блок с учётом состояния предыдущего и сохраняет состояние на следующую строку. |
+| [`XmlHighlighter.highlightBlock.apply(pos, length, kind)`](ui/code_editor.py#L263) | Применяет формат найденной категории к участку блока средствами QSyntaxHighlighter. |
+| [`XmlHighlighter.scan(cls, text, state, mark)`](ui/code_editor.py#L269) | `@classmethod` Проходит текст с учётом кавычек и границ тегов. Передаёт диапазоны обработчику и возвращает конечное лексическое состояние. |
 
-#### [`class LineNumbers(QWidget)`](ui/code_editor.py#L256)
+#### [`class LineNumbers(QWidget)`](ui/code_editor.py#L328)
 
 Боковая область редактора, показывающая номера исходных строк рядом с видимым текстом.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`LineNumbers.paintEvent(self, event)`](ui/code_editor.py#L257) | Обходит видимые блоки документа и рисует номера с учётом прокрутки и высоты перенесённых строк. |
+| [`LineNumbers.paintEvent(self, event)`](ui/code_editor.py#L329) | Обходит видимые блоки документа и рисует номера с учётом прокрутки и высоты перенесённых строк. |
 
-#### [`class XmlEditor(QPlainTextEdit)`](ui/code_editor.py#L275)
+#### [`class XmlEditor(QPlainTextEdit)`](ui/code_editor.py#L347)
 
 Поле QPlainTextEdit с нумерацией, визуальными переносами и кешем форматов для крупных документов.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`XmlEditor.__init__(self, parent)`](ui/code_editor.py#L277) | Подключает область номеров, сигналы документа, таймеры разметки и обновления цветов. |
-| [`XmlEditor.configure_layout(self, pixels, wrap_objects)`](ui/code_editor.py#L316) | Меняет размер шрифта и разбивку по объектам, заново рассчитывая ширину табуляции и поля номеров без замены текста. |
-| [`XmlEditor._source_changed(self, position, removed, added)`](ui/code_editor.py#L331) | При вставке или удалении сбрасывает рассчитанные границы компонентов и планирует новую разметку. |
-| [`XmlEditor._rewrap(self)`](ui/code_editor.py#L336) | Перестраивает экранные строки, оповещает счётчик позиции и при правке возвращает курсор в видимую область. |
-| [`XmlEditor._wrap_objects(self, changed=None)`](ui/code_editor.py#L343) | Меняем только строки QTextLayout, сохраняя текст, поиск, undo и номера XML. |
-| [`XmlEditor.set_source(self, text, *, large)`](ui/code_editor.py#L387) | Устанавливает новый текст и переключает способ подсветки в зависимости от размера документа. |
-| [`XmlEditor._schedule_colors(self)`](ui/code_editor.py#L418) | Планирует обработку цветов после изменения видимой области, объединяя частые события. |
-| [`XmlEditor.resizeEvent(self, event)`](ui/code_editor.py#L422) | Пересчитывает положение номеров и разметку при изменении размеров редактора. |
-| [`XmlEditor._layout_gutter(self)`](ui/code_editor.py#L429) | Вычисляет необходимую ширину нумерации и резервирует место слева от текста. |
-| [`XmlEditor._mark_line(self)`](ui/code_editor.py#L435) | Обновляет визуальное выделение строки с текущим курсором. |
-| [`XmlEditor._visible_intervals(self)`](ui/code_editor.py#L444) | Определяет участки текста, которые попадают в видимую область и требуют подсветки. |
-| [`XmlEditor._prime_colors(self, colors, position, removed, added)`](ui/code_editor.py#L466) | Подготавливает начальную подсветку видимого фрагмента, пока полный индекс строится в фоне. |
-| [`XmlEditor.clear_format_cache(self)`](ui/code_editor.py#L481) | Удаляет вычисленные диапазоны оформления, сохраняя текст и историю правок. |
-| [`XmlEditor.apply_colors(self, colors, change)`](ui/code_editor.py#L484) | Устанавливает результат индексирования и обновляет оформление затронутых блоков. |
-| [`XmlEditor._format_ranges(self, colors, pos, left, right)`](ui/code_editor.py#L501) | Преобразует записи индекса в диапазоны форматов текстовой разметки Qt. |
-| [`XmlEditor._cached_ranges(self, block, left, right)`](ui/code_editor.py#L519) | Повторно использует подготовленные диапазоны оформления для уже просмотренных фрагментов. Ключ состоит из позиции блока и границ страниц. Сначала вытесняются давно не использовавшиеся диапазоны. |
-| [`XmlEditor._refresh_colors(self)`](ui/code_editor.py#L537) | Обновляет цвета видимых участков большого документа и согласует их с переносами. |
+| [`XmlEditor.__init__(self, parent)`](ui/code_editor.py#L349) | Подключает область номеров, сигналы документа, таймеры разметки и обновления цветов. |
+| [`XmlEditor.configure_layout(self, pixels, wrap_objects)`](ui/code_editor.py#L393) | Применяет размер шрифта и настройку «Показывать XML с отступами». Пересчитывает ширину табуляции и область нумерации без замены текста. |
+| [`XmlEditor._source_changed(self, position, removed, added)`](ui/code_editor.py#L408) | Запоминает затронутые правкой строки, включая соседнюю строку, которую Qt может переформатировать. Планирует обновление разметки. |
+| [`XmlEditor._rewrap(self)`](ui/code_editor.py#L418) | Сравнивает расположение тегов до и после правки. Перестраивает затронутые строки и строки с изменившейся вложенностью. Обновляет столбец и видимость курсора. |
+| [`XmlEditor._wrap_objects(self, changed=None)`](ui/code_editor.py#L437) | Размещает строки QTextLayout по уровням XML. Учитывает готовые отступы, ограничивает отступ по ширине окна и сдвигает продолжения длинных тегов ещё на шаг. Исходный текст и история отмены сохраняются. |
+| [`XmlEditor._break_before_tag(line, length, width)`](ui/code_editor.py#L488) | Уточняет число колонок до следующего тега с учётом табуляции и многосимвольных графем. Позиции тегов Qt измеряет в единицах UTF-16. |
+| [`XmlEditor.set_source(self, text, *, large, lines)`](ui/code_editor.py#L503) | Устанавливает исходный текст, выбирает режим подсветки и применяет рассчитанные в фоне отступы без изменения XML. |
+| [`XmlEditor._schedule_colors(self)`](ui/code_editor.py#L534) | Планирует обработку цветов после изменения видимой области, объединяя частые события. |
+| [`XmlEditor.resizeEvent(self, event)`](ui/code_editor.py#L538) | Пересчитывает положение номеров и разметку при изменении размеров редактора. |
+| [`XmlEditor._layout_gutter(self)`](ui/code_editor.py#L545) | Вычисляет необходимую ширину нумерации и резервирует место слева от текста. |
+| [`XmlEditor._mark_line(self)`](ui/code_editor.py#L551) | Выделяет текущую строку, сохраняя подсветку ошибки XML при движении курсора. |
+| [`XmlEditor.mark_xml_error(self, position)`](ui/code_editor.py#L563) | Переводит позицию XML в единицы UTF-16 документа, выделяет проблемный символ и возвращает курсор для перехода при сохранении. |
+| [`XmlEditor._visible_intervals(self)`](ui/code_editor.py#L590) | Определяет участки текста, которые попадают в видимую область и требуют подсветки. |
+| [`XmlEditor._prime_colors(self, colors, position, removed, added)`](ui/code_editor.py#L612) | Подготавливает начальную подсветку видимого фрагмента, пока полный индекс строится в фоне. |
+| [`XmlEditor.clear_format_cache(self)`](ui/code_editor.py#L627) | Удаляет вычисленные диапазоны оформления, сохраняя текст и историю правок. |
+| [`XmlEditor.apply_colors(self, colors, change)`](ui/code_editor.py#L630) | Устанавливает результат индексирования и обновляет оформление затронутых блоков. |
+| [`XmlEditor._format_ranges(self, colors, pos, left, right)`](ui/code_editor.py#L647) | Преобразует записи индекса в диапазоны форматов текстовой разметки Qt. |
+| [`XmlEditor._cached_ranges(self, block, left, right)`](ui/code_editor.py#L665) | Повторно использует подготовленные диапазоны оформления для уже просмотренных фрагментов. Ключ состоит из позиции блока и границ страниц. Сначала вытесняются давно не использовавшиеся диапазоны. |
+| [`XmlEditor._refresh_colors(self)`](ui/code_editor.py#L683) | Накладывает цвета видимой части файла. Восстанавливает отступы в затронутых блоках и сообщает полосе прокрутки итоговую высоту. |
 
-#### [`class CodeTab(QObject)`](ui/code_editor.py#L568)
+#### [`class CodeTab(QObject)`](ui/code_editor.py#L722)
 
 Связывает текстовый редактор, поиск, строку состояния и фоновые операции с текущим транспортом.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`CodeTab.__init__(self, ui)`](ui/code_editor.py#L569) | Создаёт элементы вкладки и подключает поиск, сохранение, отмену и отслеживание позиции. |
-| [`CodeTab._row(parent)`](ui/code_editor.py#L652) | `@staticmethod` Создаёт компактную горизонтальную строку виджетов с едиными отступами. |
-| [`CodeTab.modified(self)`](ui/code_editor.py#L659) | `@property` Проверяет наличие загруженного исходника и флаг изменения документа Qt. |
-| [`CodeTab.translate(self, texts)`](ui/code_editor.py#L662) | Переводит команды, подсказки и подписи, обновляет легенду и статус. |
-| [`CodeTab._update_legend(self)`](ui/code_editor.py#L675) | Строит цветовую памятку для матрицы, имени компонента и атрибутов по текущей палитре. |
-| [`CodeTab.set_syntax_colors(self, colors)`](ui/code_editor.py#L683) | Применяет новую палитру и обновляет подсветку через индекс либо штатный механизм Qt. |
-| [`CodeTab._update_position(self)`](ui/code_editor.py#L696) | Показывает номер строки XML и экранный столбец курсора. Измеряет ширину от начала строки после переноса в ячейках моноширинного шрифта. |
-| [`CodeTab._modified_changed(self, modified)`](ui/code_editor.py#L718) | Обновляет блокировки других вкладок и при снятии флага запускает отложенное чтение. |
-| [`CodeTab._update_status(self)`](ui/code_editor.py#L725) | Согласует доступность поиска, ввода и сохранения с состоянием файла и правок в других вкладках. |
-| [`CodeTab._text_changed(self, position, removed, added)`](ui/code_editor.py#L749) | Регистрирует изменение текста и планирует переиндексацию большого документа. |
-| [`CodeTab._reindex(self)`](ui/code_editor.py#L764) | Определяет неизменившиеся границы текста и готовит частичный пересчёт индекса. |
-| [`CodeTab._start_index(self, text, *, initial=False)`](ui/code_editor.py#L769) | Ставит построение цветового индекса в очередь фоновых задач. |
-| [`CodeTab._highlighted(self, result)`](ui/code_editor.py#L775) | Принимает результат фонового анализа и передаёт актуальные диапазоны редактору. |
-| [`CodeTab.refresh(self, *, force=False)`](ui/code_editor.py#L779) | Сохраняем открытый черновик. Новый текст готовим только по запросу вкладки. Подготавливает актуальное содержимое вкладки и учитывает уже запущенную фоновую операцию. |
-| [`CodeTab._decode_failed(self, path, error)`](ui/code_editor.py#L801) | Обрабатывает ошибку преобразования исходных байтов в текст и обновляет доступность редактора. |
-| [`CodeTab._install(self, data, path, decoded)`](ui/code_editor.py#L806) | Устанавливает подготовленное содержимое, кодировку, окончания строк и режим подсветки. |
-| [`CodeTab.confirm_discard(self)`](ui/code_editor.py#L828) | При несохранённых правках запрашивает разрешение на их потерю. |
-| [`CodeTab.discard(self)`](ui/code_editor.py#L833) | Возвращает редактор к сохранённым данным с учётом подтверждения пользователя. |
-| [`CodeTab.save(self)`](ui/code_editor.py#L838) | Передаёт черновик общей процедуре записи с сохранением кодировки и проверкой синтаксиса. |
-| [`CodeTab.saved(self, data, encoding, text)`](ui/code_editor.py#L846) | Сохраняем позицию и историю отмены. Текст в редакторе уже актуален. |
-| [`CodeTab._invalid_xml(self, error)`](ui/code_editor.py#L855) | Показывает причину ошибки XML и позиционирует курсор около проблемного места. |
-| [`CodeTab.focus_search(self)`](ui/code_editor.py#L869) | Устанавливает фокус в поиск и выделяет предыдущий запрос для замены. |
-| [`CodeTab._search_changed(self)`](ui/code_editor.py#L876) | Обновляет состояние навигации при изменении искомой строки. |
-| [`CodeTab.find(self, backwards=False)`](ui/code_editor.py#L882) | Ищет следующее или предыдущее совпадение, при необходимости переходя через границу документа. |
+| [`CodeTab.__init__(self, ui)`](ui/code_editor.py#L723) | Создаёт элементы вкладки и подключает поиск, сохранение, отмену и отслеживание позиции. |
+| [`CodeTab._row(parent)`](ui/code_editor.py#L810) | `@staticmethod` Создаёт компактную горизонтальную строку виджетов с едиными отступами. |
+| [`CodeTab.modified(self)`](ui/code_editor.py#L817) | `@property` Проверяет наличие загруженного исходника и флаг изменения документа Qt. |
+| [`CodeTab.translate(self, texts)`](ui/code_editor.py#L820) | Переводит команды, подсказки и подписи, обновляет легенду и статус. |
+| [`CodeTab._update_legend(self)`](ui/code_editor.py#L833) | Строит цветовую памятку для матрицы, имени компонента и атрибутов по текущей палитре. |
+| [`CodeTab.set_syntax_colors(self, colors)`](ui/code_editor.py#L841) | Применяет новую палитру и обновляет подсветку через индекс либо штатный механизм Qt. |
+| [`CodeTab._update_position(self)`](ui/code_editor.py#L854) | Выводит номер исходной строки XML и столбец на экране с учётом отступа, табуляции и ширины символов. |
+| [`CodeTab._modified_changed(self, modified)`](ui/code_editor.py#L876) | Обновляет блокировки других вкладок и при снятии флага запускает отложенное чтение. |
+| [`CodeTab._update_status(self)`](ui/code_editor.py#L885) | Согласует доступность поиска, ввода и сохранения с состоянием файла и правок в других вкладках. |
+| [`CodeTab._text_changed(self, position, removed, added)`](ui/code_editor.py#L913) | Отменяет устаревшие результаты, планирует проверку синтаксиса через 500 мс и переиндексацию изменённого участка большого XML. |
+| [`CodeTab._cancel_check(self)`](ui/code_editor.py#L932) | Останавливает таймер и отменяет доставку результата проверки устаревшего текста. Убирает подсветку и пояснение. |
+| [`CodeTab._check_draft(self)`](ui/code_editor.py#L938) | После паузы передаёт снимок изменённого текста в фоновую очередь xml_check. |
+| [`CodeTab._set_issue(self, issue)`](ui/code_editor.py#L944) | Согласует отметку ошибки, цвет и текст сообщения с последней проверкой. Возвращает позицию ошибки, не меняя курсор пользователя. |
+| [`CodeTab._issue_text(self)`](ui/code_editor.py#L954) | Формирует переведённое сообщение с номером строки и столбца исходного XML и подсказкой для исправления. |
+| [`CodeTab._reindex(self)`](ui/code_editor.py#L965) | Определяет неизменившиеся границы текста и готовит частичный пересчёт индекса. |
+| [`CodeTab._start_index(self, text, *, initial=False)`](ui/code_editor.py#L970) | Ставит построение цветового индекса в очередь фоновых задач. |
+| [`CodeTab._highlighted(self, result)`](ui/code_editor.py#L976) | Принимает результат фонового анализа и передаёт актуальные диапазоны редактору. |
+| [`CodeTab.refresh(self, *, force=False)`](ui/code_editor.py#L980) | Сохраняем открытый черновик. Новый текст готовим только по запросу вкладки. Подготавливает актуальное содержимое вкладки и учитывает уже запущенную фоновую операцию. |
+| [`CodeTab._decode_failed(self, path, error)`](ui/code_editor.py#L1003) | Обрабатывает ошибку преобразования исходных байтов в текст и обновляет доступность редактора. |
+| [`CodeTab._install(self, data, path, decoded)`](ui/code_editor.py#L1008) | Устанавливает подготовленное содержимое, кодировку, окончания строк и режим подсветки. |
+| [`CodeTab.confirm_discard(self)`](ui/code_editor.py#L1031) | При несохранённых правках запрашивает разрешение на их потерю. |
+| [`CodeTab.discard(self)`](ui/code_editor.py#L1036) | Возвращает редактор к сохранённым данным с учётом подтверждения пользователя. |
+| [`CodeTab.save(self)`](ui/code_editor.py#L1041) | Передаёт черновик общей процедуре записи с сохранением кодировки и проверкой синтаксиса. |
+| [`CodeTab.saved(self, data, encoding, text)`](ui/code_editor.py#L1050) | Сохраняем позицию и историю отмены. Текст в редакторе уже актуален. |
+| [`CodeTab._invalid_xml(self, error)`](ui/code_editor.py#L1059) | Показывает предупреждение, отмечает место ошибки разметки и переводит курсор к нему. Черновик остаётся доступен. |
+| [`CodeTab.focus_search(self)`](ui/code_editor.py#L1072) | Устанавливает фокус в поиск и выделяет предыдущий запрос для замены. |
+| [`CodeTab._search_changed(self)`](ui/code_editor.py#L1079) | Обновляет состояние навигации при изменении искомой строки. |
+| [`CodeTab.find(self, backwards=False)`](ui/code_editor.py#L1085) | Ищет следующее или предыдущее совпадение, при необходимости переходя через границу документа. |
 
 <a id="ui-dialogs-py"></a>
 
@@ -614,19 +628,20 @@
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`SettingsWindow.__init__(self, parent=None, current_lang='en', autosave_enabled=True, current_bg='gradient', current_backup_count=3, current_log_retention_weeks=1, *, preferences=None)`](ui/settingswindow.py#L13) | Заполняет поля текущими значениями и подключает сигналы сброса, проверки сочетаний, изменения темы и палитры. |
-| [`SettingsWindow._set_keys(self, keys)`](ui/settingswindow.py#L70) | Загружает назначения команд в поля и повторно проверяет конфликты. |
-| [`SettingsWindow._validate_keys(self)`](ui/settingswindow.py#L75) | Выделяет совпадающие сочетания и запрещает применение неоднозначных назначений. |
-| [`SettingsWindow.accept(self)`](ui/settingswindow.py#L87) | Проверяет назначения перед подтверждением и закрытием окна настроек. |
-| [`SettingsWindow._show_quality_hint(self)`](ui/settingswindow.py#L91) | Обновляет пояснение для выбранного режима качества рендера. |
-| [`SettingsWindow._set_view(self, preferences)`](ui/settingswindow.py#L94) | Восстанавливает качество, скорость камеры, диапазон и шаг из переданного снимка настроек. |
-| [`SettingsWindow._pick_color(self, kind)`](ui/settingswindow.py#L106) | Открывает выбор цвета одной категории и применяет подтверждённый результат к образцу. |
-| [`SettingsWindow._set_colors(self, colors)`](ui/settingswindow.py#L116) | Обновляет все кнопки палитры и пример подсветки XML. |
-| [`SettingsWindow.get_preferences(self)`](ui/settingswindow.py#L126) | Создаёт EditorPreferences из значений текущих страниц без прямой записи в файл. |
-| [`SettingsWindow.reject(self)`](ui/settingswindow.py#L145) | Обрабатывает выход без применения выбранных значений. |
-| [`SettingsWindow.get_selected_lang_code(self)`](ui/settingswindow.py#L149) | Возвращает код выбранного языка для загрузки словаря TEXTS. |
-| [`SettingsWindow.get_backup_count(self)`](ui/settingswindow.py#L152) | Возвращает выбранное количество резервных копий (от 3 до 10). Число используется как предел ротации копий каждого файла. |
-| [`SettingsWindow.get_log_retention_weeks(self)`](ui/settingswindow.py#L156) | Возвращает срок хранения логов в неделях (от 1 до 4). Индекс списка преобразуется в число недель, отсчёт начинается с единицы. |
+| [`SettingsWindow.__init__(self, parent=None, current_lang='en', autosave_enabled=True, current_bg='gradient', current_backup_count=3, current_log_retention_weeks=1, *, preferences=None, use_vulkan=None)`](ui/settingswindow.py#L13) | Заполняет поля текущими значениями. Связывает выбор графического API с доступностью качества, подключает сброс, проверку сочетаний, изменение темы и палитры. |
+| [`SettingsWindow._set_keys(self, keys)`](ui/settingswindow.py#L74) | Загружает назначения команд в поля и повторно проверяет конфликты. |
+| [`SettingsWindow._validate_keys(self)`](ui/settingswindow.py#L79) | Выделяет совпадающие сочетания и запрещает применение неоднозначных назначений. |
+| [`SettingsWindow.accept(self)`](ui/settingswindow.py#L91) | Проверяет назначения перед подтверждением и закрытием окна настроек. |
+| [`SettingsWindow._sync_quality(self)`](ui/settingswindow.py#L95) | Блокирует список на значении «Высокое» для GPU и возвращает сохранённый режим для CPU. |
+| [`SettingsWindow._show_quality_hint(self)`](ui/settingswindow.py#L104) | Запоминает значение доступного списка для CPU и показывает описание выбранного режима. В режиме GPU объясняет блокировку. |
+| [`SettingsWindow._set_view(self, preferences)`](ui/settingswindow.py#L111) | Обновляет скорость камеры, диапазон, шаг и доступное для изменения качество CPU. |
+| [`SettingsWindow._pick_color(self, kind)`](ui/settingswindow.py#L123) | Открывает выбор цвета одной категории и применяет подтверждённый результат к образцу. |
+| [`SettingsWindow._set_colors(self, colors)`](ui/settingswindow.py#L133) | Обновляет все кнопки палитры и пример подсветки XML. |
+| [`SettingsWindow.get_preferences(self)`](ui/settingswindow.py#L143) | Создаёт EditorPreferences из значений текущих страниц без прямой записи в файл. |
+| [`SettingsWindow.reject(self)`](ui/settingswindow.py#L162) | Обрабатывает выход без применения выбранных значений. |
+| [`SettingsWindow.get_selected_lang_code(self)`](ui/settingswindow.py#L166) | Возвращает код выбранного языка для загрузки словаря TEXTS. |
+| [`SettingsWindow.get_backup_count(self)`](ui/settingswindow.py#L169) | Возвращает выбранное количество резервных копий (от 3 до 10). Число используется как предел ротации копий каждого файла. |
+| [`SettingsWindow.get_log_retention_weeks(self)`](ui/settingswindow.py#L173) | Возвращает срок хранения логов в неделях (от 1 до 4). Индекс списка преобразуется в число недель, отсчёт начинается с единицы. |
 
 <a id="ui-ui-design-py"></a>
 
@@ -649,11 +664,11 @@
 | [`MainWindowDesign._setup_home(self)`](ui/ui_design.py#L214) | Размещает стартовые действия, справку и памятку горячих клавиш. |
 | [`MainWindowDesign._refresh_keys(self)`](ui/ui_design.py#L266) | Перестраивает список сочетаний и переключает памятку общих команд и камеры. |
 | [`MainWindowDesign._close_guide(self)`](ui/ui_design.py#L288) | Скрывает информационную панель и обновляет состояние кнопки справки. |
-| [`MainWindowDesign._escape(self)`](ui/ui_design.py#L292) | Обрабатывает Escape с учётом открытой справки и возврата из 3D или кода к форме. |
+| [`MainWindowDesign._escape(self)`](ui/ui_design.py#L292) | Обрабатывает Escape с учётом открытой справки и возврата из 3D или кода на вкладку «Редактор». |
 | [`MainWindowDesign._show_tab(self, tab, *, from_editor=False)`](ui/ui_design.py#L300) | Выбирает вкладку и запоминает, нужен ли возврат к редактору по Escape. |
 | [`MainWindowDesign._update_loading(self)`](ui/ui_design.py#L305) | Проверяет активную задачу и привязывает стеклянный экран к области модели или кода только при переходе. |
 | [`MainWindowDesign._focus_search(self)`](ui/ui_design.py#L323) | Направляет фокус в поиск активной вкладки, если его не перекрывает загрузка. |
-| [`MainWindowDesign._save_from_keyboard(self)`](ui/ui_design.py#L339) | Вызывает сохранение формы, 3D или исходного XML в зависимости от активного режима. |
+| [`MainWindowDesign._save_from_keyboard(self)`](ui/ui_design.py#L339) | Вызывает сохранение данных вкладки «Редактор», 3D или исходного XML в зависимости от активного режима. |
 | [`MainWindowDesign.overlay_clicked(self, event)`](ui/ui_design.py#L349) | Закрывает панель информации при клике на затемнение. Возвращает окно в обычный режим после нажатия вне панели справки. |
 | [`MainWindowDesign.on_tab_changed(self, index)`](ui/ui_design.py#L354) | Готовит данные только для открытой вкладки. При переходе к модели или коду управляет запуском подготовки и показом стеклянной панели. |
 | [`MainWindowDesign._update_guide_tooltip(self)`](ui/ui_design.py#L376) | Меняет подсказку кнопки информации в зависимости от видимости панели. |
@@ -663,7 +678,7 @@
 | [`MainWindowDesign._apply_qt_language(self)`](ui/ui_design.py#L423) | Переводит надписи самого Qt, например в окне выбора папки. |
 | [`MainWindowDesign._translate_widgets(self)`](ui/ui_design.py#L432) | Обновляет текст интерфейса при смене языка. Передаёт словарь вкладкам, обновляет кнопки и подсказки с действующими сочетаниями клавиш. |
 | [`MainWindowDesign._translate_guide(self, texts)`](ui/ui_design.py#L500) | Собирает справку из переводов, актуальных горячих клавиш и описаний возможностей. |
-| [`MainWindowDesign._update_folder_label(self, folder_path)`](ui/ui_design.py#L520) | Показывает открытую папку или сообщает, что папка не открыта. |
+| [`MainWindowDesign._update_folder_label(self, folder_path)`](ui/ui_design.py#L520) | Синхронизирует состояние папки на главной странице и в редакторе. Учитывает ширину каждой подписи, сокращает середину пути и показывает его целиком в подсказке. |
 | [`MainWindowDesign._show_vehicle_count(self, total_count, hidden_count)`](ui/ui_design.py#L541) | Показывает число транспортов с учётом состояния списка. |
 | [`MainWindowDesign._set_save_enabled(self, selected)`](ui/ui_design.py#L550) | Управляет доступностью сохранения и подсказкой причины блокировки. |
 | [`MainWindowDesign._set_object_summary(self, label, number, total)`](ui/ui_design.py#L562) | Форматирует текущий номер и общее число компонентов на языке приложения. |
@@ -691,74 +706,76 @@
 
 Описывает поддерживаемые формы в локальных координатах. BLOCK_MESHES сопоставляет точное имя из XML с одной общей сеткой.
 
-#### [`class Material(Enum)`](rendering/block_geometry.py#L16)
+#### [`class Material(Enum)`](rendering/block_geometry.py#L17)
 
 Собственный цвет поверхности в общем виде и при редактировании. Палитра задаёт материалы шины, протектора, канавок, диска, оси, ступицы и болтов. Значение каждого элемента перечисления хранит цвет RGB.
 
-#### [`class BlockMesh`](rendering/block_geometry.py#L44)
+#### [`class BlockMesh`](rendering/block_geometry.py#L48)
 
 Вершины относительно vp в единицах сетки. У граней наружный обход. Поля — `vertices`, `faces`, `convex`, `grid_size`, `use_grid_bounds`, `sort_center`, `layer_axis`, `reverse_faces`, `preview`, `texture_corners`.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`BlockMesh.from_polygons(cls, polygons, *, convex=True, grid_size=(1, 1, 1), use_grid_bounds=False, sort_center=None)`](rendering/block_geometry.py#L59) | `@classmethod` Грань задаётся осью цвета (0/1/2), материалом, стеклом GLASS или ободом OUTER_RIM. Обход против часовой стрелки снаружи. Общие вершины нумеруются автоматически. |
-| [`BlockMesh.from_layers(cls, layers, *, axis, grid_size, sort_center)`](rendering/block_geometry.py#L82) | `@classmethod` Слои по возрастанию координаты. Внутри слоя порядок отрисовки постоянный. |
-| [`BlockMesh.bounds(self, matrix, *, grid=True)`](rendering/block_geometry.py#L94) | Возвращает габариты после применения r относительно vp. С grid=False использует реальные вершины для тени без пустой части ячейки. |
+| [`BlockMesh.from_polygons(cls, polygons, *, convex=True, grid_size=(1, 1, 1), use_grid_bounds=False, sort_center=None)`](rendering/block_geometry.py#L63) | `@classmethod` Грань задаётся осью цвета (0/1/2), материалом, стеклом GLASS или ободом OUTER_RIM. Обход против часовой стрелки снаружи. Общие вершины нумеруются автоматически. |
+| [`BlockMesh.from_layers(cls, layers, *, axis, grid_size, sort_center)`](rendering/block_geometry.py#L86) | `@classmethod` Слои по возрастанию координаты. Внутри слоя порядок отрисовки постоянный. |
+| [`BlockMesh.bounds(self, matrix, *, grid=True)`](rendering/block_geometry.py#L98) | Возвращает габариты после применения r относительно vp. С grid=False использует реальные вершины для тени без пустой части ячейки. |
 
 #### Функции модуля block_geometry.py
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`cube(*, painted=False)`](rendering/block_geometry.py#L108) | Создаёт шесть ориентированных наружу граней единичного куба. Для знака отмечает сторону +Y и фиксирует порядок вершин для рисунка. |
-| [`wedge(length)`](rendering/block_geometry.py#L125) | Скос шириной и высотой в один блок. vp — центр высокой крайней ячейки. |
-| [`wedge.section(i)`](rendering/block_geometry.py#L130) | Вычисляет четыре угла поперечного сечения скоса в заданной ячейке по длине и высоте. |
+| [`cube(*, painted=False)`](rendering/block_geometry.py#L112) | Создаёт шесть ориентированных наружу граней единичного куба. Для знака отмечает сторону +Y и фиксирует порядок вершин для рисунка. |
+| [`weight_block()`](rendering/block_geometry.py#L129) | Формирует шесть граней куба с ромбовидными метками по центру. Для каждой метки делит окружающую поверхность на четыре части без наложения. При движении камеры вдали можно использовать простой куб. |
+| [`straight_door_panel()`](rendering/block_geometry.py#L148) | Строит ступенчатый профиль в плоскости YZ и вытягивает его вдоль X на одну ячейку. Разделяет окрашиваемый корпус и тёмный уплотнитель, оставляя вырез пустым. |
+| [`wedge(length)`](rendering/block_geometry.py#L165) | Скос шириной и высотой в один блок. vp — центр высокой крайней ячейки. |
+| [`wedge.section(i)`](rendering/block_geometry.py#L170) | Вычисляет четыре угла поперечного сечения скоса в заданной ячейке по длине и высоте. |
 
 #### Функции модуля block_geometry.py
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`pyramid(length)`](rendering/block_geometry.py#L151) | Строит угловой блок с треугольным торцом в ячейке vp, общими вершинами смежных граней и остриём в направлении −Z. |
-| [`pyramid.section(i)`](rendering/block_geometry.py#L156) | Возвращает углы поперечного сечения. Катеты увеличиваются линейно, на острие все три точки совпадают. |
-| [`inverse_pyramid(length)`](rendering/block_geometry.py#L172) | Строит блок длиной в целое число ячеек с одним срезанным углом и двумя торцами. На каждую ячейку приходится пять боковых граней. |
-| [`inverse_pyramid.section(i)`](rendering/block_geometry.py#L177) | Задаёт контур сечения от треугольника на конце −Z до квадрата у vp. На краях совпадающие вершины объединяются. |
-| [`window_frame(width=1, height=1, *, depth=0.24, rim=0.08)`](rendering/block_geometry.py#L196) | Формирует раму от −0,50 до −0,26 по локальной X и двустороннее стекло между кромками. Поворот и масштаб применяются относительно центра ячейки. |
-| [`window_frame.ring(x, inset)`](rendering/block_geometry.py#L201) | Возвращает прямоугольное кольцо рамы на заданном уровне X с отступом внутрь проёма. |
+| [`pyramid(length)`](rendering/block_geometry.py#L191) | Строит угловой блок с треугольным торцом в ячейке vp, общими вершинами смежных граней и остриём в направлении −Z. |
+| [`pyramid.section(i)`](rendering/block_geometry.py#L196) | Возвращает углы поперечного сечения. Катеты увеличиваются линейно, на острие все три точки совпадают. |
+| [`inverse_pyramid(length)`](rendering/block_geometry.py#L212) | Строит блок длиной в целое число ячеек с одним срезанным углом и двумя торцами. На каждую ячейку приходится пять боковых граней. |
+| [`inverse_pyramid.section(i)`](rendering/block_geometry.py#L217) | Задаёт контур сечения от треугольника на конце −Z до квадрата у vp. На краях совпадающие вершины объединяются. |
+| [`window_frame(width=1, height=1, *, depth=0.24, rim=0.08)`](rendering/block_geometry.py#L236) | Формирует раму от −0,50 до −0,26 по локальной X и двустороннее стекло между кромками. Поворот и масштаб применяются относительно центра ячейки. |
+| [`window_frame.ring(x, inset)`](rendering/block_geometry.py#L241) | Возвращает прямоугольное кольцо рамы на заданном уровне X с отступом внутрь проёма. |
 
 #### Функции модуля block_geometry.py
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`_wheel_scale(size)`](rendering/block_geometry.py#L224) | Возвращает множитель радиуса по пяти контрольным размерам шины. При wheel_size=2 он равен 1,375. |
-| [`_join_rings(layer, a, b, material)`](rendering/block_geometry.py#L229) | Соединяет соответствующие стороны сечений четырёхугольниками в заданном слое материала. |
-| [`_strut(parts, start, end, radius, material=Material.ARM, *, thickness=None, sides=8)`](rendering/block_geometry.py#L235) | Создаёт перекладину между точками. По направлению оси строит поперечное сечение и соединяет два замкнутых торца. Используется в подвеске и сиденьях. |
-| [`pipe(name)`](rendering/block_geometry.py#L257) | Строит замкнутую сетку прямой либо угловой трубы или тройника, включая фаску изгиба, торцы и утолщённые муфты. |
-| [`pipe.ring(point, radius=0.207)`](rendering/block_geometry.py#L267) | Переносит восьмиугольное сечение в плоскость стыка. У тройника добавляет две вершины для точного примыкания ветви. |
-| [`pipe.outlet(axis, sign)`](rendering/block_geometry.py#L270) | Создаёт муфту, оранжевую кромку и тёмный торец на расстоянии половины ячейки от центра. Возвращает кольцо для стыка с корпусом. |
-| [`pipe.outlet.end(distance, radius)`](rendering/block_geometry.py#L271) | Ориентирует сечение перпендикулярно локальной X или Y и сдвигает его к нужному концу трубы. |
-| [`_seat_box(parts, material, base, size, *, bevel=0, lean=0)`](rendering/block_geometry.py#L303) | Добавляет панель, подушку или элемент рамы. Поддерживает наклон по Z и срезанные кромки заданной ширины. |
-| [`_seat_box.section(h, inset)`](rendering/block_geometry.py#L308) | Определяет прямоугольный или восьмиугольный контур на высоте h со смещением и отступом для фаски. |
-| [`_seat_body(parts, racing, preview)`](rendering/block_geometry.py#L328) | Собирает опору, наклонную спинку, подголовник и ремни. В гоночном варианте добавляет боковины и удлиняет основание. |
-| [`_joystick(parts, preview)`](rendering/block_geometry.py#L362) | Строит шарнир и изогнутую стойку с тёмной рукояткой перед компактным сиденьем. |
-| [`_steering_wheel(parts, preview)`](rendering/block_geometry.py#L377) | Собирает рулевую колонку, наклонный вал, ступицу, обод и три спицы гоночного сиденья. |
-| [`_steering_wheel.point(x, y, h=0)`](rendering/block_geometry.py#L383) | Переводит точку в плоскости руля и отступ вдоль его оси в локальную систему сиденья. |
-| [`seat(*, racing=False)`](rendering/block_geometry.py#L399) | Возвращает основную и облегчённую сетки сиденья с управлением по +Z. Выбирает вид по флагу racing. |
-| [`seat.assemble(preview)`](rendering/block_geometry.py#L401) | Соединяет каркас с органами управления и задаёт габариты и центр сортировки. Для дальних планов исключает мелкие элементы. |
-| [`_suspension(preview)`](rendering/block_geometry.py#L416) | Собирает открытую опору, рычаги, крепёж и амортизатор. В полной сетке навивает пружину вокруг стойки. Для дальней камеры оставляет упрощённую форму. |
-| [`_suspension.axis(t)`](rendering/block_geometry.py#L451) | Вычисляет точку на оси амортизатора по доле расстояния от верхней опоры к нижней. |
-| [`wheel_3x3(*, mirrored=False, size=1.0, suspension=False, inverted=False, flip_x=False)`](rendering/block_geometry.py#L479) | Собирает полную и упрощённую сетки колеса. Меняет размер шины с диском вокруг ступицы. Учитывает все три локальных отражения, корректирует обход и центр сортировки. |
-| [`wheel_3x3.ring(y, radius, count=16, cx=0, cz=0)`](rendering/block_geometry.py#L485) | Строит окружность шины, ступицы или болта с нужным числом сегментов и смещением центра. |
-| [`wheel_3x3.band(a, b, material, layer=wheel)`](rendering/block_geometry.py#L490) | Связывает соседние кольца четырёхугольниками и добавляет их в выбранный слой материала. |
-| [`wheel_3x3.square(y, r)`](rendering/block_geometry.py#L494) | Вычисляет четыре угла квадратного сечения крепления на заданной высоте. |
-| [`wheel_3x3.point(y, t)`](rendering/block_geometry.py#L535) | Находит промежуточную точку поверхности для построения рисунка канавок протектора. |
-| [`wheel_3x3.assemble(body, preview=False)`](rendering/block_geometry.py#L548) | Масштабирует шину относительно ступицы, стыкует с полуосью, добавляет опору или подвеску и отражает слои по Y и Z. Сохраняет ось пружины для отрисовки. |
+| [`_wheel_scale(size)`](rendering/block_geometry.py#L264) | Возвращает множитель радиуса по пяти контрольным размерам шины. При wheel_size=2 он равен 1,375. |
+| [`_join_rings(layer, a, b, material)`](rendering/block_geometry.py#L269) | Соединяет соответствующие стороны сечений четырёхугольниками в заданном слое материала. |
+| [`_strut(parts, start, end, radius, material=Material.ARM, *, thickness=None, sides=8)`](rendering/block_geometry.py#L275) | Создаёт перекладину между точками. По направлению оси строит поперечное сечение и соединяет два замкнутых торца. Используется в подвеске и сиденьях. |
+| [`pipe(name)`](rendering/block_geometry.py#L297) | Строит замкнутую сетку прямой либо угловой трубы или тройника, включая фаску изгиба, торцы и утолщённые муфты. |
+| [`pipe.ring(point, radius=0.207)`](rendering/block_geometry.py#L307) | Переносит восьмиугольное сечение в плоскость стыка. У тройника добавляет две вершины для точного примыкания ветви. |
+| [`pipe.outlet(axis, sign)`](rendering/block_geometry.py#L310) | Создаёт муфту, оранжевую кромку и тёмный торец на расстоянии половины ячейки от центра. Возвращает кольцо для стыка с корпусом. |
+| [`pipe.outlet.end(distance, radius)`](rendering/block_geometry.py#L311) | Ориентирует сечение перпендикулярно локальной X или Y и сдвигает его к нужному концу трубы. |
+| [`_seat_box(parts, material, base, size, *, bevel=0, lean=0)`](rendering/block_geometry.py#L343) | Добавляет панель, подушку или элемент рамы. Поддерживает наклон по Z и срезанные кромки заданной ширины. |
+| [`_seat_box.section(h, inset)`](rendering/block_geometry.py#L348) | Определяет прямоугольный или восьмиугольный контур на высоте h со смещением и отступом для фаски. |
+| [`_seat_body(parts, racing, preview)`](rendering/block_geometry.py#L368) | Собирает опору, наклонную спинку, подголовник и ремни. В гоночном варианте добавляет боковины и удлиняет основание. |
+| [`_joystick(parts, preview)`](rendering/block_geometry.py#L402) | Строит шарнир и изогнутую стойку с тёмной рукояткой перед компактным сиденьем. |
+| [`_steering_wheel(parts, preview)`](rendering/block_geometry.py#L417) | Собирает рулевую колонку, наклонный вал, ступицу, обод и три спицы гоночного сиденья. |
+| [`_steering_wheel.point(x, y, h=0)`](rendering/block_geometry.py#L423) | Переводит точку в плоскости руля и отступ вдоль его оси в локальную систему сиденья. |
+| [`seat(*, racing=False)`](rendering/block_geometry.py#L439) | Возвращает основную и облегчённую сетки сиденья с управлением по +Z. Выбирает вид по флагу racing. |
+| [`seat.assemble(preview)`](rendering/block_geometry.py#L441) | Соединяет каркас с органами управления и задаёт габариты и центр сортировки. Для дальних планов исключает мелкие элементы. |
+| [`_suspension(preview)`](rendering/block_geometry.py#L456) | Собирает открытую опору, рычаги, крепёж и амортизатор. В полной сетке навивает пружину вокруг стойки. Для дальней камеры оставляет упрощённую форму. |
+| [`_suspension.axis(t)`](rendering/block_geometry.py#L491) | Вычисляет точку на оси амортизатора по доле расстояния от верхней опоры к нижней. |
+| [`wheel_3x3(*, mirrored=False, size=1.0, suspension=False, inverted=False, flip_x=False)`](rendering/block_geometry.py#L519) | Собирает полную и упрощённую сетки колеса. Меняет размер шины с диском вокруг ступицы. Учитывает все три локальных отражения, корректирует обход и центр сортировки. |
+| [`wheel_3x3.ring(y, radius, count=16, cx=0, cz=0)`](rendering/block_geometry.py#L525) | Строит окружность шины, ступицы или болта с нужным числом сегментов и смещением центра. |
+| [`wheel_3x3.band(a, b, material, layer=wheel)`](rendering/block_geometry.py#L530) | Связывает соседние кольца четырёхугольниками и добавляет их в выбранный слой материала. |
+| [`wheel_3x3.square(y, r)`](rendering/block_geometry.py#L534) | Вычисляет четыре угла квадратного сечения крепления на заданной высоте. |
+| [`wheel_3x3.point(y, t)`](rendering/block_geometry.py#L575) | Находит промежуточную точку поверхности для построения рисунка канавок протектора. |
+| [`wheel_3x3.assemble(body, preview=False)`](rendering/block_geometry.py#L588) | Масштабирует шину относительно ступицы, стыкует с полуосью, добавляет опору или подвеску и отражает слои по Y и Z. Сохраняет ось пружины для отрисовки. |
 
 #### Функции модуля block_geometry.py
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`default_rotation(name)`](rendering/block_geometry.py#L602) | Ориентация без r. У малого скоса высокая стенка смотрит по +X. |
-| [`_mirrored_mesh(mesh, mask)`](rendering/block_geometry.py#L618) | Отражает вершины, центр сортировки и упрощённую сетку до применения r. При нечётном числе отражений меняет обход граней. |
-| [`block_mesh(name, flags=None, wheel_size=None)`](rendering/block_geometry.py#L632) | Выбирает сетку по имени, флагам t и размеру колеса. Для отсутствующего или некорректного размера берёт штатное колесо. Для неизвестного блока возвращает None. |
+| [`default_rotation(name)`](rendering/block_geometry.py#L644) | Ориентация без r. У малого скоса высокая стенка смотрит по +X. |
+| [`_mirrored_mesh(mesh, mask)`](rendering/block_geometry.py#L661) | Отражает вершины, центр сортировки и упрощённую сетку до применения r. При нечётном числе отражений меняет обход граней. |
+| [`block_mesh(name, flags=None, wheel_size=None)`](rendering/block_geometry.py#L675) | Выбирает сетку по имени, флагам t и размеру колеса. Для отсутствующего или некорректного размера берёт штатное колесо. Для неизвестного блока возвращает None. |
 
 <a id="rendering-cube-view-py"></a>
 
@@ -796,34 +813,35 @@
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
 | [`_load_accelerator()`](rendering/depth_buffer.py#L22) | Загружает платформенную библиотеку, описывает аргументы ctypes и проверяет дополнительные функции пакетной проекции. При недоступности возвращает None. |
+| [`count_visible_ids(image, blocks)`](rendering/depth_buffer.py#L49) | Проверяет формат карты RGBA8888 и передаёт пиксели в C. При отсутствии функции считает номера в Python. Номер 0 обозначает фон. |
 
-#### [`class SceneInstances`](rendering/depth_buffer.py#L46)
+#### [`class SceneInstances`](rendering/depth_buffer.py#L67)
 
 Неизменяемая часть сцены. Номер экземпляра равен строке объекта в 3D. На каждый экземпляр хранит позицию, центр сортировки и индекс пары сетки и матрицы.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`SceneInstances.__init__(self, blocks)`](rendering/depth_buffer.py#L49) | Группирует одинаковые сетки с одинаковыми матрицами, сохраняя координаты и центры сортировки в непрерывном массиве. |
-| [`SceneInstances.project(self, size, projection, shapes, selected=None)`](rendering/depth_buffer.py#L60) | Проецирует экземпляры нативно или на Python, отбрасывает невидимые и сортирует оставшиеся по глубине центра. |
+| [`SceneInstances.__init__(self, blocks)`](rendering/depth_buffer.py#L70) | Группирует одинаковые сетки с одинаковыми матрицами, сохраняя координаты и центры сортировки в непрерывном массиве. |
+| [`SceneInstances.project(self, size, projection, shapes, selected=None)`](rendering/depth_buffer.py#L81) | Проецирует экземпляры нативно или на Python, отбрасывает невидимые и сортирует оставшиеся по глубине центра. |
 
 #### Функции модуля depth_buffer.py
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`_vertices(poly)`](rendering/depth_buffer.py#L89) | Разворачиваем вырожденные грани до ширины отображаемой линии или точки. |
-| [`_software(w, h, shapes, instances, depth, ids, flags, colors=None)`](rendering/depth_buffer.py#L106) | По горизонтальным сечениям граней находит ближайшие поверхности. Пишет номера компонентов в карте выбора или цвет материалов в изображении отдельной сетки. |
-| [`draw_materials(painter, faces, scale=1.0, paint=None)`](rendering/depth_buffer.py#L150) | Рассчитывает ближайший материал в пределах видимой части одной детали с учётом масштаба, плотности пикселей и цвета bc. Накладывает изображение на кадр. |
+| [`_vertices(poly)`](rendering/depth_buffer.py#L110) | Разворачиваем вырожденные грани до ширины отображаемой линии или точки. |
+| [`_software(w, h, shapes, instances, depth, ids, flags, colors=None)`](rendering/depth_buffer.py#L127) | По горизонтальным сечениям граней находит ближайшие поверхности. Пишет номера компонентов в карте выбора или цвет материалов в изображении отдельной сетки. |
+| [`draw_materials(painter, faces, scale=1.0, paint=None)`](rendering/depth_buffer.py#L171) | Рассчитывает ближайший материал в пределах видимой части одной детали с учётом масштаба, плотности пикселей и цвета bc. Накладывает изображение на кадр. |
 
-#### [`class DepthBuffer`](rendering/depth_buffer.py#L196)
+#### [`class DepthBuffer`](rendering/depth_buffer.py#L217)
 
 Координаты каждой формы храним один раз, для экземпляров достаточно смещения. Совмещает непрозрачные и стеклянные поверхности через общую глубину. Отдельные идентификаторы нужны для выбора окна.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`DepthBuffer.__init__(self, width, height, blocks, projected, camera, variants, records)`](rendering/depth_buffer.py#L199) | Упаковывает общие полигоны, выполняет проходы непрозрачных граней и стекла, считает видимые компоненты. |
-| [`DepthBuffer.__init__.render(starts)`](rendering/depth_buffer.py#L221) | Подготавливает смещения экземпляров и запускает один проход растеризации с общим буфером глубины. Возвращает ID и флаги. |
-| [`DepthBuffer.pick(self, point)`](rendering/depth_buffer.py#L252) | Декодирует номер в заданном пикселе. Приоритет у ближайшего видимого стекла, затем проверяется непрозрачная карта. |
-| [`DepthBuffer.region(self, index, x, y, margin, *, glass=False)`](rendering/depth_buffer.py#L262) | Строим маску лишь у пересечений, стекла и выбранной детали. |
+| [`DepthBuffer.__init__(self, width, height, blocks, projected, camera, variants, records)`](rendering/depth_buffer.py#L220) | Упаковывает общие полигоны, выполняет проходы непрозрачных граней и стекла. Сохраняет карты выбора и флаги видимости. |
+| [`DepthBuffer.__init__.render(starts)`](rendering/depth_buffer.py#L242) | Подготавливает смещения экземпляров и запускает один проход растеризации с общим буфером глубины. Возвращает ID и флаги. |
+| [`DepthBuffer.pick(self, point)`](rendering/depth_buffer.py#L271) | Декодирует номер в заданном пикселе. Приоритет у ближайшего видимого стекла, затем проверяется непрозрачная карта. |
+| [`DepthBuffer.region(self, index, x, y, margin, *, glass=False)`](rendering/depth_buffer.py#L281) | Строим маску лишь у пересечений, стекла и выбранной детали. |
 
 <a id="rendering-depth-buffer-c"></a>
 
@@ -842,6 +860,7 @@
 | [`static void raster_impl(int w, int h, const double *shapes, const double *instances, int count, double *depth, uint32_t *ids, uint8_t *flags, const uint32_t *colors)`](rendering/depth_buffer.c#L62) | Интерполирует глубину по строкам выпуклых граней. Записывает ближайший цвет или идентификатор с флагами покрытия и отсечения. |
 | [`EXPORT void raster(int w, int h, const double *shapes, const double *instances, int count, double *depth, uint32_t *ids, uint8_t *flags)`](rendering/depth_buffer.c#L115) | Для каждого выпуклого полигона находит пересечения с горизонтальными строками и интерполирует глубину в центрах пикселей. Изменяет depth, ids и flags на месте. Сравнение допускает 1e-7, код объекта равен 0xff000001 + индекс. Биты 1, 2 и 4 обозначают покрытие, отсечение и итоговую видимость. |
 | [`EXPORT void raster_colors(int w, int h, const double *shape, const uint32_t *colors, double *depth, uint32_t *pixels)`](rendering/depth_buffer.c#L122) | Рисует одну сетку с собственной таблицей цветов в прозрачном буфере для Qt. |
+| [`EXPORT int count_visible_ids(const uint8_t *rgba, size_t pixels, uint32_t blocks)`](rendering/depth_buffer.c#L129) | Читает номера из трёх байтов RGB, пропускает фон и отмечает каждый видимый блок один раз. При ошибке выделения памяти возвращает −1. |
 
 <a id="rendering-projection-py"></a>
 
@@ -885,34 +904,34 @@
 
 Преобразует XML в данные для рендера, сохраняя отдельную связь индексов с исходными узлами для записи.
 
-#### [`class Component`](rendering/scene.py#L18)
+#### [`class Component`](rendering/scene.py#L19)
 
 Снимок компонента. Здесь нет ссылок на изменяемое дерево редактора. Поле depth_position задаёт центр фокуса, который может отличаться от позиции vp. Поля — `name`, `body`, `position`, `matrix`, `color`, `depth_position`, `mesh`, `rim_color`, `sign_image`.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`Component.key(self)`](rendering/scene.py#L32) | `@property` Возвращает тело, координаты и имя для восстановления выбора после перезагрузки. |
+| [`Component.key(self)`](rendering/scene.py#L33) | `@property` Возвращает тело, координаты и имя для восстановления выбора после перезагрузки. |
 
 #### Функции модуля scene.py
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`_numbers(values, count)`](rendering/scene.py#L36) | Проверяет количество чисел, конечность и ограничение модуля до 1e9. Для недопустимого набора возвращает None. |
-| [`_component_object(component)`](rendering/scene.py#L46) | Возвращает дочерний o или сам компонент, когда данные хранятся непосредственно в нём. |
-| [`iter_vehicle_components(root)`](rendering/scene.py#L51) | Берём только компоненты транспорта, не записи логики с теми же тегами. |
+| [`_numbers(values, count)`](rendering/scene.py#L37) | Проверяет количество чисел, конечность и ограничение модуля до 1e9. Для недопустимого набора возвращает None. |
+| [`_component_object(component)`](rendering/scene.py#L47) | Возвращает дочерний o или сам компонент, когда данные хранятся непосредственно в нём. |
+| [`iter_vehicle_components(root)`](rendering/scene.py#L52) | Берём только компоненты транспорта, не записи логики с теми же тегами. |
 
-#### [`class Scene`](rendering/scene.py#L62)
+#### [`class Scene`](rendering/scene.py#L63)
 
 Снимок сцены с компонентами, индексами XML, группами CPU, охватывающим объёмом и необязательными данными Vulkan. Поля — `blocks`, `names`, `rows`, `components`, `instances`, `center`, `extent`, `gpu`, `sign_bytes`.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`_xml_color(raw, default)`](rendering/scene.py#L74) | Приводит шестнадцатеричный цвет к RGB, учитывает старый формат с альфа-каналом и резервный цвет. |
-| [`_legacy_sign_grid(obj)`](rendering/scene.py#L80) | Читает RGB из элементов cc0 – cc80 старых XML в порядке номеров. При неполном или некорректном наборе возвращает None. |
-| [`_sign_image(raw)`](rendering/scene.py#L96) | Преобразует 81 цвет gc в непрозрачное изображение RGBA8. Читает белый x, пустую чёрную ячейку, сокращённые и полные шестнадцатеричные коды. |
-| [`_display_matrix(matrix)`](rendering/scene.py#L120) | Для общего вида заменяет матрицу с размахом свыше 200 по любой оси на единичную, сохраняя оригинал компонента. Ограничение общего вида не распространяется на работу ползунков и изоляцию. |
-| [`_gpu_scene(blocks)`](rendering/scene.py#L125) | Подготавливает массивы GpuScene по запросу. При исключении пишет причину в журнал и позволяет выполнить отрисовку на CPU. |
-| [`_prepare_scene(root, gpu=False)`](rendering/scene.py#L134) | Преобразования и габариты вычисляются один раз для каждой версии XML. Возвращает Scene, отделяет логические теги от реальных деталей и при необходимости собирает экземпляры GPU. |
+| [`_xml_color(raw, default)`](rendering/scene.py#L75) | Приводит шестнадцатеричный цвет к RGB, учитывает старый формат с альфа-каналом и резервный цвет. |
+| [`_legacy_sign_grid(obj)`](rendering/scene.py#L81) | Читает RGB из элементов cc0 – cc80 старых XML в порядке номеров. При неполном или некорректном наборе возвращает None. |
+| [`_sign_image(raw)`](rendering/scene.py#L97) | Преобразует 81 цвет gc в непрозрачное изображение RGBA8. Читает белый x, пустую чёрную ячейку, сокращённые и полные шестнадцатеричные коды. |
+| [`_display_matrix(matrix)`](rendering/scene.py#L121) | Для общего вида заменяет матрицу с размахом свыше 200 по любой оси на единичную, сохраняя оригинал компонента. Ограничение общего вида не распространяется на работу ползунков и изоляцию. |
+| [`_gpu_scene(blocks)`](rendering/scene.py#L126) | Подготавливает массивы GpuScene по запросу. При исключении пишет причину в журнал и позволяет выполнить отрисовку на CPU. |
+| [`_prepare_scene(root, gpu=False)`](rendering/scene.py#L135) | Собирает компоненты, матрицы, габариты и рисунки знаков для одной версии XML. Выбирает базовый цвет блока по bc или типу детали. При необходимости готовит данные Vulkan. |
 
 <a id="rendering-vehicle-view-py"></a>
 
@@ -931,44 +950,45 @@
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
 | [`VehicleView.__init__(self, parent)`](rendering/vehicle_view.py#L41) | Создаёт состояние камеры и сцены, таймеры движения, качества и FPS, готовит пустые кеши CPU и GPU. |
-| [`VehicleView.use_vulkan(self)`](rendering/vehicle_view.py#L80) | Проверяет режим графики, платформу Qt и наличие предыдущего отказа Vulkan. |
-| [`VehicleView.release_gpu(self)`](rendering/vehicle_view.py#L84) | Уничтожает ресурсы графики, закрывает невидимый виджет и сбрасывает ссылки на GPU-сцену. |
-| [`VehicleView.set_options(self, preferences)`](rendering/vehicle_view.py#L92) | Применяет выбор API, флаги FPS и диагностики. При смене режима очищает прежний кадр и разрешает повторную попытку Vulkan. |
-| [`VehicleView.configure(self, quality, sensitivity)`](rendering/vehicle_view.py#L103) | Применяет чувствительность мыши и качество. Смена качества сбрасывает таймер упрощения и кадр. |
-| [`VehicleView._camera_moved(self)`](rendering/vehicle_view.py#L111) | При автоматическом качестве временно упрощает крупную сцену и запрашивает новый кадр. |
-| [`VehicleView.hideEvent(self, event)`](rendering/vehicle_view.py#L116) | Прекращает навигацию при скрытии, сбрасывает перетаскивание и временное упрощение. |
-| [`VehicleView.reset_camera(self)`](rendering/vehicle_view.py#L123) | Возвращает азимут 56°, высоту 24°, масштаб 1 и центр модели. Останавливает движение и сбрасывает счётчик. |
-| [`VehicleView.press_control(self, action)`](rendering/vehicle_view.py#L134) | Обрабатывает фокус, сброс и начало непрерывного движения по назначенной команде. |
-| [`VehicleView.release_control(self, action)`](rendering/vehicle_view.py#L153) | Снимает команду при отпускании клавиши и проверяет необходимость продолжения таймера. |
-| [`VehicleView.stop_controls(self)`](rendering/vehicle_view.py#L158) | Очищает все удерживаемые команды и останавливает движение камеры. |
-| [`VehicleView._advance_camera(self)`](rendering/vehicle_view.py#L162) | Вычисляет шаг по времени, скорости WASD и ускорению, меняет масштаб и нормализованный сдвиг. |
-| [`VehicleView.clear_frame_cache(self)`](rendering/vehicle_view.py#L178) | Удаляет снимок, текущую карту глубины и изображение идентификаторов без изменения камеры. |
-| [`VehicleView.set_scene(self, scene)`](rendering/vehicle_view.py#L184) | Устанавливает блоки, группы, границы и массивы новой сцены, сбрасывает проекции и статистику. |
-| [`VehicleView.mousePressEvent(self, event)`](rendering/vehicle_view.py#L202) | Запоминает начальную точку жеста, захватывает фокус клавиатуры и меняет курсор. |
-| [`VehicleView.mouseMoveEvent(self, event)`](rendering/vehicle_view.py#L208) | Переводит движение мыши в поворот, свободный обзор или сдвиг в зависимости от кнопок и Alt. |
-| [`VehicleView.mouseReleaseEvent(self, event)`](rendering/vehicle_view.py#L234) | Отличает щелчок от перетаскивания и при выборе видимого блока отправляет сигнал picked. |
-| [`VehicleView._hit_test(self, pos)`](rendering/vehicle_view.py#L243) | Проверяет карту Vulkan либо CPU и дополнительно ищет мелкие фигуры, не покрывшие центр пикселя. |
-| [`VehicleView.mouseDoubleClickEvent(self, event)`](rendering/vehicle_view.py#L265) | Завершает жест и возвращает исходный вид камеры. |
-| [`VehicleView._scene_center(self)`](rendering/vehicle_view.py#L269) | Вычисляет центр области с резервом под стрелку для общей сцены и полной высотой в изоляции. |
-| [`VehicleView.wheelEvent(self, event)`](rendering/vehicle_view.py#L273) | Меняет масштаб вокруг курсора в пределах от 0,1 до 32 с компенсацией сдвига. |
-| [`VehicleView._shape(matrix, basis, camera, mesh=None)`](rendering/vehicle_view.py#L285) | `@staticmethod` Вычисляет грани, глубины и яркость стандартного куба либо передаёт специальную форму общему проектору. |
-| [`VehicleView._view_bounds(self)`](rendering/vehicle_view.py#L318) | Возвращает центр и размеры всей сцены либо точные границы изолированного объекта. |
-| [`VehicleView._projection(self)`](rendering/vehicle_view.py#L328) | Подбирает масштаб по доступной области, формирует базис, начало координат, направление камеры и стрелку. |
-| [`VehicleView._model_center(self, basis)`](rendering/vehicle_view.py#L347) | Согласует центр вида с панорамированием и выбранной точкой вращения. |
-| [`VehicleView._zone_extent(self, dimensions=None)`](rendering/vehicle_view.py#L354) | Строит кубическую зону с запасом 8 процентов относительно максимального габарита. |
-| [`VehicleView._draw_zone(self, painter, basis, camera)`](rendering/vehicle_view.py#L360) | Выводит пунктирные рёбра зоны с учётом расположения камеры. |
-| [`VehicleView._stationary_frame(self)`](rendering/vehicle_view.py#L378) | Сопоставляет состояние камеры, размер, масштаб экрана и выбор с ключом кадра. Создаёт QPixmap при несовпадении. В режиме Vulkan или изоляции номер выбранного компонента также входит в ключ. |
-| [`VehicleView.paintEvent(self, event)`](rendering/vehicle_view.py#L394) | Выбирает прямой быстрый проход или кеш, добавляет выделение, стрелку, компас и статистику. |
-| [`VehicleView._fallback(self)`](rendering/vehicle_view.py#L430) | Регистрирует сбой Vulkan, освобождает ресурсы и переключает текущий просмотр на CPU. |
-| [`VehicleView.cache_bytes(self)`](rendering/vehicle_view.py#L436) | Размер хранимого кадра, карт выбора и копий буферов в памяти приложения. |
-| [`VehicleView._idle_fps(self)`](rendering/vehicle_view.py#L449) | Сбрасывает расчёт FPS после секунды без новых кадров, сохраняя неподвижное изображение. |
-| [`VehicleView._draw_stats(self, painter, started, fresh)`](rendering/vehicle_view.py#L455) | Показывает FPS и диагностику с длительностью кадра, числом видимых компонентов, фактическим режимом GPU или CPU и оценкой размера кеша. |
-| [`VehicleView._draw_model(self, painter, projection, *, moving)`](rendering/vehicle_view.py#L497) | Рисует зону и транспорт. Выбирает Vulkan или проекцию CPU, применяет маски перекрытий и завершает проход стекла. |
-| [`VehicleView._floor_arrow(directions, extent)`](rendering/vehicle_view.py#L625) | `@staticmethod` Плоская стрелка направления транспорта (+Z) под общей моделью. |
-| [`VehicleView._draw_forward(self, painter, arrow)`](rendering/vehicle_view.py#L644) | Выводит готовый контур стрелки на фиксированной плоскости под транспортом. |
-| [`VehicleView._paint_block(self, painter, block, faces, colors)`](rendering/vehicle_view.py#L652) | Выбирает отрисовку материалов по глубине, стекла, рисунка gc или обычной грани. Закрашивает оставшиеся стороны знака базовым цветом. |
-| [`VehicleView._draw_selection(self, painter)`](rendering/vehicle_view.py#L678) | Наносит выделение на видимую часть выбранного объекта с отсечением закрытых участков. |
-| [`VehicleView._draw_compass(self, painter, basis, unit)`](rendering/vehicle_view.py#L708) | Показывает ориентацию X, Y и Z в нижнем углу по тому же базису, что и у модели. |
+| [`VehicleView.use_vulkan(self, renderer=None)`](rendering/vehicle_view.py#L79) | Проверяет текущий или выбранный в настройках способ отрисовки, платформу Qt и наличие предыдущего отказа Vulkan. При смене способа разрешает повторную попытку. |
+| [`VehicleView.release_gpu(self)`](rendering/vehicle_view.py#L86) | Уничтожает ресурсы графики, закрывает невидимый виджет и сбрасывает ссылки на GPU-сцену. |
+| [`VehicleView.set_options(self, preferences)`](rendering/vehicle_view.py#L94) | Применяет выбор API, флаги FPS и диагностики. При смене режима очищает прежний кадр и разрешает повторную попытку Vulkan. |
+| [`VehicleView.configure(self, quality, sensitivity)`](rendering/vehicle_view.py#L104) | Обновляет чувствительность камеры. При смене качества сбрасывает таймер движения, историю FPS и последний кадр. |
+| [`VehicleView._camera_moved(self)`](rendering/vehicle_view.py#L114) | В общем виде перезапускает таймер остановки при любом качестве и запрашивает обновление виджета. |
+| [`VehicleView._simplified(self, moving)`](rendering/vehicle_view.py#L120) | Только на CPU упрощает общий вид в режиме «Производительность» и при движении крупных моделей в автоматическом режиме. |
+| [`VehicleView.hideEvent(self, event)`](rendering/vehicle_view.py#L127) | Прекращает навигацию при скрытии, сбрасывает перетаскивание и временное упрощение. |
+| [`VehicleView.reset_camera(self)`](rendering/vehicle_view.py#L134) | Возвращает азимут 56°, высоту 24°, масштаб 1 и центр модели. Останавливает движение и сбрасывает счётчик. |
+| [`VehicleView.press_control(self, action)`](rendering/vehicle_view.py#L145) | Обрабатывает фокус, сброс и начало непрерывного движения по назначенной команде. |
+| [`VehicleView.release_control(self, action)`](rendering/vehicle_view.py#L164) | Снимает команду при отпускании клавиши и проверяет необходимость продолжения таймера. |
+| [`VehicleView.stop_controls(self)`](rendering/vehicle_view.py#L169) | Очищает все удерживаемые команды и останавливает движение камеры. |
+| [`VehicleView._advance_camera(self)`](rendering/vehicle_view.py#L173) | Вычисляет шаг по времени, скорости WASD и ускорению, меняет масштаб и нормализованный сдвиг. |
+| [`VehicleView.clear_frame_cache(self)`](rendering/vehicle_view.py#L189) | Удаляет снимок, текущую карту глубины и изображение идентификаторов без изменения камеры. |
+| [`VehicleView.set_scene(self, scene)`](rendering/vehicle_view.py#L195) | Устанавливает блоки, группы, границы и массивы новой сцены, сбрасывает проекции и статистику. |
+| [`VehicleView.mousePressEvent(self, event)`](rendering/vehicle_view.py#L212) | Запоминает начальную точку жеста, захватывает фокус клавиатуры и меняет курсор. |
+| [`VehicleView.mouseMoveEvent(self, event)`](rendering/vehicle_view.py#L218) | Переводит движение мыши в поворот, свободный обзор или сдвиг в зависимости от кнопок и Alt. |
+| [`VehicleView.mouseReleaseEvent(self, event)`](rendering/vehicle_view.py#L244) | Отличает щелчок от перетаскивания и при выборе видимого блока отправляет сигнал picked. |
+| [`VehicleView._hit_test(self, pos)`](rendering/vehicle_view.py#L253) | Проверяет карту Vulkan либо CPU и дополнительно ищет мелкие фигуры, не покрывшие центр пикселя. |
+| [`VehicleView.mouseDoubleClickEvent(self, event)`](rendering/vehicle_view.py#L275) | Завершает жест и возвращает исходный вид камеры. |
+| [`VehicleView._scene_center(self)`](rendering/vehicle_view.py#L279) | Вычисляет центр области с резервом под стрелку для общей сцены и полной высотой в изоляции. |
+| [`VehicleView.wheelEvent(self, event)`](rendering/vehicle_view.py#L283) | Меняет масштаб вокруг курсора в пределах от 0,1 до 32 с компенсацией сдвига. |
+| [`VehicleView._shape(matrix, basis, camera, mesh=None)`](rendering/vehicle_view.py#L295) | `@staticmethod` Вычисляет грани, глубины и яркость стандартного куба либо передаёт специальную форму общему проектору. |
+| [`VehicleView._view_bounds(self)`](rendering/vehicle_view.py#L328) | Возвращает центр и размеры всей сцены либо точные границы изолированного объекта. |
+| [`VehicleView._projection(self)`](rendering/vehicle_view.py#L338) | Подбирает масштаб по доступной области, формирует базис, начало координат, направление камеры и стрелку. |
+| [`VehicleView._model_center(self, basis)`](rendering/vehicle_view.py#L357) | Согласует центр вида с панорамированием и выбранной точкой вращения. |
+| [`VehicleView._zone_extent(self, dimensions=None)`](rendering/vehicle_view.py#L364) | Строит кубическую зону с запасом 8 процентов относительно максимального габарита. |
+| [`VehicleView._draw_zone(self, painter, basis, camera)`](rendering/vehicle_view.py#L370) | Выводит пунктирные рёбра зоны с учётом расположения камеры. |
+| [`VehicleView._stationary_frame(self)`](rendering/vehicle_view.py#L388) | Сопоставляет состояние камеры, размер, масштаб экрана и выбор с ключом кадра. Создаёт QPixmap при несовпадении. В режиме Vulkan или изоляции номер выбранного компонента также входит в ключ. |
+| [`VehicleView.paintEvent(self, event)`](rendering/vehicle_view.py#L404) | При движении рисует сцену напрямую. После остановки использует кеш. Добавляет выделение, стрелку, компас и статистику. |
+| [`VehicleView._fallback(self)`](rendering/vehicle_view.py#L440) | Регистрирует сбой Vulkan, освобождает ресурсы и переключает текущий просмотр на CPU. |
+| [`VehicleView.cache_bytes(self)`](rendering/vehicle_view.py#L446) | Размер хранимого кадра, карт выбора и копий буферов в памяти приложения. |
+| [`VehicleView._idle_fps(self)`](rendering/vehicle_view.py#L459) | Сбрасывает расчёт FPS после секунды без новых кадров, сохраняя неподвижное изображение. |
+| [`VehicleView._draw_stats(self, painter, started, fresh)`](rendering/vehicle_view.py#L465) | Выводит FPS и, по отдельному флажку, время кадра, способ отрисовки и объём кеша. Для панели не требуется считывать карту выбора. |
+| [`VehicleView._draw_model(self, painter, projection, *, moving)`](rendering/vehicle_view.py#L499) | Рисует зону и транспорт. Выбирает Vulkan или проекцию CPU, применяет маски перекрытий и завершает проход стекла. |
+| [`VehicleView._floor_arrow(directions, extent)`](rendering/vehicle_view.py#L628) | `@staticmethod` Плоская стрелка направления транспорта (+Z) под общей моделью. |
+| [`VehicleView._draw_forward(self, painter, arrow)`](rendering/vehicle_view.py#L647) | Выводит готовый контур стрелки на фиксированной плоскости под транспортом. |
+| [`VehicleView._paint_block(self, painter, block, faces, colors)`](rendering/vehicle_view.py#L655) | Выбирает отрисовку материалов по глубине, стекла, рисунка gc или обычной грани. Закрашивает оставшиеся стороны знака базовым цветом. |
+| [`VehicleView._draw_selection(self, painter)`](rendering/vehicle_view.py#L681) | Наносит выделение на видимую часть выбранного объекта с отсечением закрытых участков. |
+| [`VehicleView._draw_compass(self, painter, basis, unit)`](rendering/vehicle_view.py#L711) | Показывает ориентацию X, Y и Z в нижнем углу по тому же базису, что и у модели. |
 
 <a id="rendering-visualization-py"></a>
 
@@ -986,8 +1006,8 @@
 | [`VisualizationTab._setup_viewer(self)`](rendering/visualization.py#L75) | Создаёт VehicleView, список с фильтром имён и кнопки изоляции и редактирования. |
 | [`VisualizationTab.clear_file(self)`](rendering/visualization.py#L131) | Освобождает сцену и связи XML, сбрасывает выделение, поиск и режим редактирования. |
 | [`VisualizationTab.file_changed(self)`](rendering/visualization.py#L146) | Помечает данные устаревшими и при активной вкладке запрашивает перестроение. |
-| [`VisualizationTab.show_from_editor(self)`](rendering/visualization.py#L153) | При прямом переходе из формы возвращаемся к выбранному в ней объекту. |
-| [`VisualizationTab.refresh(self)`](rendering/visualization.py#L163) | Запускает фоновую подготовку только для изменённой версии либо синхронизирует выбор с формой. Подготавливает актуальное содержимое вкладки и учитывает уже запущенную фоновую операцию. |
+| [`VisualizationTab.show_from_editor(self)`](rendering/visualization.py#L153) | При прямом переходе со вкладки «Редактор» возвращаемся к выбранному в ней объекту. |
+| [`VisualizationTab.refresh(self)`](rendering/visualization.py#L163) | Запускает фоновую подготовку только для изменённой версии либо синхронизирует выбор со вкладкой «Редактор». Подготавливает актуальное содержимое вкладки и учитывает уже запущенную фоновую операцию. |
 | [`VisualizationTab._scene_failed(self, error)`](rendering/visualization.py#L180) | Очищает недоступную сцену, разрешает повторную загрузку и передаёт исключение главному окну. |
 | [`VisualizationTab._install_scene(self, scene)`](rendering/visualization.py#L185) | Принимает снимок, связывает список и узлы, восстанавливает выбор при перезагрузке либо сбрасывает камеру нового файла. |
 | [`VisualizationTab._toggle_editing(self)`](rendering/visualization.py#L217) | Открывает ползунки с владельцами матрицы и атрибутов или возвращается в просмотр после проверки черновика. |
@@ -1023,38 +1043,41 @@
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`_rgb(color)`](rendering/vulkan_view.py#L35) | Кеширует перевод строки цвета в три нормированных компонента GPU. |
-| [`_geometry(mesh, glass, vertices)`](rendering/vulkan_view.py#L39) | Разбивает видимые поверхности нужного прохода на треугольники. Сохраняет нормаль, материал и признаки обводки. Для лицевой стороны знака упаковывает UV и размер рисунка. |
-| [`_instance_shape(mesh, matrix)`](rendering/vulkan_view.py#L64) | Выбирает обычную сетку, точечный маркер или отрезок по рангу матрицы и вычисляет смещение начала. |
-| [`_sign_atlas(images)`](rendering/vulkan_view.py#L79) | Размещает каждый уникальный рисунок один раз на общей текстуре RGBA8. Возвращает её и координаты плиток для шейдера. При отсутствии знаков создаёт служебную текстуру 1 × 1. |
+| [`_rgb(color)`](rendering/vulkan_view.py#L37) | Кеширует перевод строки цвета в три нормированных компонента GPU. |
+| [`_geometry(mesh, glass, vertices)`](rendering/vulkan_view.py#L41) | Разбивает видимые поверхности нужного прохода на треугольники. Сохраняет нормаль, материал и признаки обводки. Для лицевой стороны знака упаковывает UV и размер рисунка. |
+| [`_instance_shape(mesh, matrix)`](rendering/vulkan_view.py#L66) | Выбирает обычную сетку, точечный маркер или отрезок по рангу матрицы и вычисляет смещение начала. |
+| [`_sign_atlas(images)`](rendering/vulkan_view.py#L81) | Размещает каждый уникальный рисунок один раз на общей текстуре RGBA8. Возвращает её и координаты плиток для шейдера. При отсутствии знаков создаёт служебную текстуру 1 × 1. |
 
-#### [`class GpuScene`](rendering/vulkan_view.py#L100)
+#### [`class GpuScene`](rendering/vulkan_view.py#L102)
 
 Одна сетка на тип блока, один набор атрибутов на экземпляр. Для каждого типа сетки хранит отдельные команды обычных граней и стекла, используя общие атрибуты экземпляров.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`GpuScene.__init__(self, blocks, display_matrix)`](rendering/vulkan_view.py#L103) | Группирует экземпляры по форме, собирает атлас знаков и хранит адрес каждой плитки в атрибутах экземпляра. Упаковывает геометрию и помещает проход стекла последним. |
+| [`GpuScene.__init__(self, blocks, display_matrix)`](rendering/vulkan_view.py#L105) | Группирует экземпляры по форме, собирает атлас знаков и хранит адрес каждой плитки в атрибутах экземпляра. Упаковывает геометрию и помещает проход стекла последним. |
 
-#### [`class VulkanView(QRhiWidget)`](rendering/vulkan_view.py#L135)
+#### [`class VulkanView(QRhiWidget)`](rendering/vulkan_view.py#L137)
 
 Qt владеет устройством. Один кадр возвращается в компоновщик QWidget. Читает готовые изображения без показа отдельного окна пользователю. При ошибке передаёт управление резервному просмотру.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`VulkanView.__init__(self)`](rendering/vulkan_view.py#L138) | Настраивает невидимый QRhiWidget с Vulkan, сигнал ошибок и начальные данные камеры. |
-| [`VulkanView._failed(self)`](rendering/vulkan_view.py#L152) | Помечает отказ графического устройства для передачи ошибки видимому просмотрщику. |
-| [`VulkanView._create(self, obj)`](rendering/vulkan_view.py#L155) | Создаёт ресурс QRhi и заносит его в список освобождения только после успешной инициализации. |
-| [`VulkanView.releaseResources(self)`](rendering/vulkan_view.py#L161) | Уничтожает созданные ресурсы в обратном порядке и сбрасывает карту выбора. |
-| [`VulkanView.initialize(self, cb)`](rendering/vulkan_view.py#L167) | Переинициализирует ресурсы для текущего устройства и сохраняет причину возможного отказа. |
-| [`VulkanView._build(self)`](rendering/vulkan_view.py#L174) | Проверяет API, создаёт буферы, описывает атрибуты, читает шейдеры и настраивает глубину и смешивание. |
-| [`VulkanView.render(self, cb)`](rendering/vulkan_view.py#L227) | Обновляет буферы, начинает проход и отправляет группы экземпляров устройству. Закрывает начатый проход даже при исключении. |
-| [`VulkanView._read(self)`](rendering/vulkan_view.py#L259) | Получает изображение кадрового буфера и проверяет, что оно пригодно к показу. |
-| [`VulkanView.draw(self, scene, view, projection, moving)`](rendering/vulkan_view.py#L265) | Согласует сцену, размер и камеру, удерживает устройство между кадрами и возвращает снимок для QPainter. |
-| [`VulkanView.id_image(self)`](rendering/vulkan_view.py#L289) | Временно переводит шейдер в режим записи ID, получает RGBA-карту и восстанавливает параметры камеры. |
-| [`VulkanView.pick(self, point)`](rendering/vulkan_view.py#L299) | Переводит логические координаты в пиксели карты и декодирует индекс из трёх цветовых каналов. |
-| [`VulkanView.count_visible(self)`](rendering/vulkan_view.py#L309) | Считает уникальные ненулевые идентификаторы, присутствующие в видимых пикселях. |
-| [`VulkanView.cache_bytes(self)`](rendering/vulkan_view.py#L314) | Суммирует размер копий буферов и текущей карты выбора, без служебной памяти драйвера. |
+| [`VulkanView.__init__(self)`](rendering/vulkan_view.py#L140) | Настраивает невидимый QRhiWidget с Vulkan, сигнал ошибок и начальные данные камеры. |
+| [`VulkanView._failed(self)`](rendering/vulkan_view.py#L157) | Помечает отказ графического устройства для передачи ошибки видимому просмотрщику. |
+| [`VulkanView._create(self, obj, *, multisample=False)`](rendering/vulkan_view.py#L160) | Регистрирует созданный ресурс в общем списке или в списке MSAA. Буферы сглаживания можно удалить отдельно от геометрии. |
+| [`VulkanView._release_msaa(self)`](rendering/vulkan_view.py#L167) | Освобождает конвейер, цель, описание прохода и буферы MSAA в обратном порядке. |
+| [`VulkanView.releaseResources(self)`](rendering/vulkan_view.py#L174) | Уничтожает созданные ресурсы в обратном порядке и сбрасывает карту выбора. |
+| [`VulkanView.initialize(self, cb)`](rendering/vulkan_view.py#L181) | Переинициализирует ресурсы для текущего устройства и сохраняет причину возможного отказа. |
+| [`VulkanView._build(self)`](rendering/vulkan_view.py#L188) | Создаёт буферы, привязки и основной конвейер Vulkan. Сохраняет шейдеры и описание вершин для конвейера MSAA. |
+| [`VulkanView._pipeline(self, target)`](rendering/vulkan_view.py#L231) | Создаёт конвейер с числом выборок выбранной цели. Настраивает шейдеры, тест глубины и смешивание цветов. |
+| [`VulkanView._prepare_msaa(self)`](rendering/vulkan_view.py#L247) | Проверяет поддерживаемые режимы 4× и 2×, создаёт буферы цвета и глубины с разрешением результата в текстуру виджета. При отказе сохраняет обычный Vulkan. |
+| [`VulkanView.render(self, cb)`](rendering/vulkan_view.py#L278) | Для цвета использует доступное аппаратное сглаживание, для карты выбора всегда берёт одну выборку на пиксель. Загружает данные и отправляет команды отрисовки. |
+| [`VulkanView._read(self)`](rendering/vulkan_view.py#L315) | Получает изображение кадрового буфера и проверяет, что оно пригодно к показу. |
+| [`VulkanView.draw(self, scene, view, projection)`](rendering/vulkan_view.py#L321) | Задаёт сцену, камеру и зависящую от масштаба ширину контуров. Возвращает кадр в высоком качестве независимо от настроек CPU. |
+| [`VulkanView.id_image(self)`](rendering/vulkan_view.py#L345) | Выполняет однократную выборку номеров блоков без смешивания на кромках. Возвращает карту RGBA8 и сохраняет её до смены кадра. |
+| [`VulkanView.pick(self, point)`](rendering/vulkan_view.py#L358) | Переводит логические координаты в пиксели карты и декодирует индекс из трёх цветовых каналов. |
+| [`VulkanView.count_visible(self)`](rendering/vulkan_view.py#L368) | Передаёт карту выбора и число экземпляров в count_visible_ids для подсчёта видимых блоков. |
+| [`VulkanView.cache_bytes(self)`](rendering/vulkan_view.py#L371) | Суммирует размер копий буферов и текущей карты выбора, без служебной памяти драйвера. |
 
 ## build_tools · выпуск для Windows
 
@@ -1087,10 +1110,11 @@ Qt владеет устройством. Один кадр возвращает
 |---|---|
 | [`check_shapes(scene, projection, seen)`](tests/audit_render.py#L23) | Для каждого нового сочетания геометрии и матрицы проверяет конечность экранных координат и глубин с двух сторон. Повторные сочетания пропускаются с помощью множества seen. |
 | [`surface_depth(view, index, pt, projection)`](tests/audit_render.py#L38) | Независимая интерполяция глубины в проверяемом пикселе. Проверяет покрытие точки треугольниками. Для пустого пикселя возвращает None. |
-| [`material_samples(projected, width, height)`](tests/audit_render.py#L63) | Независимо интерполирует глубину треугольников в пяти точках пикселя. Возвращает материал и цвет в точках вдали от стыков. |
-| [`check_materials(gpu)`](tests/audit_render.py#L98) | Сравнивает цвет материалов колёс, сидений и труб с ожидаемым при восьми сочетаниях отражений с четырёх ракурсов. |
-| [`check_signs(gpu)`](tests/audit_render.py#L143) | Сверяет цвет и выбор каждой из 81 ячейки двух рисунков при восьми отражениях на CPU и при наличии устройства на Vulkan. |
-| [`audit(folder, vulkan, extended=False)`](tests/audit_render.py#L186) | Сопоставляет карты видимости CPU и Vulkan в двух или восьми ракурсах и учитывает ошибки глубины и цвета. Выводит 20 самых частых типов без отдельной сетки и число файлов для каждого. |
+| [`material_samples(projected, width, height, sample_count=1)`](tests/audit_render.py#L63) | Вычисляет глубину в центре и четвертях пикселя, учитывает расположение выборок MSAA. Возвращает материал и цвет вдали от неоднозначных границ. |
+| [`check_materials(gpu)`](tests/audit_render.py#L108) | Сверяет цвета ближайших поверхностей колёс, труб, сидений, блоков-утяжелителей и прямых дверных панелей при восьми отражениях и четырёх ракурсах. |
+| [`check_signs(gpu)`](tests/audit_render.py#L155) | Сверяет цвет и выбор каждой из 81 ячейки двух рисунков при восьми отражениях на CPU и при наличии устройства на Vulkan. |
+| [`check_quality(gpu)`](tests/audit_render.py#L199) | Проверяет одинаковые кадры Vulkan и карты выбора для всех настроек CPU, сглаживание кромок и смену размера окна. |
+| [`audit(folder, vulkan, extended=False)`](tests/audit_render.py#L233) | Сопоставляет карты видимости CPU и Vulkan в двух или восьми ракурсах и учитывает ошибки глубины и цвета. Выводит 20 самых частых типов без отдельной сетки и число файлов для каждого. |
 
 <a id="tests-benchmark-render-py"></a>
 
@@ -1100,9 +1124,10 @@ Qt владеет устройством. Один кадр возвращает
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`measure(operation, count)`](tests/benchmark_render.py#L23) | Выполняет переданную операцию несколько раз и возвращает медиану длительностей в миллисекундах. |
-| [`benchmark(path, frames, vulkan)`](tests/benchmark_render.py#L32) | Открывает транспорт в тестовом окне, проверяет фактический API, измеряет два масштаба и освобождает временные данные. |
-| [`benchmark.paint(moving=True)`](tests/benchmark_render.py#L56) | Поворачивает камеру на 0,03 радиана и рисует модель в QPixmap с заданным уровнем детализации. |
+| [`measure(operation, count)`](tests/benchmark_render.py#L24) | Выполняет переданную операцию несколько раз и возвращает медиану длительностей в миллисекундах. |
+| [`compare_quality(view, frames, vulkan)`](tests/benchmark_render.py#L33) | Измеряет время вращения камеры с показателями и без них в трёх режимах CPU либо при фиксированном высоком качестве Vulkan. |
+| [`benchmark(path, frames, vulkan, compare=False)`](tests/benchmark_render.py#L55) | Открывает копию XML в тестовом окне, измеряет два масштаба или сравнивает качество при движении камеры. Освобождает временные данные. |
+| [`benchmark.paint(moving=True)`](tests/benchmark_render.py#L82) | Поворачивает камеру на 0,03 радиана и рисует модель в QPixmap с заданным уровнем детализации. |
 
 <a id="tests-common-py"></a>
 
@@ -1147,43 +1172,62 @@ Qt владеет устройством. Один кадр возвращает
 | [`WindowTestCase.set_hide_similar.run(dialog)`](tests/common.py#L213) | Устанавливает флажок скрытия похожих версий и нажимает применение фильтра. |
 | [`WindowTestCase.press(self, dialog, key)`](tests/common.py#L222) | Находит кнопку по локализованному тексту, нажимает её и ждёт завершения операции. |
 | [`WindowTestCase.rows(list_widget, only_shown=False)`](tests/common.py#L230) | `@staticmethod` Возвращает подписи элементов списка, при необходимости исключая скрытые строки. |
-| [`WindowTestCase.objects(self)`](tests/common.py#L234) | Снимает текущий список имён компонентов из формы. |
+| [`WindowTestCase.objects(self)`](tests/common.py#L234) | Снимает текущий список имён компонентов со вкладки «Редактор». |
 | [`WindowTestCase.matrix(self)`](tests/common.py#L237) | Возвращает тексты девяти полей матрицы в порядке интерфейса. |
 | [`WindowTestCase.notice(self)`](tests/common.py#L240) | Текст уведомления об успехе или None, если его нет. |
+
+<a id="tests-measure-coverage-py"></a>
+
+### [tests/measure_coverage.py](tests/measure_coverage.py)
+
+Измеряет покрытие Python и C за один запуск. Команда из корня проекта — `python tests/measure_coverage.py`.
+
+| Сигнатура и ссылка на определение | Назначение и поведение |
+|---|---|
+| [`toolchain()`](tests/measure_coverage.py#L17) | Ищет GCC в PATH и среди установленных комплектов Qt для Windows, подбирает соответствующий gcov. |
+| [`compile_native(gcc, env)`](tests/measure_coverage.py#L30) | Собирает отдельную библиотеку с флагом --coverage и подменой calloc через компоновщик. Направляет счётчики в каталог сборки. |
+| [`report_native(gcov, env)`](tests/measure_coverage.py#L49) | Запускает gcov и подсчитывает строки с ненулевым числом выполнений и действительно пройденные ветви. |
+| [`main()`](tests/measure_coverage.py#L69) | Создаёт временную конфигурацию, запускает общий набор тестов, объединяет данные процессов, сохраняет отчёты Python и C и передаёт код завершения тестов. |
+
+<a id="tests-native-alloc-c"></a>
+
+### [tests/native_alloc.c](tests/native_alloc.c)
+
+Имитирует нехватку памяти в тестовой библиотеке при измерении покрытия. В поставляемую библиотеку не входит.
+
+| Сигнатура и ссылка на определение | Назначение и поведение |
+|---|---|
+| [`void fail_next_allocation(void)`](tests/native_alloc.c#L11) | Включает однократный отказ следующего вызова calloc. |
+| [`void *__wrap_calloc(size_t count, size_t size)`](tests/native_alloc.c#L15) | При установленном флаге возвращает NULL и сбрасывает его, в остальных случаях вызывает исходный calloc. |
 
 <a id="tests-run-tests-py"></a>
 
 ### [tests/run_tests.py](tests/run_tests.py)
 
-Точка запуска unittest с выбором тестов по файлу или имени, индикатором выполнения и кодом возврата для автоматизации.
-
-#### [`class ProgressResult(unittest.TextTestResult)`](tests/run_tests.py#L12)
-
-Расширяет TestResult данными о времени, количестве оставшихся тестов и причинах сбоев.
+Запускает все тесты или выборку по файлу и имени. Параметр `-v` включает технические идентификаторы. При сбое или пустой выборке код завершения равен 1.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`ProgressResult.startTestRun(self)`](tests/run_tests.py#L13) | Инициализирует состояние отчёта и анимацию при работе в интерактивном терминале. |
-| [`ProgressResult.animate(self)`](tests/run_tests.py#L24) | Обновляет кадры индикатора до сигнала об окончании работы. |
-| [`ProgressResult.progress(self, frame)`](tests/run_tests.py#L33) | Форматирует текущую полосу выполнения и счётчик с учётом завершённых проверок. |
-| [`ProgressResult.startTest(self, test)`](tests/run_tests.py#L39) | Запоминает время начала и выводит идентификатор и описание текущего теста. |
-| [`ProgressResult.stopTest(self, test)`](tests/run_tests.py#L51) | Определяет исход проверки, показывает длительность, прогресс и причину возможного сбоя. |
-| [`ProgressResult.stopTestRun(self)`](tests/run_tests.py#L76) | Останавливает анимацию и выводит итоговые счётчики прогона. |
-
-#### [`class ProgressRunner(unittest.TextTestRunner)`](tests/run_tests.py#L85)
-
-Создаёт расширенный результат и передаёт ему число запланированных тестов.
-
-| Сигнатура и ссылка на определение | Назначение и поведение |
-|---|---|
-| [`ProgressRunner.run(self, test)`](tests/run_tests.py#L88) | Считает тесты в наборе и запускает стандартный цикл unittest. |
-| [`ProgressRunner._makeResult(self)`](tests/run_tests.py#L92) | Передаёт общее количество тестов в результат и отключает дублирующие обозначения стандартного вывода. |
-
-#### Функции модуля run_tests.py
-
-| Сигнатура и ссылка на определение | Назначение и поведение |
-|---|---|
-| [`run_file()`](tests/run_tests.py#L99) | Запускает отдельный файл проверок через unittest.main с единым оформлением отчёта. При запуске всего набора фильтры -p и -k обрабатываются в основном блоке run_tests.py. |
+| [`describe_error(err)`](tests/run_tests.py#L30) | Извлекает файл, строку и краткое объяснение ошибки. Для проверок условий добавляет исходное выражение, если оно доступно. |
+| [`class ProgressResult(unittest.TextTestResult)`](tests/run_tests.py#L56) | Собирает результаты тестов и их вариантов, отслеживает прогресс и время. |
+| [`ProgressResult.startTestRun(self)`](tests/run_tests.py#L57) | Обнуляет счётчики. Запускает анимацию только для интерактивного терминала. |
+| [`ProgressResult.animate(self)`](tests/run_tests.py#L74) | Показывает время текущей проверки и сколько тестов осталось выполнить. |
+| [`ProgressResult.progress(self)`](tests/run_tests.py#L86) | Формирует полосу прогресса и счётчики выполненных и оставшихся проверок. |
+| [`ProgressResult.startTest(self, test)`](tests/run_tests.py#L92) | Выводит раздел, номер и цель проверки. В подробном режиме добавляет идентификатор теста. |
+| [`ProgressResult._record(self, test, status, reason)`](tests/run_tests.py#L114) | Сохраняет статус и причину с параметрами варианта. Отдельно учитывает сбои подготовки и очистки группы. |
+| [`ProgressResult.addError(self, test, err)`](tests/run_tests.py#L125) | Регистрирует исключение и показывает его тип и причину. |
+| [`ProgressResult.addFailure(self, test, err)`](tests/run_tests.py#L129) | Сохраняет результат невыполненного условия и краткое объяснение расхождения. |
+| [`ProgressResult.addSubTest(self, test, subtest, err)`](tests/run_tests.py#L133) | Подсчитывает варианты и указывает, какой набор данных привёл к сбою или исключению. |
+| [`ProgressResult.addSkip(self, test, reason)`](tests/run_tests.py#L140) | Показывает причину пропуска и различает пропуск целого теста и одного варианта. |
+| [`ProgressResult.addExpectedFailure(self, test, err)`](tests/run_tests.py#L147) | Учитывает ожидаемый сбой отдельно от незапланированных ошибок. |
+| [`ProgressResult.addUnexpectedSuccess(self, test)`](tests/run_tests.py#L151) | Отмечает успешное выполнение теста, помеченного как ожидаемый сбой. |
+| [`ProgressResult.stopTest(self, test)`](tests/run_tests.py#L155) | Завершает отсчёт времени, выводит результат, замеры, причину и команду повтора при сбое. |
+| [`ProgressResult.stopTestRun(self)`](tests/run_tests.py#L184) | Останавливает поток анимации до вывода подробностей и итогов. |
+| [`ProgressResult.summary(self, elapsed)`](tests/run_tests.py#L190) | Суммирует результаты по тестам. При пустой выборке подсказывает, какие фильтры проверить. |
+| [`class ProgressRunner(unittest.TextTestRunner)`](tests/run_tests.py#L212) | Запускает набор unittest с русскоязычным отчётом и полными трассировками сбоев. |
+| [`ProgressRunner.__init__(self, stream=None, **options)`](tests/run_tests.py#L215) | По умолчанию направляет отчёт в стандартный вывод. Принимает другой поток для проверки самого отчёта. |
+| [`ProgressRunner.run(self, test)`](tests/run_tests.py#L218) | Определяет размер набора, передаёт параметры unittest, запускает проверки и возвращает объект результата. |
+| [`run_file()`](tests/run_tests.py#L242) | Запускает отдельный тестовый файл через unittest.main с общим оформлением отчёта. |
 
 <a id="tests-test-background-tasks-py"></a>
 
@@ -1232,50 +1276,86 @@ Qt владеет устройством. Один кадр возвращает
 
 Проверки лексического анализа, визуальной разметки, сохранения XML и согласованности оформления.
 
-#### [`class IndexTest(unittest.TestCase)`](tests/test_code_editor.py#L17)
+#### [`class IndexTest(unittest.TestCase)`](tests/test_code_editor.py#L18)
 
 Сопоставляет частичную переиндексацию с полным анализом после разных изменений XML.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`IndexTest.test_partial_rescan_matches_full_including_lexical_changes(self)`](tests/test_code_editor.py#L18) | Частичный и полный разбор XML. Контрольные условия — `assertEqual(updated, code_editor._color_index(text))`. |
-| [`IndexTest.test_partial_rescan_matches_full_including_lexical_changes.units(text)`](tests/test_code_editor.py#L23) | Считает длину фрагмента в кодовых единицах UTF-16 для позиций Qt. |
+| [`IndexTest.test_partial_rescan_matches_full_including_lexical_changes(self)`](tests/test_code_editor.py#L19) | Частичный и полный разбор XML. Контрольные условия — `assertEqual(updated, code_editor._color_index(text))`. |
+| [`IndexTest.test_partial_rescan_matches_full_including_lexical_changes.units(text)`](tests/test_code_editor.py#L24) | Считает длину фрагмента в кодовых единицах UTF-16 для позиций Qt. |
 
-#### [`class CodeTabTest(WindowTestCase)`](tests/test_code_editor.py#L37)
+#### [`class CodeTabTest(WindowTestCase)`](tests/test_code_editor.py#L38)
 
 Проверяет работу исходного кода в настоящем окне и синхронизацию с другими вкладками.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`CodeTabTest.setUp(self)`](tests/test_code_editor.py#L38) | Открывает окно и сохраняет ссылки на контроллер кода и текстовое поле. |
-| [`CodeTabTest.open_code(self, data=VEHICLE)`](tests/test_code_editor.py#L46) | Создаёт транспорт, переходит к XML, ждёт готовности текста и возвращает путь. |
-| [`CodeTabTest.replace(self, before, after)`](tests/test_code_editor.py#L53) | Находит исходный фрагмент с начала документа и заменяет выделение заданным текстом. |
-| [`CodeTabTest.test_object_wrap_preserves_undo_and_column(self)`](tests/test_code_editor.py#L58) | Переносы по объектам и размер шрифта сохраняют исходник и историю. Контрольные условия — `assertEqual(self.editor.document().firstBlock().layout().lineCount(), 1)`, `assertEqual(path.read_bytes(), source)`. |
-| [`CodeTabTest.test_visual_column_tracks_caret_after_wrap_and_wide_text(self)`](tests/test_code_editor.py#L75) | Сравнивает номер столбца с фактическим положением курсора при табуляции, широких символах, переносах и разном кегле. |
-| [`CodeTabTest.test_shortcuts_save_and_keep_original_format(self)`](tests/test_code_editor.py#L97) | Поиск и сохранение сочетаниями клавиш. Контрольные условия — `assertEqual(self.code.filename.text(), path.name)`, `assertIn('r="7,0', self.editor.toPlainText())`. |
-| [`CodeTabTest.color_at(self, token)`](tests/test_code_editor.py#L136) | Извлекает цвет форматирования в интересующей позиции для проверки подсветки. |
-| [`CodeTabTest.test_indexed_highlight_handles_utf16_line_breaks_and_undo(self)`](tests/test_code_editor.py#L146) | Подсветка UTF-16, переносов и отмены. Контрольные условия — `assertEqual(self.color_at('r="ignore'), '#97a3af')`, `assertLess(span.start + span.length, line.length())`. |
-| [`CodeTabTest.test_combined_edits_scan_only_local_tags_and_reuse_cached_ranges(self)`](tests/test_code_editor.py#L173) | Разбор только изменённых тегов. Контрольные условия — `assertTrue(ed._format_cache)`, `assertLess(len(scan.call_args.args[0]), 80)`. |
-| [`CodeTabTest.test_small_xml_wraps_without_changing_source_lines(self)`](tests/test_code_editor.py#L211) | Перенос без изменения исходника. Контрольные условия — `assertEqual(ed.lineWrapMode(), QPlainTextEdit.WidgetWidth)`, `assertLessEqual(layout.lineAt(i).naturalTextWidth(), ed.viewport().width())`. |
-| [`CodeTabTest.test_indexed_highlight_tracks_wrapped_line_and_vertical_scroll(self)`](tests/test_code_editor.py#L236) | Подсветка при прокрутке. Контрольные условия — `assertEqual(self.color_at('title'), '#ffd193')`, `assertFalse(self.code.modified)`. |
-| [`CodeTabTest.test_xml_highlight_ignores_comments_and_quoted_text(self)`](tests/test_code_editor.py#L257) | Исключение комментариев и кавычек. Контрольные условия — `assertEqual(self.color_at('custom_prop'), '#ffd193')`, `assertIsNone(self.color_at('42'))`. |
-| [`CodeTabTest.test_invalid_xml_keeps_the_file_and_the_draft(self)`](tests/test_code_editor.py#L267) | Ошибка XML без потери черновика. Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE)`, `assertIn('</vehicle>', self.editor.toPlainText())`. |
-| [`CodeTabTest.test_clear_cache_preserves_draft_and_history(self)`](tests/test_code_editor.py#L287) | История при очистке кеша. Контрольные условия — `assertEqual(self.code.source, VEHICLE)`, `assertEqual(path.read_bytes(), VEHICLE)`. |
-| [`CodeTabTest.test_external_change_during_edit_and_live_reload(self)`](tests/test_code_editor.py#L304) | Внешняя правка и перезагрузка. Контрольные условия — `assertEqual(self.messages, [self.texts['external_change']])`, `assertIn('door', self.objects())`. |
-| [`CodeTabTest.test_draft_survives_navigation_and_cancelling_file_change(self)`](tests/test_code_editor.py#L333) | Черновик при навигации. Контрольные условия — `assertIs(self.w.mainTabs.currentWidget(), self.w.editTab)`, `assertEqual(path.read_bytes(), VEHICLE)`. |
-| [`CodeTabTest.test_pending_field_edits_and_no_file(self)`](tests/test_code_editor.py#L359) | Правки формы и отсутствие файла. Контрольные условия — `assertTrue(self.editor.isReadOnly())`, `assertFalse(self.editor.toPlainText())`. |
-| [`CodeTabTest.test_write_failure_and_restore(self)`](tests/test_code_editor.py#L380) | Сбой записи и восстановление. Контрольные условия — `assertIn(self.texts['reason_no_access'], self.messages[-1])`, `assertFalse(self.code.modified)`. |
-| [`CodeTabTest.test_declared_encoding_and_language_switch(self)`](tests/test_code_editor.py#L403) | Кодировка и смена языка. Контрольные условия — `assertEqual(path.read_bytes(), source.replace('Кузов', 'Кабина').encode('cp1251'))`, `assertTrue(self.code.modified)`. |
+| [`CodeTabTest.setUp(self)`](tests/test_code_editor.py#L39) | Открывает окно и сохраняет ссылки на контроллер кода и текстовое поле. |
+| [`CodeTabTest.open_code(self, data=VEHICLE)`](tests/test_code_editor.py#L47) | Создаёт транспорт, переходит к XML, ждёт готовности текста и возвращает путь. |
+| [`CodeTabTest.replace(self, before, after)`](tests/test_code_editor.py#L54) | Находит исходный фрагмент с начала документа и заменяет выделение заданным текстом. |
+| [`CodeTabTest.test_object_wrap_preserves_undo_and_column(self)`](tests/test_code_editor.py#L59) | Переключает отступы и размер шрифта, проверяет отмену правки и сохранность исходного файла. |
+| [`CodeTabTest.test_compact_xml_indents_tags_without_touching_source(self)`](tests/test_code_editor.py#L76) | Проверяет положение парных тегов, значений с эмодзи, комментариев и CDATA. Сверяет байты файла после правки координаты. |
+| [`CodeTabTest.test_multiline_indents_follow_edits_and_undo(self)`](tests/test_code_editor.py#L101) | Проверяет готовые пробелы, изменение глубины вложенности и восстановление отступов при отмене правки. |
+| [`CodeTabTest.test_xml_layout_survives_scrollbar_and_highlight(self)`](tests/test_code_editor.py#L122) | Проверяет доступность последнего тега при появлении полосы прокрутки и применении подсветки. |
+| [`CodeTabTest.test_scrolling_keeps_indents_between_highlight_pages(self)`](tests/test_code_editor.py#L136) | Сверяет отступы соседних строк и пределы прокрутки при смене видимой области большого XML. |
+| [`CodeTabTest.test_visual_column_tracks_caret_after_wrap_and_wide_text(self)`](tests/test_code_editor.py#L154) | Сравнивает номер столбца с фактическим положением курсора при табуляции, широких символах, переносах и разном кегле. |
+| [`CodeTabTest.test_shortcuts_save_and_keep_original_format(self)`](tests/test_code_editor.py#L174) | Поиск и сохранение сочетаниями клавиш. Контрольные условия — `assertEqual(self.code.filename.text(), path.name)`, `assertIn('r="7,0', self.editor.toPlainText())`. |
+| [`CodeTabTest.color_at(self, token)`](tests/test_code_editor.py#L213) | Извлекает цвет форматирования в интересующей позиции для проверки подсветки. |
+| [`CodeTabTest.test_indexed_highlight_handles_utf16_line_breaks_and_undo(self)`](tests/test_code_editor.py#L223) | Подсветка UTF-16, переносов и отмены. Контрольные условия — `assertEqual(self.color_at('r="ignore'), '#97a3af')`, `assertLess(span.start + span.length, line.length())`. |
+| [`CodeTabTest.test_combined_edits_scan_only_local_tags_and_reuse_cached_ranges(self)`](tests/test_code_editor.py#L250) | Разбор только изменённых тегов. Контрольные условия — `assertTrue(ed._format_cache)`, `assertLess(len(scan.call_args.args[0]), 80)`. |
+| [`CodeTabTest.test_small_xml_wraps_without_changing_source_lines(self)`](tests/test_code_editor.py#L288) | Проверяет перенос длинного атрибута с отступом, экранный столбец и точечную правку XML с сохранением CRLF. |
+| [`CodeTabTest.test_indexed_highlight_tracks_wrapped_line_and_vertical_scroll(self)`](tests/test_code_editor.py#L315) | Подсветка при прокрутке. Контрольные условия — `assertEqual(self.color_at('title'), '#ffd193')`, `assertFalse(self.code.modified)`. |
+| [`CodeTabTest.test_xml_highlight_ignores_comments_and_quoted_text(self)`](tests/test_code_editor.py#L336) | Исключение комментариев и кавычек. Контрольные условия — `assertEqual(self.color_at('custom_prop'), '#ffd193')`, `assertIsNone(self.color_at('42'))`. |
+| [`CodeTabTest.test_invalid_xml_keeps_the_file_and_the_draft(self)`](tests/test_code_editor.py#L346) | Ошибка XML без потери черновика. Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE)`, `assertIn('</vehicle>', self.editor.toPlainText())`. |
+| [`CodeTabTest.test_check_draft_marks_wrong_tag_without_moving_caret(self)`](tests/test_code_editor.py#L367) | Проверяет подсказку и подсветку с BOM и эмодзи, сохранение по сочетанию клавиш и исправление XML с комментариями и CDATA. |
+| [`CodeTabTest.test_unclosed_xml_rejected_before_save_confirmation(self)`](tests/test_code_editor.py#L400) | Проверяет защиту оригинала и копий при обрыве разметки, лишнем корне, незакрытых тегах, комментариях и кавычках. |
+| [`CodeTabTest.test_undo_cancels_pending_xml_check(self)`](tests/test_code_editor.py#L423) | Убеждается, что отменённая правка не вызывает запоздалой подсветки ошибки. |
+| [`CodeTabTest.test_clear_cache_preserves_draft_and_history(self)`](tests/test_code_editor.py#L436) | История при очистке кеша. Контрольные условия — `assertEqual(self.code.source, VEHICLE)`, `assertEqual(path.read_bytes(), VEHICLE)`. |
+| [`CodeTabTest.test_external_change_during_edit_and_live_reload(self)`](tests/test_code_editor.py#L453) | Внешняя правка и перезагрузка. Контрольные условия — `assertEqual(self.messages, [self.texts['external_change']])`, `assertIn('door', self.objects())`. |
+| [`CodeTabTest.test_draft_survives_navigation_and_cancelling_file_change(self)`](tests/test_code_editor.py#L482) | Черновик при навигации. Контрольные условия — `assertIs(self.w.mainTabs.currentWidget(), self.w.editTab)`, `assertEqual(path.read_bytes(), VEHICLE)`. |
+| [`CodeTabTest.test_pending_field_edits_and_no_file(self)`](tests/test_code_editor.py#L508) | Правки на вкладке «Редактор» и отсутствие файла. Контрольные условия — `assertTrue(self.editor.isReadOnly())`, `assertFalse(self.editor.toPlainText())`. |
+| [`CodeTabTest.test_write_failure_and_restore(self)`](tests/test_code_editor.py#L529) | Сбой записи и восстановление. Контрольные условия — `assertIn(self.texts['reason_no_access'], self.messages[-1])`, `assertFalse(self.code.modified)`. |
+| [`CodeTabTest.test_declared_encoding_and_language_switch(self)`](tests/test_code_editor.py#L552) | Кодировка и смена языка. Контрольные условия — `assertEqual(path.read_bytes(), source.replace('Кузов', 'Кабина').encode('cp1251'))`, `assertTrue(self.code.modified)`. |
 
-#### [`class ControlStyleTest(WindowTestCase)`](tests/test_code_editor.py#L421)
+#### [`class ControlStyleTest(WindowTestCase)`](tests/test_code_editor.py#L570)
 
 Сравнивает оформление активных и отключённых элементов и поведение шаговых кнопок матрицы.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`ControlStyleTest.test_arrow_steps_and_bounds(self)`](tests/test_code_editor.py#L422) | Шаг и пределы ползунков. Контрольные условия — `assertFalse(w.visualization.file_mode)`, `assertTrue(minus.isEnabled() and plus.isEnabled())`. |
-| [`ControlStyleTest.test_disabled_palette_and_black_version(self)`](tests/test_code_editor.py#L450) | Цвета неактивных кнопок и версии. Контрольные условия — `assertEqual(w.versionLabel.palette().color(QPalette.WindowText).name(), '#000000')`, `assertEqual(button.palette().color(QPalette.Disabled, role), w.btnSaveMatrix.palette().color(QPalette.Disabled, role))`. |
-| [`ControlStyleTest.test_notification_arrives_from_above_and_restarts(self)`](tests/test_code_editor.py#L470) | Анимация уведомлений. Контрольные условия — `assertGreater(toast.y(), start)`, `assertFalse(toast.backdrop.isNull())`. |
+| [`ControlStyleTest.test_arrow_steps_and_bounds(self)`](tests/test_code_editor.py#L571) | Шаг и пределы ползунков. Контрольные условия — `assertFalse(w.visualization.file_mode)`, `assertTrue(minus.isEnabled() and plus.isEnabled())`. |
+| [`ControlStyleTest.test_disabled_palette_and_black_version(self)`](tests/test_code_editor.py#L599) | Цвета неактивных кнопок и версии. Контрольные условия — `assertEqual(w.versionLabel.palette().color(QPalette.WindowText).name(), '#000000')`, `assertEqual(button.palette().color(QPalette.Disabled, role), w.btnSaveMatrix.palette().color(QPalette.Disabled, role))`. |
+| [`ControlStyleTest.test_notification_arrives_from_above_and_restarts(self)`](tests/test_code_editor.py#L619) | Анимация уведомлений. Контрольные условия — `assertGreater(toast.y(), start)`, `assertFalse(toast.backdrop.isNull())`. |
+
+<a id="tests-test-console-py"></a>
+
+### [tests/test_console.py](tests/test_console.py)
+
+Проверяет статусы, подробности ошибок, пропуски и сводку консольного отчёта.
+
+| Сигнатура и ссылка на определение | Назначение и поведение |
+|---|---|
+| [`class ConsoleTest(unittest.TestCase)`](tests/test_console.py#L9) | Проверяет текст и счётчики отчёта на изолированных наборах unittest. |
+| [`ConsoleTest.report(self, case, verbose=False)`](tests/test_console.py#L10) | Запускает временный набор в памяти и возвращает результат и текст без вывода пробных ошибок в терминал. |
+| [`ConsoleTest.test_progress(self)`](tests/test_console.py#L16) | Отчёт показывает цель, число вариантов, измерение и остаток без анимации в файле. |
+| [`class ConsoleTest.test_progress.Sample(unittest.TestCase)`](tests/test_console.py#L18) | Локальный набор для проверки сценария test_progress. |
+| [`ConsoleTest.test_progress.Sample.test_example(self)`](tests/test_console.py#L19) | Выполняет два успешных варианта и передаёт замер времени. |
+| [`ConsoleTest.test_failed_variants(self)`](tests/test_console.py#L37) | Для каждого сбоя видны параметры и строка кода, для теста дана команда повтора. |
+| [`class ConsoleTest.test_failed_variants.Sample(unittest.TestCase)`](tests/test_console.py#L39) | Локальный набор для проверки сценария test_failed_variants. |
+| [`ConsoleTest.test_failed_variants.Sample.test_example(self)`](tests/test_console.py#L40) | Создаёт две ошибки сравнения в одном тесте. |
+| [`ConsoleTest.test_error_and_skip(self)`](tests/test_console.py#L53) | Исключение и пропуск получают разные статусы с указанием причин. |
+| [`class ConsoleTest.test_error_and_skip.Sample(unittest.TestCase)`](tests/test_console.py#L55) | Локальный набор для проверки сценария test_error_and_skip. |
+| [`ConsoleTest.test_error_and_skip.Sample.test_error(self)`](tests/test_console.py#L56) | Имитирует ошибку входных данных. |
+| [`ConsoleTest.test_error_and_skip.Sample.test_skipped(self)`](tests/test_console.py#L60) | Имитирует пропуск с указанной причиной. |
+| [`ConsoleTest.test_partial_skip(self)`](tests/test_console.py#L69) | Пропуск одного варианта не скрывает результат выполненной части теста. |
+| [`class ConsoleTest.test_partial_skip.Sample(unittest.TestCase)`](tests/test_console.py#L71) | Локальный набор для проверки сценария test_partial_skip. |
+| [`ConsoleTest.test_partial_skip.Sample.test_example(self)`](tests/test_console.py#L72) | Пропускает только второй из двух вариантов. |
+| [`ConsoleTest.test_fixture_error(self)`](tests/test_console.py#L85) | Сбой подготовки группы виден в итогах, даже когда тесты не начались. |
+| [`class ConsoleTest.test_fixture_error.Sample(unittest.TestCase)`](tests/test_console.py#L87) | Локальный набор для проверки сценария test_fixture_error. |
+| [`ConsoleTest.test_fixture_error.Sample.setUpClass(cls)`](tests/test_console.py#L89) | Имитирует сбой до запуска первого теста. |
+| [`ConsoleTest.test_fixture_error.Sample.test_example(self)`](tests/test_console.py#L92) | Защищает от запуска теста после ошибки подготовки. |
+| [`ConsoleTest.test_empty(self)`](tests/test_console.py#L101) | При пустой выборке отчёт предлагает проверить фильтры запуска. |
 
 <a id="tests-test-functions-py"></a>
 
@@ -1394,6 +1474,27 @@ Qt владеет устройством. Один кадр возвращает
 | [`LocalesTest.test_qt_has_translations(self)`](tests/test_locales.py#L39) | Из них берутся надписи окна выбора папки. Контрольные условия — `assertTrue(os.path.exists(os.path.join(folder, f'qtbase_{code}.qm')))`. |
 | [`LocalesTest.test_installer_languages(self)`](tests/test_locales.py#L46) | Сравнивает языки в installer.iss с TEXTS. Для каждого языка проверяет приветствие и подписи двух независимых ярлыков. |
 
+<a id="tests-test-native-depth-py"></a>
+
+### [tests/test_native_depth.py](tests/test_native_depth.py)
+
+Проверяет все пять экспортов буфера глубины через ctypes, включая совпадение результатов с расчётом на Python.
+
+| Сигнатура и ссылка на определение | Назначение и поведение |
+|---|---|
+| [`doubles(*values)`](tests/test_native_depth.py#L12) | Создаёт непрерывный массив double из переданных значений для вызова нативного кода. |
+| [`polygons(*faces)`](tests/test_native_depth.py#L16) | Записывает количество граней, число вершин каждой грани и их координаты в формате raster_impl. |
+| [`class NativeDepthTest`](tests/test_native_depth.py#L25) | Вызывает функции нативной библиотеки напрямую и проверяет результат на малых сценах с известной глубиной. |
+| [`NativeDepthTest.setUpClass(cls)`](tests/test_native_depth.py#L27) | Загружает библиотеку приложения либо отдельную сборку для измерения. Сообщает о пропуске на платформе без нативной библиотеки. |
+| [`NativeDepthTest.test_projection(self)`](tests/test_native_depth.py#L39) | Проекция отсекает блоки за границами, учитывает запас и сортирует по центру детали. |
+| [`NativeDepthTest.test_pack(self)`](tests/test_native_depth.py#L63) | Упаковка пропускает отключённую геометрию и сохраняет порядок и смещения остальных блоков. |
+| [`NativeDepthTest.raster(self, width, height, shapes, instances, blocks)`](tests/test_native_depth.py#L72) | Сравнивает номера, флаги и глубины пикселей с расчётом _software и возвращает карту номеров и флаги. |
+| [`NativeDepthTest.test_intersections(self)`](tests/test_native_depth.py#L86) | У пересекающихся граней видны обе половины независимо от порядка отрисовки. |
+| [`NativeDepthTest.test_clipping(self)`](tests/test_native_depth.py#L98) | Обрезка граней сохраняет фон и различает скрытый блок, видимый блок и блок за экраном. |
+| [`NativeDepthTest.test_coplanar(self)`](tests/test_native_depth.py#L107) | При почти равной глубине действует допуск, задняя грань того же блока не скрывает его. |
+| [`NativeDepthTest.test_face_colors(self)`](tests/test_native_depth.py#L117) | В каждом пикселе сохраняются цвет и глубина ближайшей грани, включая прозрачность. |
+| [`NativeDepthTest.test_visible_ids(self)`](tests/test_native_depth.py#L128) | Подсчёт 24-битных номеров исключает фон, повторы и номера вне диапазона. |
+
 <a id="tests-test-render-controls-py"></a>
 
 ### [tests/test_render_controls.py](tests/test_render_controls.py)
@@ -1411,30 +1512,37 @@ Qt владеет устройством. Один кадр возвращает
 | [`RenderControlsTest.test_wedge_default_across_vehicles(self)`](tests/test_render_controls.py#L42) | Поворот скосов без r на AW101 и Horos III, сохранение явного r. Контрольные условия — `assertEqual(_prepare_scene(ET.fromstring(source)).blocks[0].matrix[0], (1, 0, 0))`, `assertIsNone(scene.components[i].find('o').get('r'))`. |
 | [`RenderControlsTest.test_horos_side_windows_mirror_around_local_x(self)`](tests/test_render_controls.py#L59) | Проверяет центры и обход граней двух зеркальных окон в Horos III и его копии save. |
 | [`RenderControlsTest.test_view_settings_and_speed(self)`](tests/test_render_controls.py#L73) | Сохранение параметров кода, скорости клавиш, режима графики и счётчиков. Контрольные условия — `assertEqual((saved.wasd_speed, saved.code_font, saved.wrap_objects), (200, 22, False))`, `assertAlmostEqual(v.zoom / before, 3 ** 0.2)`. |
+| [`RenderControlsTest.test_gpu_locks_quality_and_preserves_cpu_choice(self)`](tests/test_render_controls.py#L106) | Проверяет блокировку списка качества при автоматическом и явном выборе Vulkan и сохранение настройки CPU. |
+| [`RenderControlsTest.test_gpu_locks_quality_and_preserves_cpu_choice.edit(dialog)`](tests/test_render_controls.py#L108) | Выбирает режим процессора, проверяет фиксированное качество видеокарты и сохраняет настройки. |
+| [`RenderControlsTest.test_gpu_locks_quality_and_preserves_cpu_choice.reopen(dialog)`](tests/test_render_controls.py#L122) | Возвращается на CPU после повторного открытия настроек, проверяет восстановление и сброс режима. |
+| [`RenderControlsTest.test_cpu_quality_in_motion_and_at_rest(self)`](tests/test_render_controls.py#L139) | Сравнивает контуры и программное сглаживание на CPU во всех трёх режимах при движении камеры и после остановки. |
+| [`RenderControlsTest.test_stats_fields_in_all_languages(self)`](tests/test_render_controls.py#L154) | Проверяет три поля статистики отдельно от FPS на каждом языке. |
+| [`RenderControlsTest.test_gpu_stats_skip_picking_and_cache_only_at_rest(self)`](tests/test_render_controls.py#L173) | Проверяет независимость Vulkan от упрощений CPU, кеширование после остановки и отсутствие запросов карты выбора для статистики. |
 | [`RenderControlsTest.test_view_settings_and_speed.edit(dialog)`](tests/test_render_controls.py#L75) | Меняет скорость движения, шрифт, переносы, графику и диагностику через диалог и подтверждает настройки. |
-| [`RenderControlsTest.test_vulkan_failure_uses_cpu(self)`](tests/test_render_controls.py#L103) | При сбое инициализации GPU тот же кадр доступен на CPU. Контрольные условия — `assertTrue(v._gpu_failed)`, `assertEqual(v.visible_blocks, 2)`. |
-| [`RenderControlsTest.test_batch_depth_matches_python(self)`](tests/test_render_controls.py#L117) | Групповое проецирование сохраняет карту перекрытия и выбор объектов. Контрольные условия — `assertFalse(v._depth.native)`, `assertEqual(initial, v._depth.ids)`. |
-| [`RenderControlsTest.test_end_on_line_uses_nearest_endpoint(self)`](tests/test_render_controls.py#L129) | Проверяет глубину маркера при взгляде вдоль вырожденного блока с двух сторон. |
-| [`RenderControlsTest.test_material_depth_crossing_inside_one_component(self)`](tests/test_render_controls.py#L140) | Сравнивает цвет пересекающихся граней при разном порядке, масштабах экрана и с нативным модулем или без него. |
-| [`RenderControlsTest.test_all_mesh_reflections_match_local_axes(self)`](tests/test_render_controls.py#L160) | Проверяет все восемь отражений полных и облегчённых сеток, направление обхода и смещение фокуса. |
-| [`RenderControlsTest.test_all_mesh_reflections_match_local_axes.signature(mesh, signs)`](tests/test_render_controls.py#L162) | Сравнивает геометрию отражённых граней независимо от нумерации вершин и порядка хранения полигонов. |
-| [`RenderControlsTest.test_wheel_default_and_mirror_without_writing_matrix(self)`](tests/test_render_controls.py#L187) | Колёса из ebanina без r должны смотреть в противоположные стороны по X. Контрольные условия — `assertEqual([e.text() for e in self.w.matrix_edits], '0,0,-1,-1,0,0,0,1,0'.split(','))`, `assertEqual(path.read_bytes(), WHEELS)`. |
-| [`RenderControlsTest.test_wheel_fields_follow_3d_selection_and_preserve_implicit_matrix(self)`](tests/test_render_controls.py#L201) | В 3D выбираем второе колесо без r, правки первого и лишний r недопустимы. Контрольные условия — `assertEqual([e.text() for e in vis.wheel_edits], ['2', '0.123456789', '0.25'])`, `assertFalse(w.visWheelPanel.isVisible())`. |
-| [`RenderControlsTest.test_wheel_preview_matches_five_sizes_and_resets(self)`](tests/test_render_controls.py#L228) | Сверяет ширину и диаметр при пяти размерах, полную и облегчённую сетки, положение крепления и отмену правок без изменения XML. |
-| [`RenderControlsTest.test_enlarged_tire_pick_and_invalid_size_fallback(self)`](tests/test_render_controls.py#L259) | Проверяет выбор увеличившегося протектора и возврат к штатной форме при неверном размере. |
-| [`RenderControlsTest.test_suspension_wheel_size_and_orientation(self)`](tests/test_render_controls.py#L273) | Сверяет диаметр и направление колёс с подвеской в arctic truck и ebanina. |
-| [`RenderControlsTest.test_implicit_pyramids_match_vehicle_symmetry(self)`](tests/test_render_controls.py#L284) | Сверяет неявные повороты и положение острых концов пар треугольников в Agusta Westland AW101 и plane body. |
-| [`RenderControlsTest.test_inverse_pyramids_join_matching_triangles_with_implicit_rotation(self)`](tests/test_render_controls.py#L300) | Сравнивает реальные стыки обычных и инверсированных пирамид на двух бортах AW101 и в korable при отсутствии r. |
-| [`RenderControlsTest.test_inverse_pyramids_join_matching_triangles_with_implicit_rotation.surface(block, coordinate, limit)`](tests/test_render_controls.py#L302) | Возвращает множество мировых координат вершин, лежащих на указанной локальной границе блока. |
-| [`RenderControlsTest.test_wheel_fields_and_matrix_saved_together(self)`](tests/test_render_controls.py#L325) | Правки формы 3D сохраняются одной операцией с одним бэкапом. Контрольные условия — `assertEqual([e.isEnabled() for e in vis.wheel_edits], [True, True, False])`, `assertEqual((self.folder / 'ship.xml.bak1').read_bytes(), VEHICLE)`. |
-| [`RenderControlsTest.test_invalid_wheel_and_reset_in_3d(self)`](tests/test_render_controls.py#L343) | Ошибка оставляет черновик, отмена возвращает матрицу и параметры. Контрольные условия — `assertIn(self.texts['param_wheel_size'], self.messages[-1])`, `assertLogs(level='ERROR')`. |
-| [`RenderControlsTest.test_wheel_palette_and_translations(self)`](tests/test_render_controls.py#L372) | Оси и поля совпадают в двух темах, перевод не сбрасывает черновик. Контрольные условия — `assertEqual(w.visWheelSizeLabel.text(), texts['param_wheel_size'])`, `assertEqual(left.palette().color(role), right.palette().color(role))`. |
-| [`RenderControlsTest.test_svg_paths_and_home_palette(self)`](tests/test_render_controls.py#L399) | Все SVG читаются Qt без повреждённых контуров, цвета осей общие. Контрольные условия — `assertIn(color, preview)`, `assertFalse(warnings, warnings)`. |
-| [`RenderControlsTest.test_coast_guard_corner_uses_local_reflection_before_rotation(self)`](tests/test_render_controls.py#L415) | Высокая стенка скоса (7, 16, 6) соприкасается с кубом при X=6. Контрольные условия — `assertEqual(sum((x == wall for x, y, z in vertices)), 4)`, `assertEqual(sum((z == 6.5 for x, y, z in vertices)), 4)`. |
-| [`RenderControlsTest.test_crossing_faces_pixel_depth_clicks_and_selection(self)`](tests/test_render_controls.py#L426) | У двух пересекающихся блоков с одинаковым центром видны разные половины. Контрольные условия — `assertEqual(pixel.red() > pixel.blue(), expected == 0)`, `assertEqual(v.selected, expected)`. |
-| [`RenderControlsTest.test_camera_navigation_stops_in_search_and_on_tab_change(self)`](tests/test_render_controls.py#L450) | Остановка камеры при вводе текста и смене вкладки. Контрольные условия — `assertGreater(v.zoom, 1)`, `assertFalse(v._motion.isActive())`. |
-| [`RenderControlsTest.test_bindings_conflicts_save_cancel_reset_and_home(self)`](tests/test_render_controls.py#L477) | Конфликты сочетаний, сохранение, отмена, сброс и главная страница. Контрольные условия — `assertEqual(w.findChild(QLabel, 'saveKeyBadge').text(), 'Ctrl+Shift+L')`, `assertTrue(save.isEnabled())`. |
-| [`RenderControlsTest.test_bindings_conflicts_save_cancel_reset_and_home.edit(dialog)`](tests/test_render_controls.py#L479) | Имитирует конфликт клавиш, исправляет его и сохраняет новое назначение команд. |
+| [`RenderControlsTest.test_visible_ids_ignore_background_and_repeated_pixels(self)`](tests/test_render_controls.py#L213) | Сверяет подсчёт различных 24-битных номеров на C и Python при повторах, пустой карте и значениях за границей сцены. |
+| [`RenderControlsTest.test_vulkan_failure_uses_cpu(self)`](tests/test_render_controls.py#L228) | Проверяет, что сразу при отказе Vulkan применяется режим CPU и открывается доступ к выбору качества. |
+| [`RenderControlsTest.test_batch_depth_matches_python(self)`](tests/test_render_controls.py#L248) | Групповое проецирование сохраняет карту перекрытия и выбор объектов. Контрольные условия — `assertFalse(v._depth.native)`, `assertEqual(initial, v._depth.ids)`. |
+| [`RenderControlsTest.test_end_on_line_uses_nearest_endpoint(self)`](tests/test_render_controls.py#L260) | Проверяет глубину маркера при взгляде вдоль вырожденного блока с двух сторон. |
+| [`RenderControlsTest.test_material_depth_crossing_inside_one_component(self)`](tests/test_render_controls.py#L271) | Сравнивает цвет пересекающихся граней при разном порядке, масштабах экрана и с нативным модулем или без него. |
+| [`RenderControlsTest.test_all_mesh_reflections_match_local_axes(self)`](tests/test_render_controls.py#L291) | Проверяет все восемь отражений полных и облегчённых сеток, направление обхода и смещение фокуса. |
+| [`RenderControlsTest.test_all_mesh_reflections_match_local_axes.signature(mesh, signs)`](tests/test_render_controls.py#L293) | Сравнивает геометрию отражённых граней независимо от нумерации вершин и порядка хранения полигонов. |
+| [`RenderControlsTest.test_wheel_default_and_mirror_without_writing_matrix(self)`](tests/test_render_controls.py#L318) | Колёса без r должны смотреть в противоположные стороны по X. Контрольные условия — `assertEqual([e.text() for e in self.w.matrix_edits], '0,0,-1,-1,0,0,0,1,0'.split(','))`, `assertEqual(path.read_bytes(), WHEELS)`. |
+| [`RenderControlsTest.test_wheel_fields_follow_3d_selection_and_preserve_implicit_matrix(self)`](tests/test_render_controls.py#L332) | В 3D выбираем второе колесо без r, правки первого и лишний r недопустимы. Контрольные условия — `assertEqual([e.text() for e in vis.wheel_edits], ['2', '0.123456789', '0.25'])`, `assertFalse(w.visWheelPanel.isVisible())`. |
+| [`RenderControlsTest.test_wheel_preview_matches_five_sizes_and_resets(self)`](tests/test_render_controls.py#L359) | Сверяет ширину и диаметр при пяти размерах, полную и облегчённую сетки, положение крепления и отмену правок без изменения XML. |
+| [`RenderControlsTest.test_enlarged_tire_pick_and_invalid_size_fallback(self)`](tests/test_render_controls.py#L390) | Проверяет выбор увеличившегося протектора и возврат к штатной форме при неверном размере. |
+| [`RenderControlsTest.test_suspension_wheel_size_and_orientation(self)`](tests/test_render_controls.py#L404) | Сверяет диаметр и направление колёс с подвеской в arctic truck, new truck и Ripsaw EV3 F4 Trailer. |
+| [`RenderControlsTest.test_implicit_pyramids_match_vehicle_symmetry(self)`](tests/test_render_controls.py#L415) | Сверяет неявные повороты и положение острых концов пар треугольников в Agusta Westland AW101 и plane body. |
+| [`RenderControlsTest.test_inverse_pyramids_join_matching_triangles_with_implicit_rotation(self)`](tests/test_render_controls.py#L431) | Сравнивает реальные стыки обычных и инверсированных пирамид на двух бортах AW101 и в korable при отсутствии r. |
+| [`RenderControlsTest.test_inverse_pyramids_join_matching_triangles_with_implicit_rotation.surface(block, coordinate, limit)`](tests/test_render_controls.py#L433) | Возвращает множество мировых координат вершин, лежащих на указанной локальной границе блока. |
+| [`RenderControlsTest.test_wheel_fields_and_matrix_saved_together(self)`](tests/test_render_controls.py#L456) | Изменения матрицы и параметров колеса в 3D сохраняются одной операцией с одним бэкапом. Контрольные условия — `assertEqual([e.isEnabled() for e in vis.wheel_edits], [True, True, False])`, `assertEqual((self.folder / 'ship.xml.bak1').read_bytes(), VEHICLE)`. |
+| [`RenderControlsTest.test_invalid_wheel_and_reset_in_3d(self)`](tests/test_render_controls.py#L474) | Ошибка оставляет черновик, отмена возвращает матрицу и параметры. Контрольные условия — `assertIn(self.texts['param_wheel_size'], self.messages[-1])`, `assertLogs(level='ERROR')`. |
+| [`RenderControlsTest.test_wheel_palette_and_translations(self)`](tests/test_render_controls.py#L503) | Оси и поля совпадают в двух темах, перевод не сбрасывает черновик. Контрольные условия — `assertEqual(w.visWheelSizeLabel.text(), texts['param_wheel_size'])`, `assertEqual(left.palette().color(role), right.palette().color(role))`. |
+| [`RenderControlsTest.test_svg_paths_and_home_palette(self)`](tests/test_render_controls.py#L530) | Все SVG читаются Qt без повреждённых контуров, цвета осей общие. Контрольные условия — `assertIn(color, preview)`, `assertFalse(warnings, warnings)`. |
+| [`RenderControlsTest.test_coast_guard_corner_uses_local_reflection_before_rotation(self)`](tests/test_render_controls.py#L546) | Высокая стенка скоса (7, 16, 6) соприкасается с кубом при X=6. Контрольные условия — `assertEqual(sum((x == wall for x, y, z in vertices)), 4)`, `assertEqual(sum((z == 6.5 for x, y, z in vertices)), 4)`. |
+| [`RenderControlsTest.test_crossing_faces_pixel_depth_clicks_and_selection(self)`](tests/test_render_controls.py#L557) | У двух пересекающихся блоков с одинаковым центром видны разные половины. Контрольные условия — `assertEqual(pixel.red() > pixel.blue(), expected == 0)`, `assertEqual(v.selected, expected)`. |
+| [`RenderControlsTest.test_camera_navigation_stops_in_search_and_on_tab_change(self)`](tests/test_render_controls.py#L581) | Остановка камеры при вводе текста и смене вкладки. Контрольные условия — `assertGreater(v.zoom, 1)`, `assertFalse(v._motion.isActive())`. |
+| [`RenderControlsTest.test_bindings_conflicts_save_cancel_reset_and_home(self)`](tests/test_render_controls.py#L608) | Конфликты сочетаний, сохранение, отмена, сброс и главная страница. Контрольные условия — `assertEqual(w.findChild(QLabel, 'saveKeyBadge').text(), 'Ctrl+Shift+L')`, `assertTrue(save.isEnabled())`. |
+| [`RenderControlsTest.test_bindings_conflicts_save_cancel_reset_and_home.edit(dialog)`](tests/test_render_controls.py#L610) | Имитирует конфликт клавиш, исправляет его и сохраняет новое назначение команд. |
 
 <a id="tests-test-vehicle-view-py"></a>
 
@@ -1458,39 +1566,69 @@ Qt владеет устройством. Один кадр возвращает
 | [`VehicleViewTest.test_frame_follows_camera_viewport_and_cache_cleanup.check_update()`](tests/test_vehicle_view.py#L181) | Изменяет проверяемый параметр и сравнивает использование кеша до и после изменения. |
 | [`VehicleViewTest.test_zoom_limits_outlines_to_one_physical_pixel(self)`](tests/test_vehicle_view.py#L214) | Толщина контура при увеличении. Контрольные условия — `assertTrue(widths)`, `assertEqual(image.height(), ceil(self.view.height() * scale))`. |
 | [`VehicleViewTest.test_zoom_limits_outlines_to_one_physical_pixel.record_pen(painter, block, faces, colors)`](tests/test_vehicle_view.py#L223) | Снимает толщину контурного пера для проверки физической ширины при масштабировании. |
-| [`VehicleViewTest.test_camera_quality_returns_after_drag_pan_and_zoom(self)`](tests/test_vehicle_view.py#L238) | Возврат качества после движения. Контрольные условия — `assertFalse(view._quality_timer.isActive())`, `assertIsNone(view._frame)`. |
+| [`VehicleViewTest.test_camera_quality_returns_after_drag_pan_and_zoom(self)`](tests/test_vehicle_view.py#L238) | Проверяет детальность небольшой модели во время движения и восстановление контуров крупной модели после поворота, панорамирования и изменения масштаба. |
 | [`VehicleViewTest.test_camera_quality_returns_after_drag_pan_and_zoom.capture(painter, *args)`](tests/test_vehicle_view.py#L248) | Фиксирует качество очередного кадра в ходе движения и после паузы. |
 | [`VehicleViewTest.test_camera_quality_returns_after_drag_pan_and_zoom.wheel()`](tests/test_vehicle_view.py#L251) | Посылает событие колеса мыши для проверки масштабирования и возврата качества. |
-| [`VehicleViewTest.test_rotation_picking_and_live_reload(self)`](tests/test_vehicle_view.py#L282) | Вращение, выбор и перезагрузка. Контрольные условия — `assertNotEqual(view.azimuth, angle)`, `assertFalse(self.w.visSliderScroll.isHidden())`. |
-| [`VehicleViewTest.test_wedge_in_scene_isolation_and_editing(self)`](tests/test_vehicle_view.py#L321) | Скос во всех режимах. Контрольные условия — `assertEqual(view.center, (0, 1, 0))`, `assertAlmostEqual(min(side, key=lambda p: p.y()).x(), side.boundingRect().right())`. |
-| [`VehicleViewTest.test_wedge_and_cube_share_matrix_but_not_silhouette_or_picking(self)`](tests/test_vehicle_view.py#L356) | Различие контуров куба и скоса. Контрольные условия — `assertTrue(any((poly.size() == 3 for poly, _, _ in wedge_faces)))`, `assertEqual(view.selected, 0)`. |
-| [`VehicleViewTest.test_wedge_keeps_local_axes_when_rotated_reflected_and_flattened(self)`](tests/test_vehicle_view.py#L376) | Оси скоса при повороте, отражении и сжатии. Контрольные условия — `assertEqual(len(cube.mesh_faces), len(expected))`, `assertAlmostEqual(p.y() * unit, q.y())`. |
-| [`VehicleViewTest.test_long_wedges_keep_anchor_in_high_cell(self)`](tests/test_vehicle_view.py#L404) | Привязка длинного скоса. Контрольные условия — `assertEqual(block.position, (0, 1, 0))`, `assertTrue(view.rect().contains(poly.translated(x, y).boundingRect().toAlignedRect()))`. |
-| [`VehicleViewTest.test_pyramids_in_vehicle_isolation_and_editor(self)`](tests/test_vehicle_view.py#L446) | Проверяет три размера треугольных блоков с игровыми матрицами, выбор внутри треугольника и пустой угол, изменение и отмену масштаба. |
-| [`VehicleViewTest.test_pipe_ports_in_vehicle_isolation_and_editor(self)`](tests/test_vehicle_view.py#L482) | Проверяет три игровые матрицы, замкнутость поверхностей, выбор концов труб и свободных углов, предпросмотр и сохранность XML. |
-| [`VehicleViewTest.test_pyramid_sections_and_mirrors(self)`](tests/test_vehicle_view.py#L518) | Для восьми комбинаций отражения проверяет сечения, число вершин и граней, замкнутость и согласованность обхода рёбер. |
-| [`VehicleViewTest.test_sign_cells_and_selection_in_all_reflections(self)`](tests/test_vehicle_view.py#L536) | Проверяет неподменённые цвета двух знаков и выбор при движении для всех масок t. |
-| [`VehicleViewTest.test_sign_image_cache_and_legacy_colors(self)`](tests/test_vehicle_view.py#L540) | Проверяет чтение разных кодов, общий кеш, размер атласа и пропуск ошибочной раскраски. |
-| [`VehicleViewTest.test_legacy_sign_numbered_cells(self)`](tests/test_vehicle_view.py#L558) | Проверяет порядок старых элементов cc, пропуск альтернативных цветов и некорректные диапазоны RGB. |
-| [`VehicleViewTest.test_sign_grid_in_isolation_and_editor(self)`](tests/test_vehicle_view.py#L569) | Проверяет лицевую и обратную стороны шахматного знака, предпросмотр растяжения и сохранность файла. |
-| [`VehicleViewTest.test_inverse_pyramid_sections_and_game_rotations(self)`](tests/test_vehicle_view.py#L600) | Проверяет три матрицы из игры, сечения, замкнутость и видимые грани, переключение режима и отрицательный масштаб. |
-| [`VehicleViewTest.test_seat_controls_open_spaces_and_paint(self)`](tests/test_vehicle_view.py#L642) | Проверяет габариты сидений, попадание по рычагу и колонке, пустые участки, окраску подголовника и предпросмотр отражения. |
-| [`VehicleViewTest.test_rotated_long_wedge_tip_remains_pickable_with_anchor_offscreen(self)`](tests/test_vehicle_view.py#L683) | Выбор кончика скоса. Контрольные условия — `assertGreater(x, view.width())`, `assertEqual(view.selected, 0)`. |
-| [`VehicleViewTest.test_glass_selects_window_instead_of_block_behind_it(self)`](tests/test_vehicle_view.py#L704) | Выбор стекла перед блоком. Контрольные условия — `assertEqual(view.selected, 0)`, `assertEqual(path.read_bytes(), data)`. |
-| [`VehicleViewTest.test_glass_is_translucent_on_both_sides_and_in_editor(self)`](tests/test_vehicle_view.py#L728) | Прозрачность стекла с обеих сторон. Контрольные условия — `assertEqual(self.w.visCube.dimensions, (1, 1, 1))`, `assertLess(alpha, 255)`. |
-| [`VehicleViewTest.test_firetruck_windshield_is_on_the_outside_of_the_cab(self)`](tests/test_vehicle_view.py#L765) | Внешняя кромка лобового стекла. Контрольные условия — `assertEqual(block.position, (0, -6, 3))`, `assertEqual(view.selected, expected)`. |
-| [`VehicleViewTest.test_window_stretch_above_reference_cube(self)`](tests/test_vehicle_view.py#L807) | Проверяет положения рамы, стекла и тени при растяжении окна от 1 до 5 над кубом. Щелчок в пустой части ячейки пропускается. |
-| [`VehicleViewTest.test_geometry_factories_accept_new_sizes(self)`](tests/test_vehicle_view.py#L848) | Новые размеры блоков. Контрольные условия — `assertEqual(wedge(6).bounds(IDENTITY)[2], (-5.5, 0.5))`, `assertRaises(ValueError)`. |
-| [`VehicleViewTest.test_editing_return_label_matches_view(self)`](tests/test_vehicle_view.py#L858) | Подпись возврата из редактирования. Контрольные условия — `assertEqual(button.text(), self.texts[label])`, `assertEqual(button.text(), self.texts['vis_manual'])`. |
-| [`VehicleViewTest.test_world_axis_sliders_and_restore_from_both_tabs(self)`](tests/test_vehicle_view.py#L876) | Ползунки в мировых осях и отмена. Контрольные условия — `assertEqual(view.extent, (3, 1, 14))`, `assertTrue(w.btnVisRestore.isVisible())`. |
-| [`VehicleViewTest.test_isolated_component_uses_full_height_without_arrow_or_circle(self)`](tests/test_vehicle_view.py#L934) | Центрирование отдельного объекта. Контрольные условия — `assertFalse(view._projection()[-1].isEmpty())`, `assertTrue(view._projection()[-1].isEmpty())`. |
-| [`VehicleViewTest.test_arrow_stays_on_fixed_plane_under_vehicle(self)`](tests/test_vehicle_view.py#L956) | Стрелка под транспортом. Контрольные условия — `assertGreater(rect.top(), center.y())`, `assertAlmostEqual(view._projection()[-1].boundingRect().height(), 0)`. |
-| [`VehicleViewTest.test_stock_wheel_dimensions_and_materials_in_both_views(self)`](tests/test_vehicle_view.py#L978) | Размеры и материалы колеса. Контрольные условия — `assertEqual(wheel.position, (-1, 0, 0))`, `assertEqual(sum((m == Material.BOLT and p.size() == 6 for p, _, m in faces)), 8)`. |
-| [`VehicleViewTest.test_tire_scales_about_hub_with_fixed_mount(self)`](tests/test_vehicle_view.py#L1010) | Сравнивает ширину и диаметр шины при разных размерах и отражениях. Проверяет неподвижность опоры и подвески обеих сеток. |
-| [`VehicleViewTest.test_suspension_open_frame_and_coil(self)`](tests/test_vehicle_view.py#L1033) | Проверяет просветы в рычагах, выбор деталей и цвет ближайших участков витков, стойки и опоры. Проверяет предпросмотр размера без записи XML. |
-| [`VehicleViewTest.test_fast_wheel_loses_small_details_only_at_a_distance(self)`](tests/test_vehicle_view.py#L1064) | Детализация колеса при приближении. Контрольные условия — `assertIn(Material.TREAD, {m for _, _, m in far})`, `assertEqual(view.extent, (2, 3, 3))`. |
-| [`VehicleViewTest.test_mirrored_wheels_pick_tire_and_mount_but_not_empty_corners(self)`](tests/test_vehicle_view.py#L1084) | Выбор зеркальных колёс. Контрольные условия — `assertEqual(view.extent, (5, 3, 3))`, `assertEqual(path.read_bytes(), data)`. |
-| [`VehicleViewTest.test_old_transform_and_channels_are_view_only(self)`](tests/test_vehicle_view.py#L1114) | Просмотр старых матриц и каналов. Контрольные условия — `assertTrue(self.w.preview_only)`, `assertFalse(self.w.matrixRow1Col1Edit.isReadOnly())`. |
+| [`VehicleViewTest.test_rotation_picking_and_live_reload(self)`](tests/test_vehicle_view.py#L287) | Вращение, выбор и перезагрузка. Контрольные условия — `assertNotEqual(view.azimuth, angle)`, `assertFalse(self.w.visSliderScroll.isHidden())`. |
+| [`VehicleViewTest.test_wedge_in_scene_isolation_and_editing(self)`](tests/test_vehicle_view.py#L326) | Скос во всех режимах. Контрольные условия — `assertEqual(view.center, (0, 1, 0))`, `assertAlmostEqual(min(side, key=lambda p: p.y()).x(), side.boundingRect().right())`. |
+| [`VehicleViewTest.test_wedge_and_cube_share_matrix_but_not_silhouette_or_picking(self)`](tests/test_vehicle_view.py#L361) | Различие контуров куба и скоса. Контрольные условия — `assertTrue(any((poly.size() == 3 for poly, _, _ in wedge_faces)))`, `assertEqual(view.selected, 0)`. |
+| [`VehicleViewTest.test_wedge_keeps_local_axes_when_rotated_reflected_and_flattened(self)`](tests/test_vehicle_view.py#L381) | Оси скоса при повороте, отражении и сжатии. Контрольные условия — `assertEqual(len(cube.mesh_faces), len(expected))`, `assertAlmostEqual(p.y() * unit, q.y())`. |
+| [`VehicleViewTest.test_long_wedges_keep_anchor_in_high_cell(self)`](tests/test_vehicle_view.py#L409) | Привязка длинного скоса. Контрольные условия — `assertEqual(block.position, (0, 1, 0))`, `assertTrue(view.rect().contains(poly.translated(x, y).boundingRect().toAlignedRect()))`. |
+| [`VehicleViewTest.test_pyramids_in_vehicle_isolation_and_editor(self)`](tests/test_vehicle_view.py#L451) | Проверяет три размера треугольных блоков с игровыми матрицами, выбор внутри треугольника и пустой угол, изменение и отмену масштаба. |
+| [`VehicleViewTest.test_pipe_ports_in_vehicle_isolation_and_editor(self)`](tests/test_vehicle_view.py#L487) | Проверяет три игровые матрицы, замкнутость поверхностей, выбор концов труб и свободных углов, предпросмотр и сохранность XML. |
+| [`VehicleViewTest.test_pyramid_sections_and_mirrors(self)`](tests/test_vehicle_view.py#L523) | Для восьми комбинаций отражения проверяет сечения, число вершин и граней, замкнутость и согласованность обхода рёбер. |
+| [`VehicleViewTest.test_stock_cube_paint_and_weight_marks(self)`](tests/test_vehicle_view.py#L541) | Проверяет белый цвет обычных блоков, чтение bc, центры меток, габариты и замкнутость обеих новых сеток. |
+| [`VehicleViewTest.test_door_panel_step_selection_and_preview(self)`](tests/test_vehicle_view.py#L569) | Проверяет выбор соседа через вырез панели, пустоту при изоляции и сохранность XML после предпросмотра растяжения. |
+| [`VehicleViewTest.test_sign_cells_and_selection_in_all_reflections(self)`](tests/test_vehicle_view.py#L599) | Проверяет неподменённые цвета двух знаков и выбор при движении для всех масок t. |
+| [`VehicleViewTest.test_sign_image_cache_and_legacy_colors(self)`](tests/test_vehicle_view.py#L603) | Проверяет чтение разных кодов, общий кеш, размер атласа и пропуск ошибочной раскраски. |
+| [`VehicleViewTest.test_legacy_sign_numbered_cells(self)`](tests/test_vehicle_view.py#L621) | Проверяет порядок старых элементов cc, пропуск альтернативных цветов и некорректные диапазоны RGB. |
+| [`VehicleViewTest.test_sign_grid_in_isolation_and_editor(self)`](tests/test_vehicle_view.py#L632) | Проверяет лицевую и обратную стороны шахматного знака, предпросмотр растяжения и сохранность файла. |
+| [`VehicleViewTest.test_inverse_pyramid_sections_and_game_rotations(self)`](tests/test_vehicle_view.py#L663) | Проверяет три матрицы из игры, сечения, замкнутость и видимые грани, переключение режима и отрицательный масштаб. |
+| [`VehicleViewTest.test_seat_controls_open_spaces_and_paint(self)`](tests/test_vehicle_view.py#L705) | Проверяет габариты сидений, попадание по рычагу и колонке, пустые участки, окраску подголовника и предпросмотр отражения. |
+| [`VehicleViewTest.test_rotated_long_wedge_tip_remains_pickable_with_anchor_offscreen(self)`](tests/test_vehicle_view.py#L746) | Выбор кончика скоса. Контрольные условия — `assertGreater(x, view.width())`, `assertEqual(view.selected, 0)`. |
+| [`VehicleViewTest.test_glass_selects_window_instead_of_block_behind_it(self)`](tests/test_vehicle_view.py#L767) | Выбор стекла перед блоком. Контрольные условия — `assertEqual(view.selected, 0)`, `assertEqual(path.read_bytes(), data)`. |
+| [`VehicleViewTest.test_glass_is_translucent_on_both_sides_and_in_editor(self)`](tests/test_vehicle_view.py#L791) | Прозрачность стекла с обеих сторон. Контрольные условия — `assertEqual(self.w.visCube.dimensions, (1, 1, 1))`, `assertLess(alpha, 255)`. |
+| [`VehicleViewTest.test_firetruck_windshield_is_on_the_outside_of_the_cab(self)`](tests/test_vehicle_view.py#L828) | Внешняя кромка лобового стекла. Контрольные условия — `assertEqual(block.position, (0, -6, 3))`, `assertEqual(view.selected, expected)`. |
+| [`VehicleViewTest.test_window_stretch_above_reference_cube(self)`](tests/test_vehicle_view.py#L870) | Проверяет положения рамы, стекла и тени при растяжении окна от 1 до 5 над кубом. Щелчок в пустой части ячейки пропускается. |
+| [`VehicleViewTest.test_geometry_factories_accept_new_sizes(self)`](tests/test_vehicle_view.py#L911) | Новые размеры блоков. Контрольные условия — `assertEqual(wedge(6).bounds(IDENTITY)[2], (-5.5, 0.5))`, `assertRaises(ValueError)`. |
+| [`VehicleViewTest.test_editing_return_label_matches_view(self)`](tests/test_vehicle_view.py#L921) | Подпись возврата из редактирования. Контрольные условия — `assertEqual(button.text(), self.texts[label])`, `assertEqual(button.text(), self.texts['vis_manual'])`. |
+| [`VehicleViewTest.test_world_axis_sliders_and_restore_from_both_tabs(self)`](tests/test_vehicle_view.py#L939) | Ползунки в мировых осях и отмена. Контрольные условия — `assertEqual(view.extent, (3, 1, 14))`, `assertTrue(w.btnVisRestore.isVisible())`. |
+| [`VehicleViewTest.test_isolated_component_uses_full_height_without_arrow_or_circle(self)`](tests/test_vehicle_view.py#L997) | Центрирование отдельного объекта. Контрольные условия — `assertFalse(view._projection()[-1].isEmpty())`, `assertTrue(view._projection()[-1].isEmpty())`. |
+| [`VehicleViewTest.test_arrow_stays_on_fixed_plane_under_vehicle(self)`](tests/test_vehicle_view.py#L1019) | Стрелка под транспортом. Контрольные условия — `assertGreater(rect.top(), center.y())`, `assertAlmostEqual(view._projection()[-1].boundingRect().height(), 0)`. |
+| [`VehicleViewTest.test_stock_wheel_dimensions_and_materials_in_both_views(self)`](tests/test_vehicle_view.py#L1041) | Размеры и материалы колеса. Контрольные условия — `assertEqual(wheel.position, (-1, 0, 0))`, `assertEqual(sum((m == Material.BOLT and p.size() == 6 for p, _, m in faces)), 8)`. |
+| [`VehicleViewTest.test_tire_scales_about_hub_with_fixed_mount(self)`](tests/test_vehicle_view.py#L1073) | Сравнивает ширину и диаметр шины при разных размерах и отражениях. Проверяет неподвижность опоры и подвески обеих сеток. |
+| [`VehicleViewTest.test_suspension_open_frame_and_coil(self)`](tests/test_vehicle_view.py#L1096) | Проверяет просветы в рычагах, выбор деталей и цвет ближайших участков витков, стойки и опоры. Проверяет предпросмотр размера без записи XML. |
+| [`VehicleViewTest.test_fast_wheel_loses_small_details_only_at_a_distance(self)`](tests/test_vehicle_view.py#L1127) | Детализация колеса при приближении. Контрольные условия — `assertIn(Material.TREAD, {m for _, _, m in far})`, `assertEqual(view.extent, (2, 3, 3))`. |
+| [`VehicleViewTest.test_mirrored_wheels_pick_tire_and_mount_but_not_empty_corners(self)`](tests/test_vehicle_view.py#L1147) | Выбор зеркальных колёс. Контрольные условия — `assertEqual(view.extent, (5, 3, 3))`, `assertEqual(path.read_bytes(), data)`. |
+| [`VehicleViewTest.test_old_transform_and_channels_are_view_only(self)`](tests/test_vehicle_view.py#L1177) | Просмотр старых матриц и каналов. Контрольные условия — `assertTrue(self.w.preview_only)`, `assertFalse(self.w.matrixRow1Col1Edit.isReadOnly())`. |
+
+<a id="tests-test-vulkan-view-py"></a>
+
+### [tests/test_vulkan_view.py](tests/test_vulkan_view.py)
+
+Проверяет подготовку данных Vulkan, обработку сбоев, команды рисования и работу с реальным устройством.
+
+| Сигнатура и ссылка на определение | Назначение и поведение |
+|---|---|
+| [`class GpuSceneTest`](tests/test_vulkan_view.py#L20) | Проверяет группировку геометрии, разметку буфера экземпляров, текстуры и материалы. |
+| [`GpuSceneTest.test_instance_markers(self)`](tests/test_vulkan_view.py#L21) | Блоки, сжатые до точки или линии, сохраняют координаты и отдельные маркеры выбора. |
+| [`GpuSceneTest.test_draw_groups(self)`](tests/test_vulkan_view.py#L34) | Одинаковые кубы используют одну сетку, номера сохраняют порядок XML, стекло рисуется последним. |
+| [`GpuSceneTest.test_atlas(self)`](tests/test_vulkan_view.py#L53) | Три рисунка занимают разные плитки, свободная область и пустая текстура остаются белыми. |
+| [`GpuSceneTest.test_painted_material(self)`](tests/test_vulkan_view.py#L72) | Утяжелитель получает цвет из XML, метки сохраняют собственный материал. |
+| [`class VulkanViewTest`](tests/test_vulkan_view.py#L80) | Проверяет жизненный цикл виджета и имитирует ошибки ресурсов и устройства без вывода окон. |
+| [`VulkanViewTest.setUp(self)`](tests/test_vulkan_view.py#L81) | Создаёт виджет для одного теста и регистрирует освобождение ресурсов перед закрытием. |
+| [`VulkanViewTest.test_pick(self)`](tests/test_vulkan_view.py#L86) | Карта выбора учитывает масштаб экрана, все три цветовых канала и пустой фон. |
+| [`VulkanViewTest.test_camera_restored(self)`](tests/test_vulkan_view.py#L98) | При ошибке чтения карты выбора восстанавливаются параметры камеры и режим цвета. |
+| [`VulkanViewTest.test_camera_restored.read()`](tests/test_vulkan_view.py#L102) | Проверяет параметры прохода карты выбора и имитирует отказ считывания пикселей. |
+| [`VulkanViewTest.test_read_failure(self)`](tests/test_vulkan_view.py#L114) | Пустой кадр и отказ Vulkan передают причину вызывающему коду и блокируют команды рисования. |
+| [`VulkanViewTest.test_show_failure(self)`](tests/test_vulkan_view.py#L127) | При отказе инициализации окна чтение видеопамяти не начинается. |
+| [`VulkanViewTest.test_resources(self)`](tests/test_vulkan_view.py#L139) | Отказ создания ресурса не загрязняет кеш, освобождение идёт в обратном порядке один раз. |
+| [`VulkanViewTest.test_wrong_backend(self)`](tests/test_vulkan_view.py#L158) | При инициализации с другим графическим API создание буферов останавливается. |
+| [`VulkanViewTest.test_msaa_fallback(self)`](tests/test_vulkan_view.py#L166) | При отказе сглаживания ×4 проверяется ×2, временные ресурсы освобождаются. |
+| [`VulkanViewTest.test_device_change(self)`](tests/test_vulkan_view.py#L188) | При смене устройства кадр прерывается до записи команд в старые буферы. |
+| [`VulkanViewTest.test_draw_error(self)`](tests/test_vulkan_view.py#L199) | При ошибке команды рисования начатый проход завершается ровно один раз. |
+| [`class VulkanDeviceTest`](tests/test_vulkan_view.py#L217) | Запускает проверку текущего графического устройства в изолированном процессе Qt с отдельным тайм-аутом. |
+| [`VulkanDeviceTest.test_real_device(self)`](tests/test_vulkan_view.py#L218) | Vulkan рисует кадр, меняет сцену, выбирает стекло и сохраняет цвета 1296 ячеек знаков. |
 
 <a id="tests-test-window-py"></a>
 
@@ -1500,7 +1638,7 @@ Qt владеет устройством. Один кадр возвращает
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`vehicle(*objects)`](tests/test_window.py#L26) | Собирает тестовый документ транспорта для сценариев работы формы и файлов. |
+| [`vehicle(*objects)`](tests/test_window.py#L26) | Собирает тестовый документ транспорта для сценариев работы вкладки «Редактор» и файлов. |
 
 #### [`class HomeTest(WindowTestCase)`](tests/test_window.py#L30)
 
@@ -1520,192 +1658,204 @@ Qt владеет устройством. Один кадр возвращает
 | [`HomeTest.test_button_and_toast_shadows_follow_theme(self)`](tests/test_window.py#L155) | Тени кнопок и уведомлений. Контрольные условия — `assertIsNone(w.btnFilter.graphicsEffect())`, `assertTrue(w.statusToast.testAttribute(Qt.WA_TransparentForMouseEvents))`. |
 | [`HomeTest.test_home_and_guide(self)`](tests/test_window.py#L176) | Главная и справка. Контрольные условия — `assertIs(w.mainTabs.currentWidget(), w.homeTab)`, `assertIn(texts['restore_backup_btn'], w.guideText.text())`. |
 | [`HomeTest.test_home_actions(self)`](tests/test_window.py#L192) | Кнопки главной. Контрольные условия — `assertIs(w.mainTabs.currentWidget(), w.homeTab)`, `assertEqual(self.rows(w.vehicleList), ['boat.xml'])`. |
-| [`HomeTest.test_edit_navigation_and_matching_layout(self)`](tests/test_window.py#L210) | Переходы из редактора. Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE)`, `assertEqual(field.palette().color(QPalette.Base), cell.palette().color(QPalette.Window))`. |
-| [`HomeTest.test_return_buttons_without_file_in_all_languages(self)`](tests/test_window.py#L253) | Возврат без файла на всех языках. Контрольные условия — `assertTrue(back.isVisible() and back.isEnabled())`, `assertIs(w.mainTabs.currentWidget(), w.editTab)`. |
-| [`HomeTest.test_guide_scroll_and_shortcuts_in_all_languages(self)`](tests/test_window.py#L269) | Прокрутка справки и подсказки клавиш. Контрольные условия — `assertEqual(w.guideLayout.contentsMargins(), QMargins(20, 20, 20, 20))`, `assertTrue(w.shortcutsPanel.rect().contains(label.geometry()))`. |
-| [`HomeTest.test_cache_cleanup_keeps_file_and_rebuilds_inactive_tabs(self)`](tests/test_window.py#L292) | Очистка кеша вкладок. Контрольные условия — `assertTrue(w.visualization.viewer.blocks)`, `assertEqual(self.notice(), self.texts['cache_cleared'])`. |
-| [`HomeTest.test_cache_cleanup_keeps_file_and_rebuilds_inactive_tabs.clean(dialog)`](tests/test_window.py#L305) | Нажимает очистку кеша в настройках для проверки сохранности активного файла. |
-| [`HomeTest.test_visualization_is_independent_of_editor(self)`](tests/test_window.py#L329) | Независимость 3D от редактора. Контрольные условия — `assertTrue(w.folderPathLabel.property('empty'))`, `assertEqual(self.backups(), [])`. |
-| [`HomeTest.test_visualization_drag_and_reset_without_opening_a_file(self)`](tests/test_window.py#L378) | Пробный куб без файла. Контрольные условия — `assertEqual(len(w.visSliderScroll.findChildren(QSlider)), 9)`, `assertNotEqual(w.visCube.grab().toImage(), initial)`. |
-| [`HomeTest.test_slider_hover_highlights_track_and_cell_without_changing_values(self)`](tests/test_window.py#L413) | Подсветка ползунка и ячейки. Контрольные условия — `assertEqual(w.visCube.matrix, matrix)`, `assertEqual(slider.grab().toImage(), before)`. |
-| [`HomeTest.test_visualization_wheel_moves_only_the_slider_list(self)`](tests/test_window.py#L438) | Прокрутка ползунков. Контрольные условия — `assertTrue(bar.isVisible())`, `assertEqual(w.visCube.matrix, matrix)`. |
-| [`HomeTest.test_visualization_shear_and_singular_matrix(self)`](tests/test_window.py#L455) | Сдвиг граней и вырожденная матрица. Контрольные условия — `assertEqual(w.visCube.edges, (x, y + x, z))`, `assertFalse(w.visCube.grab().isNull())`. |
-| [`HomeTest.test_visualization_signed_scaling(self)`](tests/test_window.py#L474) | Отрицательный масштаб. Контрольные условия — `assertEqual(w.visCube.scale, (3, 1, 1))`, `assertFalse(w.visCube.grab().isNull())`. |
-| [`HomeTest.test_shortcuts(self)`](tests/test_window.py#L492) | Горячие клавиши. Контрольные условия — `assertTrue(w.vehicleSearchEdit.hasFocus())`, `settings.assert_called_once()`. |
+| [`HomeTest.test_home_folder_matches_editor_after_language_change_and_clear(self)`](tests/test_window.py#L210) | Сверяет выбор папки, подсказку, сокращение пути и сброс на двух вкладках при смене языка. |
+| [`HomeTest.test_edit_navigation_and_matching_layout(self)`](tests/test_window.py#L243) | Переходы из редактора. Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE)`, `assertEqual(field.palette().color(QPalette.Base), cell.palette().color(QPalette.Window))`. |
+| [`HomeTest.test_return_buttons_without_file_in_all_languages(self)`](tests/test_window.py#L286) | Возврат без файла на всех языках. Контрольные условия — `assertTrue(back.isVisible() and back.isEnabled())`, `assertIs(w.mainTabs.currentWidget(), w.editTab)`. |
+| [`HomeTest.test_guide_scroll_and_shortcuts_in_all_languages(self)`](tests/test_window.py#L302) | Прокрутка справки и подсказки клавиш. Контрольные условия — `assertEqual(w.guideLayout.contentsMargins(), QMargins(20, 20, 20, 20))`, `assertTrue(w.shortcutsPanel.rect().contains(label.geometry()))`. |
+| [`HomeTest.test_cache_cleanup_keeps_file_and_rebuilds_inactive_tabs(self)`](tests/test_window.py#L325) | Очистка кеша вкладок. Контрольные условия — `assertTrue(w.visualization.viewer.blocks)`, `assertEqual(self.notice(), self.texts['cache_cleared'])`. |
+| [`HomeTest.test_cache_cleanup_keeps_file_and_rebuilds_inactive_tabs.clean(dialog)`](tests/test_window.py#L338) | Нажимает очистку кеша в настройках для проверки сохранности активного файла. |
+| [`HomeTest.test_visualization_is_independent_of_editor(self)`](tests/test_window.py#L362) | Независимость 3D от редактора. Контрольные условия — `assertTrue(w.folderPathLabel.property('empty'))`, `assertEqual(self.backups(), [])`. |
+| [`HomeTest.test_visualization_drag_and_reset_without_opening_a_file(self)`](tests/test_window.py#L411) | Пробный куб без файла. Контрольные условия — `assertEqual(len(w.visSliderScroll.findChildren(QSlider)), 9)`, `assertNotEqual(w.visCube.grab().toImage(), initial)`. |
+| [`HomeTest.test_slider_hover_highlights_track_and_cell_without_changing_values(self)`](tests/test_window.py#L446) | Подсветка ползунка и ячейки. Контрольные условия — `assertEqual(w.visCube.matrix, matrix)`, `assertEqual(slider.grab().toImage(), before)`. |
+| [`HomeTest.test_visualization_wheel_moves_only_the_slider_list(self)`](tests/test_window.py#L471) | Прокрутка ползунков. Контрольные условия — `assertTrue(bar.isVisible())`, `assertEqual(w.visCube.matrix, matrix)`. |
+| [`HomeTest.test_visualization_shear_and_singular_matrix(self)`](tests/test_window.py#L488) | Сдвиг граней и вырожденная матрица. Контрольные условия — `assertEqual(w.visCube.edges, (x, y + x, z))`, `assertFalse(w.visCube.grab().isNull())`. |
+| [`HomeTest.test_visualization_signed_scaling(self)`](tests/test_window.py#L507) | Отрицательный масштаб. Контрольные условия — `assertEqual(w.visCube.scale, (3, 1, 1))`, `assertFalse(w.visCube.grab().isNull())`. |
+| [`HomeTest.test_shortcuts(self)`](tests/test_window.py#L525) | Горячие клавиши. Контрольные условия — `assertTrue(w.vehicleSearchEdit.hasFocus())`, `settings.assert_called_once()`. |
 
-#### [`class FolderTest(WindowTestCase)`](tests/test_window.py#L521)
+#### [`class FolderTest(WindowTestCase)`](tests/test_window.py#L554)
 
 Проверяет загрузку каталога, действия проводника и фильтр транспорта.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`FolderTest.test_folder_dialog_follows_theme(self)`](tests/test_window.py#L522) | Тема проводника. Контрольные условия — `assertTrue(dialog.testOption(QFileDialog.DontUseNativeDialog))`, `assertTrue(w.settingsOverlay.isHidden())`. |
-| [`FolderTest.test_folder_dialog_follows_theme.check(dialog)`](tests/test_window.py#L526) | Проверяет элементы открытого проводника в текущей теме. |
-| [`FolderTest.test_selected_computer_icon(self)`](tests/test_window.py#L559) | Выделение значка компьютера. Контрольные условия — `assertTrue(sidebar.selectionModel().isSelected(computer))`, `assertEqual(normal, selected)`. |
-| [`FolderTest.test_selected_computer_icon.check(dialog)`](tests/test_window.py#L561) | Сравнивает выбранное состояние значка компьютера с цветами текущей темы. |
-| [`FolderTest.test_folder_dialog_accepts_typed_path(self)`](tests/test_window.py#L600) | Ввод пути вручную. Контрольные условия — `assertEqual(self.rows(self.window.vehicleList), ['boat.xml'])`. |
-| [`FolderTest.test_folder_dialog_accepts_typed_path.enter_path(dialog)`](tests/test_window.py#L606) | Имитирует набор пути в адресном поле диалога и подтверждение ввода. |
-| [`FolderTest.test_lists_xml_files(self)`](tests/test_window.py#L619) | Список XML (FR-07, FR-13). Контрольные условия — `assertEqual(sorted(self.rows(self.window.vehicleList)), ['B.XML', 'a.xml'])`, `assertEqual(self.window.vehicleCountLabel.text(), self.texts['file_count'].format(2))`. |
-| [`FolderTest.test_empty_folder(self)`](tests/test_window.py#L627) | Пустая папка (FR-08). Контрольные условия — `assertEqual(self.rows(self.window.vehicleList), [self.texts['no_files']])`, `assertFalse(self.window.btnClearFolder.isEnabled())`. |
-| [`FolderTest.test_clear_folder_resets_editor_and_stops_watching(self)`](tests/test_window.py#L637) | Закрытие папки и сброс наблюдения. Контрольные условия — `assertFalse(w.btnClearFolder.isEnabled())`, `assertEqual(self.rows(w.vehicleList), ['ship.xml'])`. |
-| [`FolderTest.test_clear_folder_asks_before_discarding_edits(self)`](tests/test_window.py#L667) | Подтверждение отмены правок. Контрольные условия — `assertEqual(self.messages, [self.texts['clear_folder_warning']])`, `assertEqual(self.backups(), [])`. |
-| [`FolderTest.test_brackets_in_folder_name(self)`](tests/test_window.py#L684) | Путь со скобками (FR-07, TC-01). Контрольные условия — `assertEqual(self.rows(self.window.vehicleList), ['mine.xml'])`. |
-| [`FolderTest.test_search(self)`](tests/test_window.py#L692) | Поиск транспорта (FR-10). Контрольные условия — `assertEqual(self.rows(self.window.vehicleList, only_shown=True), ['Boat.xml'])`, `assertEqual(self.window.vehicleCountLabel.text(), self.texts['file_count_filtered'].format(2, 1))`. |
-| [`FolderTest.test_hide_similar(self)`](tests/test_window.py#L702) | Скрытие похожих имён (FR-11, TC-02). Контрольные условия — `assertEqual(len(shown), 3)`, `assertEqual(len(list(self.folder.iterdir())), 5)`. |
-| [`FolderTest.test_other_folder_resets_selection(self)`](tests/test_window.py#L716) | Смена папки (FR-09, FR-27, TC-09). Контрольные условия — `assertFalse(self.window.btnSaveMatrix.isEnabled())`, `assertEqual(path.read_bytes(), VEHICLE)`. |
-| [`FolderTest.test_cancelled_choice_keeps_everything(self)`](tests/test_window.py#L729) | Отмена выбора папки (FR-06). Контрольные условия — `assertEqual(self.matrix()[0], '7')`, `assertTrue(self.window.btnSaveMatrix.isEnabled())`. |
+| [`FolderTest.test_folder_dialog_follows_theme(self)`](tests/test_window.py#L555) | Тема проводника. Контрольные условия — `assertTrue(dialog.testOption(QFileDialog.DontUseNativeDialog))`, `assertTrue(w.settingsOverlay.isHidden())`. |
+| [`FolderTest.test_folder_dialog_follows_theme.check(dialog)`](tests/test_window.py#L559) | Проверяет элементы открытого проводника в текущей теме. |
+| [`FolderTest.test_selected_computer_icon(self)`](tests/test_window.py#L592) | Выделение значка компьютера. Контрольные условия — `assertTrue(sidebar.selectionModel().isSelected(computer))`, `assertEqual(normal, selected)`. |
+| [`FolderTest.test_selected_computer_icon.check(dialog)`](tests/test_window.py#L594) | Сравнивает выбранное состояние значка компьютера с цветами текущей темы. |
+| [`FolderTest.test_folder_dialog_accepts_typed_path(self)`](tests/test_window.py#L633) | Ввод пути вручную. Контрольные условия — `assertEqual(self.rows(self.window.vehicleList), ['boat.xml'])`. |
+| [`FolderTest.test_folder_dialog_accepts_typed_path.enter_path(dialog)`](tests/test_window.py#L639) | Имитирует набор пути в адресном поле диалога и подтверждение ввода. |
+| [`FolderTest.test_lists_xml_files(self)`](tests/test_window.py#L652) | Список XML (FR-07, FR-13). Контрольные условия — `assertEqual(sorted(self.rows(self.window.vehicleList)), ['B.XML', 'a.xml'])`, `assertEqual(self.window.vehicleCountLabel.text(), self.texts['file_count'].format(2))`. |
+| [`FolderTest.test_empty_folder(self)`](tests/test_window.py#L660) | Пустая папка (FR-08). Контрольные условия — `assertEqual(self.rows(self.window.vehicleList), [self.texts['no_files']])`, `assertFalse(self.window.btnClearFolder.isEnabled())`. |
+| [`FolderTest.test_clear_folder_resets_editor_and_stops_watching(self)`](tests/test_window.py#L670) | Закрытие папки и сброс наблюдения. Контрольные условия — `assertFalse(w.btnClearFolder.isEnabled())`, `assertEqual(self.rows(w.vehicleList), ['ship.xml'])`. |
+| [`FolderTest.test_clear_folder_asks_before_discarding_edits(self)`](tests/test_window.py#L700) | Подтверждение отмены правок. Контрольные условия — `assertEqual(self.messages, [self.texts['clear_folder_warning']])`, `assertEqual(self.backups(), [])`. |
+| [`FolderTest.test_brackets_in_folder_name(self)`](tests/test_window.py#L717) | Путь со скобками (FR-07, TC-01). Контрольные условия — `assertEqual(self.rows(self.window.vehicleList), ['mine.xml'])`. |
+| [`FolderTest.test_search(self)`](tests/test_window.py#L725) | Поиск транспорта (FR-10). Контрольные условия — `assertEqual(self.rows(self.window.vehicleList, only_shown=True), ['Boat.xml'])`, `assertEqual(self.window.vehicleCountLabel.text(), self.texts['file_count_filtered'].format(2, 1))`. |
+| [`FolderTest.test_hide_similar(self)`](tests/test_window.py#L735) | Скрытие похожих имён (FR-11, TC-02). Контрольные условия — `assertEqual(len(shown), 3)`, `assertEqual(len(list(self.folder.iterdir())), 5)`. |
+| [`FolderTest.test_other_folder_resets_selection(self)`](tests/test_window.py#L749) | Смена папки (FR-09, FR-27, TC-09). Контрольные условия — `assertFalse(self.window.btnSaveMatrix.isEnabled())`, `assertEqual(path.read_bytes(), VEHICLE)`. |
+| [`FolderTest.test_cancelled_choice_keeps_everything(self)`](tests/test_window.py#L762) | Отмена выбора папки (FR-06). Контрольные условия — `assertEqual(self.matrix()[0], '7')`, `assertTrue(self.window.btnSaveMatrix.isEnabled())`. |
 
-#### [`class ObjectsTest(WindowTestCase)`](tests/test_window.py#L738)
+#### [`class ObjectsTest(WindowTestCase)`](tests/test_window.py#L771)
 
 Проверяет связь списка объектов, координат и полей матрицы с узлами XML.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`ObjectsTest.assert_coordinates(self, x='—', y='—', z='—')`](tests/test_window.py#L739) | Сопоставляет все три подписи координат с ожидаемыми значениями. |
-| [`ObjectsTest.test_coordinates_follow_selection(self)`](tests/test_window.py#L746) | Обновление координат. Контрольные условия — `assert_coordinates()`, `assertEqual(path.read_bytes(), VEHICLE)`. |
-| [`ObjectsTest.test_coordinates_belong_to_the_selected_object(self)`](tests/test_window.py#L766) | Координаты выбранного объекта. Контрольные условия — `assert_coordinates(0, -7, 0)`, `assert_coordinates(8, 0, 0)`. |
-| [`ObjectsTest.test_long_coordinate_and_placeholder(self)`](tests/test_window.py#L788) | Длинные и отсутствующие координаты. Контрольные условия — `assertEqual(self.window.coordinateXLabel.toolTip(), f'X  ·  {value}')`, `assertEqual(self.window.coordinateXLabel.toolTip(), '')`. |
-| [`ObjectsTest.test_list(self)`](tests/test_window.py#L798) | Список объектов (FR-15, FR-16, FR-17). Контрольные условия — `assertEqual(self.objects(), ['wheel', 'door', 'lua', 'object', 'object'])`. |
-| [`ObjectsTest.test_unnamed_objects_keep_separate_selections(self)`](tests/test_window.py#L803) | Выбор безымянных объектов. Контрольные условия — `assertEqual(self.objects(), ['object', 'object'])`, `assertEqual(self.matrix(), IDENTITY.split(','))`. |
-| [`ObjectsTest.test_other_parts_of_object_stay_available(self)`](tests/test_window.py#L822) | FR-17: скрывается только тот &lt;o&gt;, который редактируется через имя. Контрольные условия — `assertEqual(self.objects(), ['two', 'outer', 'object', 'own'])`. |
-| [`ObjectsTest.test_no_objects(self)`](tests/test_window.py#L832) | Транспорт без объектов (FR-18). Контрольные условия — `assertEqual(self.objects(), [self.texts['no_objects']])`, `assertEqual(self.messages, [])`. |
-| [`ObjectsTest.test_search(self)`](tests/test_window.py#L838) | Поиск объектов (FR-19). Контрольные условия — `assertEqual(self.rows(self.window.objectList, only_shown=True), ['wheel'])`. |
-| [`ObjectsTest.test_values_of_wheel(self)`](tests/test_window.py#L844) | Параметры колеса (FR-24, FR-25, FR-26). Контрольные условия — `assertEqual(self.matrix(), ['1', '0', '0', '0', '-4.', '1', '0', '-1', '0'])`, `assertTrue(self.window.btnSaveMatrix.isEnabled())`. |
-| [`ObjectsTest.test_object_without_matrix(self)`](tests/test_window.py#L854) | Отсутствующая матрица (FR-24). Контрольные условия — `assertEqual(self.matrix(), IDENTITY.split(','))`. |
-| [`ObjectsTest.test_mouse_and_keyboard(self)`](tests/test_window.py#L859) | Выбор мышью и клавиатурой (FR-14, FR-27). Контрольные условия — `assertEqual(len(self.objects()), 5)`, `assertEqual(self.window.current_file_path, files.item(1).data(Qt.UserRole))`. |
-| [`ObjectsTest.test_mouse_and_keyboard.click(list_widget, row)`](tests/test_window.py#L868) | Выбирает позицию мышью для сравнения с клавиатурной навигацией. |
+| [`ObjectsTest.assert_coordinates(self, x='—', y='—', z='—')`](tests/test_window.py#L772) | Сопоставляет все три подписи координат с ожидаемыми значениями. |
+| [`ObjectsTest.test_coordinates_follow_selection(self)`](tests/test_window.py#L779) | Обновление координат. Контрольные условия — `assert_coordinates()`, `assertEqual(path.read_bytes(), VEHICLE)`. |
+| [`ObjectsTest.test_coordinates_belong_to_the_selected_object(self)`](tests/test_window.py#L799) | Координаты выбранного объекта. Контрольные условия — `assert_coordinates(0, -7, 0)`, `assert_coordinates(8, 0, 0)`. |
+| [`ObjectsTest.test_long_coordinate_and_placeholder(self)`](tests/test_window.py#L821) | Длинные и отсутствующие координаты. Контрольные условия — `assertEqual(self.window.coordinateXLabel.toolTip(), f'X  ·  {value}')`, `assertEqual(self.window.coordinateXLabel.toolTip(), '')`. |
+| [`ObjectsTest.test_list(self)`](tests/test_window.py#L831) | Список объектов (FR-15, FR-16, FR-17). Контрольные условия — `assertEqual(self.objects(), ['wheel', 'door', 'lua', 'object', 'object'])`. |
+| [`ObjectsTest.test_unnamed_objects_keep_separate_selections(self)`](tests/test_window.py#L836) | Выбор безымянных объектов. Контрольные условия — `assertEqual(self.objects(), ['object', 'object'])`, `assertEqual(self.matrix(), IDENTITY.split(','))`. |
+| [`ObjectsTest.test_other_parts_of_object_stay_available(self)`](tests/test_window.py#L855) | FR-17: скрывается только тот &lt;o&gt;, который редактируется через имя. Контрольные условия — `assertEqual(self.objects(), ['two', 'outer', 'object', 'own'])`. |
+| [`ObjectsTest.test_no_objects(self)`](tests/test_window.py#L865) | Транспорт без объектов (FR-18). Контрольные условия — `assertEqual(self.objects(), [self.texts['no_objects']])`, `assertEqual(self.messages, [])`. |
+| [`ObjectsTest.test_search(self)`](tests/test_window.py#L871) | Поиск объектов (FR-19). Контрольные условия — `assertEqual(self.rows(self.window.objectList, only_shown=True), ['wheel'])`. |
+| [`ObjectsTest.test_values_of_wheel(self)`](tests/test_window.py#L877) | Параметры колеса (FR-24, FR-25, FR-26). Контрольные условия — `assertEqual(self.matrix(), ['1', '0', '0', '0', '-4.', '1', '0', '-1', '0'])`, `assertTrue(self.window.btnSaveMatrix.isEnabled())`. |
+| [`ObjectsTest.test_object_without_matrix(self)`](tests/test_window.py#L887) | Отсутствующая матрица (FR-24). Контрольные условия — `assertEqual(self.matrix(), IDENTITY.split(','))`. |
+| [`ObjectsTest.test_mouse_and_keyboard(self)`](tests/test_window.py#L892) | Выбор мышью и клавиатурой (FR-14, FR-27). Контрольные условия — `assertEqual(len(self.objects()), 5)`, `assertEqual(self.window.current_file_path, files.item(1).data(Qt.UserRole))`. |
+| [`ObjectsTest.test_mouse_and_keyboard.click(list_widget, row)`](tests/test_window.py#L901) | Выбирает позицию мышью для сравнения с клавиатурной навигацией. |
 
-#### [`class LiveReloadTest(WindowTestCase)`](tests/test_window.py#L890)
+#### [`class LiveReloadTest(WindowTestCase)`](tests/test_window.py#L923)
 
 Проверяет сохранение выбора, поиска и правок при внешней перезаписи документа.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`LiveReloadTest.wait_for(self, condition)`](tests/test_window.py#L891) | Обрабатывает события до достижения условия обновления или истечения тайм-аута. |
-| [`LiveReloadTest.test_external_write_updates_objects_and_preserves_search(self)`](tests/test_window.py#L897) | Обновление объектов с сохранением поиска. Контрольные условия — `assertEqual(self.objects(), ['seat', 'wheel'])`, `assertEqual(self.messages, [])`. |
-| [`LiveReloadTest.test_replacement_and_recreation(self)`](tests/test_window.py#L922) | Замена и повторное создание XML. Контрольные условия — `assertEqual(w.current_data, VEHICLE)`, `assertEqual(w.coordinateXLabel.text(), 'X  ·  —')`. |
-| [`LiveReloadTest.test_reordered_duplicates_use_coordinates(self)`](tests/test_window.py#L948) | Выбор дубликатов по координатам. Контрольные условия — `assertEqual(w.coordinateXLabel.text(), 'X  ·  1')`, `assertFalse(w.btnSaveMatrix.isEnabled())`. |
-| [`LiveReloadTest.test_unsaved_edits_are_never_overwritten_silently(self)`](tests/test_window.py#L961) | Защита несохранённых правок. Контрольные условия — `assertEqual(self.messages, [self.texts['external_change']])`, `assertEqual(self.matrix()[0], '5')`. |
-| [`LiveReloadTest.test_save_before_notification_does_not_overwrite_newer_file(self)`](tests/test_window.py#L980) | Защита более новой версии файла. Контрольные условия — `assertEqual(path.read_bytes(), data)`, `assertEqual(self.messages, [self.texts['external_change']])`. |
-| [`LiveReloadTest.test_switching_files_stops_old_watch(self)`](tests/test_window.py#L990) | Остановка наблюдения за старым файлом. Контрольные условия — `assertEqual(self.window.current_data, VEHICLE)`, `assertFalse(self.window._file_watcher.directories())`. |
+| [`LiveReloadTest.wait_for(self, condition)`](tests/test_window.py#L924) | Обрабатывает события до достижения условия обновления или истечения тайм-аута. |
+| [`LiveReloadTest.test_external_write_updates_objects_and_preserves_search(self)`](tests/test_window.py#L930) | Обновление объектов с сохранением поиска. Контрольные условия — `assertEqual(self.objects(), ['seat', 'wheel'])`, `assertEqual(self.messages, [])`. |
+| [`LiveReloadTest.test_replacement_and_recreation(self)`](tests/test_window.py#L955) | Замена и повторное создание XML. Контрольные условия — `assertEqual(w.current_data, VEHICLE)`, `assertEqual(w.coordinateXLabel.text(), 'X  ·  —')`. |
+| [`LiveReloadTest.test_reordered_duplicates_use_coordinates(self)`](tests/test_window.py#L981) | Выбор дубликатов по координатам. Контрольные условия — `assertEqual(w.coordinateXLabel.text(), 'X  ·  1')`, `assertFalse(w.btnSaveMatrix.isEnabled())`. |
+| [`LiveReloadTest.test_unsaved_edits_are_never_overwritten_silently(self)`](tests/test_window.py#L994) | Защита несохранённых правок. Контрольные условия — `assertEqual(self.messages, [self.texts['external_change']])`, `assertEqual(self.matrix()[0], '5')`. |
+| [`LiveReloadTest.test_save_before_notification_does_not_overwrite_newer_file(self)`](tests/test_window.py#L1013) | Защита более новой версии файла. Контрольные условия — `assertEqual(path.read_bytes(), data)`, `assertEqual(self.messages, [self.texts['external_change']])`. |
+| [`LiveReloadTest.test_switching_files_stops_old_watch(self)`](tests/test_window.py#L1023) | Остановка наблюдения за старым файлом. Контрольные условия — `assertEqual(self.window.current_data, VEHICLE)`, `assertFalse(self.window._file_watcher.directories())`. |
 
-#### [`class OpenErrorTest(WindowTestCase)`](tests/test_window.py#L1005)
+#### [`class OpenErrorTest(WindowTestCase)`](tests/test_window.py#L1038)
 
 Проверяет понятность сообщений при повреждённых и недоступных файлах.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`OpenErrorTest.assert_reason(self, reason, name='bad.xml')`](tests/test_window.py#L1006) | Сопоставляет отображённую причину ошибки с ожидаемым переводом. |
-| [`OpenErrorTest.test_unreadable_files(self)`](tests/test_window.py#L1013) | Ошибка чтения (FR-20, FR-22, TC-03). Контрольные условия — `assert_reason(reason)`, `assertLogs(level='ERROR')`. |
-| [`OpenErrorTest.test_other_files_still_open(self)`](tests/test_window.py#L1035) | Открытие после ошибки (NFR-02). Контрольные условия — `assertEqual(len(self.objects()), 5)`. |
-| [`OpenErrorTest.test_damaged_file_with_backup(self)`](tests/test_window.py#L1042) | Повреждённый XML с копией (FR-21, FR-50). Контрольные условия — `assertIn(self.texts['open_failed_hint'], self.messages[0])`, `assertEqual(len(self.objects()), 5)`. |
-| [`OpenErrorTest.test_deleted_file(self)`](tests/test_window.py#L1052) | Удаление открытого файла (FR-20, FR-50). Контрольные условия — `assert_reason(self.texts['reason_no_file'])`, `assertEqual(path.read_bytes(), VEHICLE)`. |
+| [`OpenErrorTest.assert_reason(self, reason, name='bad.xml')`](tests/test_window.py#L1039) | Сопоставляет отображённую причину ошибки с ожидаемым переводом. |
+| [`OpenErrorTest.test_unreadable_files(self)`](tests/test_window.py#L1046) | Ошибка чтения (FR-20, FR-22, TC-03). Контрольные условия — `assert_reason(reason)`, `assertLogs(level='ERROR')`. |
+| [`OpenErrorTest.test_other_files_still_open(self)`](tests/test_window.py#L1068) | Открытие после ошибки (NFR-02). Контрольные условия — `assertEqual(len(self.objects()), 5)`. |
+| [`OpenErrorTest.test_damaged_file_with_backup(self)`](tests/test_window.py#L1075) | Повреждённый XML с копией (FR-21, FR-50). Контрольные условия — `assertIn(self.texts['open_failed_hint'], self.messages[0])`, `assertEqual(len(self.objects()), 5)`. |
+| [`OpenErrorTest.test_deleted_file(self)`](tests/test_window.py#L1085) | Удаление открытого файла (FR-20, FR-50). Контрольные условия — `assert_reason(self.texts['reason_no_file'])`, `assertEqual(path.read_bytes(), VEHICLE)`. |
 
-#### [`class SaveTest(WindowTestCase)`](tests/test_window.py#L1065)
+#### [`class SaveTest(WindowTestCase)`](tests/test_window.py#L1098)
 
 Проверяет валидацию и запись изменённых полей, обработку отмены и конфликтов версий.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`SaveTest.test_no_changes(self)`](tests/test_window.py#L1066) | Запись без изменений (FR-35, TC-04). Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE)`, `assertEqual(self.notice(), self.texts['save_no_changes'])`. |
-| [`SaveTest.test_changes_only_edited_value(self)`](tests/test_window.py#L1076) | FR-28, FR-30, FR-36, TC-05, TC-06: длинное число рядом тоже остаётся целым. Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE.replace(b'r="1,0,0,0,-4', b'r="1.5,0,0,0,-4'))`, `assertEqual(self.messages, [])`. |
-| [`SaveTest.test_wheel_parameters(self)`](tests/test_window.py#L1084) | Запись параметров колеса (FR-31, FR-37). Контрольные условия — `assertEqual(path.read_bytes(), expected.replace(b' stiffness_factor="0.5"', b''))`, `assertFalse(self.window.wheelStiffnessEdit.isHidden())`. |
-| [`SaveTest.test_object_without_matrix(self)`](tests/test_window.py#L1093) | Добавление матрицы (FR-23, FR-37, TC-08). Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE.replace(b'<o sc="1"/>', b'<o sc="1" r="3,0,0,0,1,0,0,0,3"/>'))`, `assertEqual(self.objects(), before, 'после правки появился лишний объект')`. |
-| [`SaveTest.test_empty_matrix_field_means_zero(self)`](tests/test_window.py#L1105) | Ноль в пустом поле (FR-31). Контрольные условия — `assertIn(b'r="0,0,0,0,1,0,0,0,1"', path.read_bytes())`. |
-| [`SaveTest.test_invalid_values(self)`](tests/test_window.py#L1111) | Недопустимые значения (FR-32, FR-33, TC-07). Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE)`, `assertLogs(level='ERROR')`. |
-| [`SaveTest.test_second_save(self)`](tests/test_window.py#L1129) | Повторное сохранение (FR-35, FR-41). Контрольные условия — `assertEqual(self.backups(), ['bak1'])`. |
-| [`SaveTest.test_failed_write(self)`](tests/test_window.py#L1141) | FR-39: файл цел, а неудачная правка не попадает в следующее сохранение. Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE)`, `assertLogs(level='ERROR')`. |
-| [`SaveTest.test_deleted_file(self)`](tests/test_window.py#L1157) | Сохранение после удаления файла (FR-40). Контрольные условия — `assertFalse(path.exists())`, `assertIn(self.texts['reason_no_file'], self.messages[0])`. |
-| [`SaveTest.test_notice_disappears(self)`](tests/test_window.py#L1165) | Скрытие уведомления (FR-56). Контрольные условия — `assertEqual(self.window._toast_timer.interval(), 4000)`, `assertIsNone(self.notice())`. |
+| [`SaveTest.test_no_changes(self)`](tests/test_window.py#L1099) | Запись без изменений (FR-35, TC-04). Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE)`, `assertEqual(self.notice(), self.texts['save_no_changes'])`. |
+| [`SaveTest.test_changes_only_edited_value(self)`](tests/test_window.py#L1109) | FR-28, FR-30, FR-36, TC-05, TC-06: длинное число рядом тоже остаётся целым. Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE.replace(b'r="1,0,0,0,-4', b'r="1.5,0,0,0,-4'))`, `assertEqual(self.messages, [])`. |
+| [`SaveTest.test_wheel_parameters(self)`](tests/test_window.py#L1117) | Запись параметров колеса (FR-31, FR-37). Контрольные условия — `assertEqual(path.read_bytes(), expected.replace(b' stiffness_factor="0.5"', b''))`, `assertFalse(self.window.wheelStiffnessEdit.isHidden())`. |
+| [`SaveTest.test_object_without_matrix(self)`](tests/test_window.py#L1126) | Добавление матрицы (FR-23, FR-37, TC-08). Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE.replace(b'<o sc="1"/>', b'<o sc="1" r="3,0,0,0,1,0,0,0,3"/>'))`, `assertEqual(self.objects(), before, 'после правки появился лишний объект')`. |
+| [`SaveTest.test_empty_matrix_field_means_zero(self)`](tests/test_window.py#L1138) | Ноль в пустом поле (FR-31). Контрольные условия — `assertIn(b'r="0,0,0,0,1,0,0,0,1"', path.read_bytes())`. |
+| [`SaveTest.test_invalid_values(self)`](tests/test_window.py#L1144) | Недопустимые значения (FR-32, FR-33, TC-07). Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE)`, `assertLogs(level='ERROR')`. |
+| [`SaveTest.test_second_save(self)`](tests/test_window.py#L1162) | Повторное сохранение (FR-35, FR-41). Контрольные условия — `assertEqual(self.backups(), ['bak1'])`. |
+| [`SaveTest.test_failed_write(self)`](tests/test_window.py#L1174) | FR-39: файл цел, а неудачная правка не попадает в следующее сохранение. Контрольные условия — `assertEqual(path.read_bytes(), VEHICLE)`, `assertLogs(level='ERROR')`. |
+| [`SaveTest.test_deleted_file(self)`](tests/test_window.py#L1190) | Сохранение после удаления файла (FR-40). Контрольные условия — `assertFalse(path.exists())`, `assertIn(self.texts['reason_no_file'], self.messages[0])`. |
+| [`SaveTest.test_notice_disappears(self)`](tests/test_window.py#L1198) | Скрытие уведомления (FR-56). Контрольные условия — `assertEqual(self.window._toast_timer.interval(), 4000)`, `assertIsNone(self.notice())`. |
 
-#### [`class BackupTest(WindowTestCase)`](tests/test_window.py#L1174)
+#### [`class BackupTest(WindowTestCase)`](tests/test_window.py#L1207)
 
 Проверяет лимит копий, восстановление и обработку ошибок резервного копирования.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`BackupTest.setUp(self)`](tests/test_window.py#L1175) | Готовит документ и несколько версий для проверки операций восстановления. |
-| [`BackupTest.version(self, path=None)`](tests/test_window.py#L1179) | Первое число матрицы двери: по нему видно, какая это версия. |
-| [`BackupTest.test_keeps_given_number_of_backups(self)`](tests/test_window.py#L1184) | Лимит копий (FR-42, FR-47, FR-48, TC-10). Контрольные условия — `assertEqual(self.backups(), ['bak1', 'bak2', 'bak3'])`, `assertEqual(self.messages, [self.texts['no_backups_text']])`. |
-| [`BackupTest.test_lowered_limit(self)`](tests/test_window.py#L1206) | FR-42: лишние бэкапы удаляются, чужие остаются. Контрольные условия — `assertEqual(len(self.backups()), 5)`, `assertEqual(self.backups('other.xml'), ['bak5'])`. |
-| [`BackupTest.test_disabled(self)`](tests/test_window.py#L1218) | Отключение резервирования (FR-46). Контрольные условия — `assertEqual(self.version(), '2')`, `assertEqual(self.messages, [])`. |
-| [`BackupTest.test_failed_backup(self)`](tests/test_window.py#L1226) | Сбой резервирования (FR-43, FR-45, TC-11). Контрольные условия — `assertIn(self.texts['reason_no_space'], self.messages[0])`, `assertEqual(self.version(self.folder / 'ship.xml.bak1'), '1')`. |
-| [`BackupTest.test_failed_saves_do_not_push_out_backups(self)`](tests/test_window.py#L1240) | Сохранность копий после сбоя (FR-44). Контрольные условия — `assertEqual(self.backups(), ['bak1', 'bak2'])`, `assertEqual([self.version(self.folder / f'ship.xml.bak{i}') for i in (1, 2)], ['2', '1'])`. |
-| [`BackupTest.test_restore_without_vehicle(self)`](tests/test_window.py#L1249) | Восстановление без транспорта (FR-51). Контрольные условия — `assertEqual(self.messages, [self.texts['no_file_selected_text']])`. |
-| [`BackupTest.test_damaged_backup_does_not_replace_vehicle(self)`](tests/test_window.py#L1256) | Повреждённая резервная копия. Контрольные условия — `assertEqual(backup.read_bytes(), b'<v')`, `assertTrue(self.messages)`. |
-| [`BackupTest.test_restore_of_busy_file(self)`](tests/test_window.py#L1267) | Восстановление занятого файла (FR-51). Контрольные условия — `assertIn(self.texts['reason_no_access'], self.messages[0])`, `assertEqual(self.backups(), ['bak1'])`. |
+| [`BackupTest.setUp(self)`](tests/test_window.py#L1208) | Готовит документ и несколько версий для проверки операций восстановления. |
+| [`BackupTest.version(self, path=None)`](tests/test_window.py#L1212) | Первое число матрицы двери: по нему видно, какая это версия. |
+| [`BackupTest.test_keeps_given_number_of_backups(self)`](tests/test_window.py#L1217) | Лимит копий (FR-42, FR-47, FR-48, TC-10). Контрольные условия — `assertEqual(self.backups(), ['bak1', 'bak2', 'bak3'])`, `assertEqual(self.messages, [self.texts['no_backups_text']])`. |
+| [`BackupTest.test_lowered_limit(self)`](tests/test_window.py#L1239) | FR-42: лишние бэкапы удаляются, чужие остаются. Контрольные условия — `assertEqual(len(self.backups()), 5)`, `assertEqual(self.backups('other.xml'), ['bak5'])`. |
+| [`BackupTest.test_disabled(self)`](tests/test_window.py#L1251) | Отключение резервирования (FR-46). Контрольные условия — `assertEqual(self.version(), '2')`, `assertEqual(self.messages, [])`. |
+| [`BackupTest.test_failed_backup(self)`](tests/test_window.py#L1259) | Сбой резервирования (FR-43, FR-45, TC-11). Контрольные условия — `assertIn(self.texts['reason_no_space'], self.messages[0])`, `assertEqual(self.version(self.folder / 'ship.xml.bak1'), '1')`. |
+| [`BackupTest.test_failed_saves_do_not_push_out_backups(self)`](tests/test_window.py#L1273) | Сохранность копий после сбоя (FR-44). Контрольные условия — `assertEqual(self.backups(), ['bak1', 'bak2'])`, `assertEqual([self.version(self.folder / f'ship.xml.bak{i}') for i in (1, 2)], ['2', '1'])`. |
+| [`BackupTest.test_restore_without_vehicle(self)`](tests/test_window.py#L1282) | Восстановление без транспорта (FR-51). Контрольные условия — `assertEqual(self.messages, [self.texts['no_file_selected_text']])`. |
+| [`BackupTest.test_damaged_backup_does_not_replace_vehicle(self)`](tests/test_window.py#L1289) | Повреждённая резервная копия. Контрольные условия — `assertEqual(backup.read_bytes(), b'<v')`, `assertTrue(self.messages)`. |
+| [`BackupTest.test_restore_of_busy_file(self)`](tests/test_window.py#L1300) | Восстановление занятого файла (FR-51). Контрольные условия — `assertIn(self.texts['reason_no_access'], self.messages[0])`, `assertEqual(self.backups(), ['bak1'])`. |
 
-#### [`class ClearBackupsTest(WindowTestCase)`](tests/test_window.py#L1278)
+#### [`class ClearBackupsTest(WindowTestCase)`](tests/test_window.py#L1311)
 
 Проверяет выборочное удаление резервных копий и защиту остальных файлов.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`ClearBackupsTest.setUp(self)`](tests/test_window.py#L1279) | Создаёт сценарий с копиями и обычными файлами в тестовой папке. |
-| [`ClearBackupsTest.clear(self)`](tests/test_window.py#L1286) | Запускает очистку через окно настроек с заданным ответом на подтверждение. |
-| [`ClearBackupsTest.clear.clean(dialog)`](tests/test_window.py#L1287) | Выполняет действие очистки в открытом диалоге и возвращает его результат. |
-| [`ClearBackupsTest.names(self)`](tests/test_window.py#L1297) | Собирает имена файлов после операции для проверки отсутствия лишних удалений. |
-| [`ClearBackupsTest.test_refusal(self)`](tests/test_window.py#L1300) | Отказ от удаления (FR-54, TC-13). Контрольные условия — `assertEqual(self.names(), before)`, `assertEqual(self.messages, [question])`. |
-| [`ClearBackupsTest.test_consent(self)`](tests/test_window.py#L1309) | Подтверждение удаления (FR-52, FR-55, TC-13). Контрольные условия — `assertEqual(self.names(), {'ship.xml', 'note.txt.bak1', 'ship.xml.bak', 'sub'})`, `assertEqual(self.notice(), self.texts['backups_deleted'].format(2))`. |
-| [`ClearBackupsTest.test_cleanup_keeps_pending_settings(self)`](tests/test_window.py#L1318) | Сохранение настроек при очистке. Контрольные условия — `assertEqual(w.backup_count, before)`, `assertTrue(dialog.isVisible())`. |
-| [`ClearBackupsTest.test_cleanup_keeps_pending_settings.clean(dialog)`](tests/test_window.py#L1325) | Проверяет сохранение несохранённых значений настроек в ходе очистки. |
-| [`ClearBackupsTest.test_cleanup_errors_keep_settings_open(self)`](tests/test_window.py#L1343) | Окно настроек после ошибки. Контрольные условия — `assertEqual(len(self.messages), 3)`, `assertIsNone(self.notice())`. |
-| [`ClearBackupsTest.test_cleanup_errors_keep_settings_open.clean(dialog)`](tests/test_window.py#L1352) | Имитирует ошибку удаления и проверяет доступность настроек после неё. |
-| [`ClearBackupsTest.test_nothing_to_delete(self)`](tests/test_window.py#L1369) | Очистка пустой папки (FR-53). Контрольные условия — `assertEqual(self.messages, [self.texts['no_folder_text'], self.texts['no_backups_in_folder_text']])`. |
+| [`ClearBackupsTest.setUp(self)`](tests/test_window.py#L1312) | Создаёт сценарий с копиями и обычными файлами в тестовой папке. |
+| [`ClearBackupsTest.clear(self)`](tests/test_window.py#L1319) | Запускает очистку через окно настроек с заданным ответом на подтверждение. |
+| [`ClearBackupsTest.clear.clean(dialog)`](tests/test_window.py#L1320) | Выполняет действие очистки в открытом диалоге и возвращает его результат. |
+| [`ClearBackupsTest.names(self)`](tests/test_window.py#L1330) | Собирает имена файлов после операции для проверки отсутствия лишних удалений. |
+| [`ClearBackupsTest.test_refusal(self)`](tests/test_window.py#L1333) | Отказ от удаления (FR-54, TC-13). Контрольные условия — `assertEqual(self.names(), before)`, `assertEqual(self.messages, [question])`. |
+| [`ClearBackupsTest.test_consent(self)`](tests/test_window.py#L1342) | Подтверждение удаления (FR-52, FR-55, TC-13). Контрольные условия — `assertEqual(self.names(), {'ship.xml', 'note.txt.bak1', 'ship.xml.bak', 'sub'})`, `assertEqual(self.notice(), self.texts['backups_deleted'].format(2))`. |
+| [`ClearBackupsTest.test_cleanup_keeps_pending_settings(self)`](tests/test_window.py#L1351) | Сохранение настроек при очистке. Контрольные условия — `assertEqual(w.backup_count, before)`, `assertTrue(dialog.isVisible())`. |
+| [`ClearBackupsTest.test_cleanup_keeps_pending_settings.clean(dialog)`](tests/test_window.py#L1358) | Проверяет сохранение несохранённых значений настроек в ходе очистки. |
+| [`ClearBackupsTest.test_cleanup_errors_keep_settings_open(self)`](tests/test_window.py#L1376) | Окно настроек после ошибки. Контрольные условия — `assertEqual(len(self.messages), 3)`, `assertIsNone(self.notice())`. |
+| [`ClearBackupsTest.test_cleanup_errors_keep_settings_open.clean(dialog)`](tests/test_window.py#L1385) | Имитирует ошибку удаления и проверяет доступность настроек после неё. |
+| [`ClearBackupsTest.test_nothing_to_delete(self)`](tests/test_window.py#L1402) | Очистка пустой папки (FR-53). Контрольные условия — `assertEqual(self.messages, [self.texts['no_folder_text'], self.texts['no_backups_in_folder_text']])`. |
 
-#### [`class SettingsTest(WindowTestCase)`](tests/test_window.py#L1382)
+#### [`class SettingsTest(WindowTestCase)`](tests/test_window.py#L1415)
 
 Проверяет сохранение параметров приложения, оформление тем и отображение диалогов.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`SettingsTest.test_settings_preview_palette_and_slider_fields(self)`](tests/test_window.py#L1385) | Палитра и параметры ползунков. Контрольные условия — `assertEqual(dialog.slider_min.height(), dialog.combo_step.height())`, `assertTrue(dialog.settingsOverlay.isHidden())`. |
-| [`SettingsTest.test_settings_preview_palette_and_slider_fields.choose(palette)`](tests/test_window.py#L1400) | Выбирает цвет подсветки для проверки палитры и образца текста. |
-| [`SettingsTest.state(self, window=None)`](tests/test_window.py#L1417) | Снимает набор параметров окна, чтобы сравнить его с результатом применения или отмены. |
-| [`SettingsTest.after_restart(self)`](tests/test_window.py#L1422) | Пересоздаёт окно и возвращает состояние настроек после запуска. |
-| [`SettingsTest.fill(dialog, language, background, backups_on, count, weeks)`](tests/test_window.py#L1426) | `@staticmethod` Заполняет поля диалога набором контрольных значений. |
-| [`SettingsTest.change(self, values, button)`](tests/test_window.py#L1433) | Изменяет настройки через тестовый диалог с заданным способом выхода. |
-| [`SettingsTest.change.action(dialog)`](tests/test_window.py#L1434) | Передаёт управляемое действие окну и фиксирует результат применения параметров. |
-| [`SettingsTest.test_defaults(self)`](tests/test_window.py#L1439) | Начальные настройки (FR-01). Контрольные условия — `assertEqual(self.state(self.create_window(empty)), ('en', 'gradient', True, 3, 1))`. |
-| [`SettingsTest.test_survive_restart(self)`](tests/test_window.py#L1444) | Настройки после перезапуска (FR-03, TC-14). Контрольные условия — `assertEqual(self.state(), values)`, `assertEqual(self.after_restart(), values)`. |
-| [`SettingsTest.test_theme_updates_editor_and_dialogs(self)`](tests/test_window.py#L1452) | Темы редактора и диалогов. Контрольные условия — `assertEqual(w.matrixRow1Col1Edit.text(), '7')`, `assertEqual(dialog.combo_bg.palette().color(QPalette.ButtonText).name(), color)`. |
-| [`SettingsTest.test_theme_updates_editor_and_dialogs.check(dialog)`](tests/test_window.py#L1468) | Сравнивает оформление редактора и открытого диалога в выбранной теме. |
-| [`SettingsTest.test_settings_and_filter_follow_folder_dialog_theme(self)`](tests/test_window.py#L1475) | Согласованность оформления диалогов. Контрольные условия — `assertEqual(dialog.main_widget.geometry(), dialog.rect())`, `assertTrue(w.settingsOverlay.isHidden())`. |
-| [`SettingsTest.test_settings_and_filter_follow_folder_dialog_theme.check(dialog)`](tests/test_window.py#L1479) | Проверяет единый стиль настроек и фильтра относительно проводника. |
-| [`SettingsTest.test_dropdown_corners(self)`](tests/test_window.py#L1499) | Проверяем окно целиком, включая подложку за скруглённой рамкой. Контрольные условия — `assertEqual(image.pixelColor(image.width() // 2, 2).alpha(), 255)`, `assertTrue(dialog.isVisible())`. |
-| [`SettingsTest.test_dropdown_corners.check_corners(popup)`](tests/test_window.py#L1506) | Проверяет углы изображения выпадающего меню на наличие непрозрачного фона. |
-| [`SettingsTest.test_dropdown_corners.check_dialog(dialog)`](tests/test_window.py#L1513) | Открывает выпадающие элементы диалога для проверки их скругления. |
-| [`SettingsTest.test_cancel(self)`](tests/test_window.py#L1541) | Отмена настроек (FR-03). Контрольные условия — `assertEqual(self.state(), before)`, `assertEqual(self.after_restart(), before)`. |
-| [`SettingsTest.test_damaged_values(self)`](tests/test_window.py#L1548) | Повреждённые настройки (FR-01). Контрольные условия — `assertEqual(self.after_restart(), ('en', 'gradient', True, 10, 1))`. |
-| [`SettingsTest.test_clear_logs(self)`](tests/test_window.py#L1556) | FR-04, FR-68, FR-69: журналы очищаются сразу, настройки по кнопке сохранения. Контрольные условия — `assertEqual({path.name for path in self.logs.iterdir()}, {'notes.txt', today})`, `assertEqual(self.messages, [])`. |
-| [`SettingsTest.test_clear_logs.clean(dialog)`](tests/test_window.py#L1564) | Инициирует очистку журналов в настройках и проверяет её последствия. |
+| [`SettingsTest.test_settings_preview_palette_and_slider_fields(self)`](tests/test_window.py#L1418) | Палитра и параметры ползунков. Контрольные условия — `assertEqual(dialog.slider_min.height(), dialog.combo_step.height())`, `assertTrue(dialog.settingsOverlay.isHidden())`. |
+| [`SettingsTest.test_settings_preview_palette_and_slider_fields.choose(palette)`](tests/test_window.py#L1433) | Выбирает цвет подсветки для проверки палитры и образца текста. |
+| [`SettingsTest.state(self, window=None)`](tests/test_window.py#L1450) | Снимает набор параметров окна, чтобы сравнить его с результатом применения или отмены. |
+| [`SettingsTest.after_restart(self)`](tests/test_window.py#L1455) | Пересоздаёт окно и возвращает состояние настроек после запуска. |
+| [`SettingsTest.fill(dialog, language, background, backups_on, count, weeks)`](tests/test_window.py#L1459) | `@staticmethod` Заполняет поля диалога набором контрольных значений. |
+| [`SettingsTest.change(self, values, button)`](tests/test_window.py#L1466) | Изменяет настройки через тестовый диалог с заданным способом выхода. |
+| [`SettingsTest.change.action(dialog)`](tests/test_window.py#L1467) | Передаёт управляемое действие окну и фиксирует результат применения параметров. |
+| [`SettingsTest.test_defaults(self)`](tests/test_window.py#L1472) | Начальные настройки (FR-01). Контрольные условия — `assertEqual(self.state(self.create_window(empty)), ('en', 'gradient', True, 3, 1))`. |
+| [`SettingsTest.test_survive_restart(self)`](tests/test_window.py#L1477) | Настройки после перезапуска (FR-03, TC-14). Контрольные условия — `assertEqual(self.state(), values)`, `assertEqual(self.after_restart(), values)`. |
+| [`SettingsTest.test_theme_updates_editor_and_dialogs(self)`](tests/test_window.py#L1485) | Темы редактора и диалогов. Контрольные условия — `assertEqual(w.matrixRow1Col1Edit.text(), '7')`, `assertEqual(dialog.combo_bg.palette().color(QPalette.ButtonText).name(), color)`. |
+| [`SettingsTest.test_theme_updates_editor_and_dialogs.check(dialog)`](tests/test_window.py#L1501) | Сравнивает оформление редактора и открытого диалога в выбранной теме. |
+| [`SettingsTest.test_settings_and_filter_follow_folder_dialog_theme(self)`](tests/test_window.py#L1508) | Согласованность оформления диалогов. Контрольные условия — `assertEqual(dialog.main_widget.geometry(), dialog.rect())`, `assertTrue(w.settingsOverlay.isHidden())`. |
+| [`SettingsTest.test_settings_and_filter_follow_folder_dialog_theme.check(dialog)`](tests/test_window.py#L1512) | Проверяет единый стиль настроек и фильтра относительно проводника. |
+| [`SettingsTest.test_dropdown_corners(self)`](tests/test_window.py#L1532) | Проверяем окно целиком, включая подложку за скруглённой рамкой. Контрольные условия — `assertEqual(image.pixelColor(image.width() // 2, 2).alpha(), 255)`, `assertTrue(dialog.isVisible())`. |
+| [`SettingsTest.test_dropdown_corners.check_corners(popup)`](tests/test_window.py#L1539) | Проверяет углы изображения выпадающего меню на наличие непрозрачного фона. |
+| [`SettingsTest.test_dropdown_corners.check_dialog(dialog)`](tests/test_window.py#L1546) | Открывает выпадающие элементы диалога для проверки их скругления. |
+| [`SettingsTest.test_cancel(self)`](tests/test_window.py#L1574) | Отмена настроек (FR-03). Контрольные условия — `assertEqual(self.state(), before)`, `assertEqual(self.after_restart(), before)`. |
+| [`SettingsTest.test_damaged_values(self)`](tests/test_window.py#L1581) | Повреждённые настройки (FR-01). Контрольные условия — `assertEqual(self.after_restart(), ('en', 'gradient', True, 10, 1))`. |
+| [`SettingsTest.test_clear_logs(self)`](tests/test_window.py#L1589) | FR-04, FR-68, FR-69: журналы очищаются сразу, настройки по кнопке сохранения. Контрольные условия — `assertEqual({path.name for path in self.logs.iterdir()}, {'notes.txt', today})`, `assertEqual(self.messages, [])`. |
+| [`SettingsTest.test_clear_logs.clean(dialog)`](tests/test_window.py#L1597) | Инициирует очистку журналов в настройках и проверяет её последствия. |
 
-#### [`class WarningTest(WindowTestCase)`](tests/test_window.py#L1581)
+#### [`class WarningTest(WindowTestCase)`](tests/test_window.py#L1614)
 
 Проверяет безопасную отмену предупреждения при закрытии окна или нажатии клавиши.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`WarningTest.test_confirmation_requires_explicit_consent(self)`](tests/test_window.py#L1582) | FR-57. Клавиши Enter, Esc и крестик не подтверждают удаление. Контрольные условия — `assertTrue(box.windowFlags() & Qt.FramelessWindowHint)`, `assertEqual(box.result(), QDialog.Accepted if action == 'confirm' else QDialog.Rejected)`. |
+| [`WarningTest.test_confirmation_requires_explicit_consent(self)`](tests/test_window.py#L1615) | FR-57. Клавиши Enter, Esc и крестик не подтверждают удаление. Контрольные условия — `assertTrue(box.windowFlags() & Qt.FramelessWindowHint)`, `assertEqual(box.result(), QDialog.Accepted if action == 'confirm' else QDialog.Rejected)`. |
 
-#### [`class LanguageTest(WindowTestCase)`](tests/test_window.py#L1613)
+#### [`class LanguageTest(WindowTestCase)`](tests/test_window.py#L1646)
 
 Проверяет применение переводов во всех окнах и состояние всплывающих подсказок.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`LanguageTest.test_button_tooltips(self)`](tests/test_window.py#L1614) | При смене языка подсказки всех кнопок берутся из текущего перевода. Контрольные условия — `assertEqual(window.findChild(QLabel, 'folderDialogTitle').text(), texts['select_folder'])`, `assertEqual(window.findChild(QLabel, 'storageTitle').text(), texts['settings_storage'])`. |
-| [`LanguageTest.test_button_tooltips.check_buttons(window)`](tests/test_window.py#L1616) | Сравнивает тексты кнопок и подсказок с текущим словарём, учитывая исключения для флажков фильтра. |
-| [`LanguageTest.test_tooltip_alignment_on_quick_switch(self)`](tests/test_window.py#L1653) | Меняем текст без пауз и без скрытия подсказки между кнопками. Контрольные условия — `assertEqual(tip.text(), button.toolTip())`, `assertEqual(tip.size(), original_size)`. |
-| [`LanguageTest.test_tooltips_follow_selection_and_guide(self)`](tests/test_window.py#L1676) | Подсказки при выборе объекта и открытии справки. Контрольные условия — `assertEqual(save.toolTip(), self.texts['tip_select_object'])`, `assertEqual(guide.toolTip(), self.texts['tip_hide_guide'])`. |
-| [`LanguageTest.test_switch_updates_everything_shown(self)`](tests/test_window.py#L1692) | Смена языка интерфейса (FR-60, TC-15). Контрольные условия — `assertEqual(self.matrix()[0], '7')`, `assertEqual(self.window.vehicleCountLabel.text(), texts['file_count'].format(1))`. |
-| [`LanguageTest.test_service_rows(self)`](tests/test_window.py#L1707) | Переводы служебных строк (FR-60). Контрольные условия — `assertEqual(self.objects(), [TEXTS['ja']['no_objects']])`. |
+| [`LanguageTest.test_button_tooltips(self)`](tests/test_window.py#L1647) | При смене языка подсказки всех кнопок берутся из текущего перевода. Контрольные условия — `assertEqual(window.findChild(QLabel, 'folderDialogTitle').text(), texts['select_folder'])`, `assertEqual(window.findChild(QLabel, 'storageTitle').text(), texts['settings_storage'])`. |
+| [`LanguageTest.test_button_tooltips.check_buttons(window)`](tests/test_window.py#L1649) | Сравнивает тексты кнопок и подсказок с текущим словарём, учитывая исключения для флажков фильтра. |
+| [`LanguageTest.test_tooltip_alignment_on_quick_switch(self)`](tests/test_window.py#L1686) | Меняем текст без пауз и без скрытия подсказки между кнопками. Контрольные условия — `assertEqual(tip.text(), button.toolTip())`, `assertEqual(tip.size(), original_size)`. |
+| [`LanguageTest.test_tooltips_follow_selection_and_guide(self)`](tests/test_window.py#L1709) | Подсказки при выборе объекта и открытии справки. Контрольные условия — `assertEqual(save.toolTip(), self.texts['tip_select_object'])`, `assertEqual(guide.toolTip(), self.texts['tip_hide_guide'])`. |
+| [`LanguageTest.test_switch_updates_everything_shown(self)`](tests/test_window.py#L1725) | Смена языка интерфейса (FR-60, TC-15). Контрольные условия — `assertEqual(self.matrix()[0], '7')`, `assertEqual(self.window.vehicleCountLabel.text(), texts['file_count'].format(1))`. |
+| [`LanguageTest.test_service_rows(self)`](tests/test_window.py#L1740) | Переводы служебных строк (FR-60). Контрольные условия — `assertEqual(self.objects(), [TEXTS['ja']['no_objects']])`. |
 
-#### [`class SpeedTest(WindowTestCase)`](tests/test_window.py#L1715)
+#### [`class SpeedTest(WindowTestCase)`](tests/test_window.py#L1748)
 
 Измеряет длительность поиска среди множества файлов и открытия крупного транспорта.
 
 | Сигнатура и ссылка на определение | Назначение и поведение |
 |---|---|
-| [`SpeedTest.test_open_big_vehicle(self)`](tests/test_window.py#L1716) | NFR-03: 6 МБ не дольше 3 секунд. Контрольные условия — `assertLess(time.perf_counter() - start, 3)`. |
-| [`SpeedTest.test_filter_many_files(self)`](tests/test_window.py#L1729) | NFR-05: 3000 построек не дольше 0,5 секунды. Контрольные условия — `assertLess(time.perf_counter() - start, 0.5)`. |
+| [`SpeedTest.test_open_big_vehicle(self)`](tests/test_window.py#L1749) | Выводит время открытия XML объёмом 6 МБ и проверяет, что оно меньше 3 секунд (NFR-03). |
+| [`SpeedTest.test_filter_many_files(self)`](tests/test_window.py#L1764) | Выводит время фильтрации 3000 файлов и проверяет, что оно меньше 0,5 секунды (NFR-05). |
+
+<a id="tests-vulkan-device-py"></a>
+
+### [tests/vulkan_device.py](tests/vulkan_device.py)
+
+Отдельный процесс Qt проверяет кадры и выбор на устройстве Vulkan. Код 77 обозначает недоступность Vulkan при первичной инициализации.
+
+| Сигнатура и ссылка на определение | Назначение и поведение |
+|---|---|
+| [`check_frames(gpu)`](tests/vulkan_device.py#L14) | Проверяет выбор куба и стекла, обновление кеша, подсветку и повторное создание ресурсов после смены сцены и размера окна. |
+| [`check_invalid_shader(gpu)`](tests/vulkan_device.py#L55) | Передаёт пустой QShader при сборке и проверяет причину остановки создания графического конвейера. |

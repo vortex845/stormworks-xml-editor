@@ -43,8 +43,10 @@ void main() {
     if (dot(axisX,cof[0]) < 0.0) n = -n;
     // The same draw can contain both signs of the determinant. Cull by
     // the corrected normal, preserving double-sided panes and markers.
-    if (material.w < 3.0 && dot(n, depth.xyz) >= 0.0)
+    if (material.w < 3.0 && dot(n, depth.xyz) >= 0.0) {
         gl_Position = vec4(0.0, 0.0, -1.0, 1.0);
+        return;
+    }
     vec3 base = material.w == 1.0 ? material.rgb : material.w == 2.0 ? rim : paint;
     float light = 0.82 + 0.32 * dot(n,vec3(-0.25,0.85,0.42));
     face = vec4(base * light, material.w == 3.0 ? 0.38 : 1.0);

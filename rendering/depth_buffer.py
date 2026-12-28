@@ -1,7 +1,7 @@
 """Глубина граней для ортографического просмотра, подсветки и выбора мышью."""
 
 from array import array
-from ctypes import CDLL, c_int, c_void_p
+from ctypes import CDLL, byref, c_int, c_size_t, c_uint8, c_uint32, c_void_p
 from math import ceil, hypot
 from pathlib import Path
 from struct import iter_unpack
@@ -32,6 +32,9 @@ def _load_accelerator():
     if hasattr(library, "raster_colors"):
         library.raster_colors.argtypes = [c_int, c_int] + [c_void_p] * 4
         library.raster_colors.restype = None
+    if hasattr(library, "count_visible_ids"):
+        library.count_visible_ids.argtypes = [c_void_p, c_size_t, c_uint32]
+        library.count_visible_ids.restype = c_int
     for name, count in (("project_blocks", 4), ("pack_instances", 3)):
         method = getattr(library, name, None)
         if method is not None:
@@ -41,6 +44,24 @@ def _load_accelerator():
 
 
 _accelerator = _load_accelerator()
+
+
+def count_visible_ids(image, blocks):
+    """Число разных номеров в карте выбора Vulkan без копии массива пикселей."""
+    if image.isNull() or not blocks:
+        return 0
+    if image.format() != QImage.Format_RGBA8888 or image.bytesPerLine() != image.width() * 4:
+        raise ValueError("Expected a tightly packed RGBA8888 picking image")
+    native = getattr(_accelerator, "count_visible_ids", None)
+    if native:
+        start = c_uint8.from_buffer(image.bits())
+        total = native(byref(start), image.width() * image.height(), blocks)
+        if total >= 0:
+            return total
+    colors = set(image.constBits().cast("I"))
+    if sys.byteorder == "little":
+        return sum(0 < (color & 0xffffff) <= blocks for color in colors)
+    return sum(0 < int.from_bytes(color.to_bytes(4, "big")[:3], "little") <= blocks for color in colors)
 
 
 class SceneInstances:
@@ -245,8 +266,6 @@ class DepthBuffer:
         self.ids, self.flags = render(offsets[0])
         # Стекло не стирает цвет деталей за ним, но участвует в выборе как обычная грань.
         self.glass, self.glass_flags = render(offsets[1]) if max(offsets[1]) >= 0 else (None, None)
-        self.visible = sum(bool((flag | (self.glass_flags[i] if self.glass_flags else 0)) & VISIBLE)
-                           for i, flag in enumerate(self.flags))
         self._regions = {}
 
     def pick(self, point):

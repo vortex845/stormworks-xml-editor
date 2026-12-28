@@ -10,8 +10,9 @@ import re
 import time
 import xml.etree.ElementTree as ET
 from difflib import SequenceMatcher
+from xml.parsers import expat
 
-from PySide6.QtCore import QObject, QPointF, QRect, Qt, QTimer, Signal
+from PySide6.QtCore import QObject, QPointF, QRect, QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor, QFont, QFontMetricsF, QPainter, QSyntaxHighlighter, QTextCharFormat,
     QTextCursor, QTextDocument, QTextFormat, QTextLayout, QTextOption,
@@ -56,24 +57,55 @@ LARGE_DOCUMENT = 256 * 1024
 COLOR_PAGE = 2048
 MAX_CACHED_RANGES = 16384
 _NON_BMP = re.compile(r"[\U00010000-\U0010ffff]")
-_COMPONENTS = re.compile(
-    r"<!--.*?(?:-->|\Z)|<!\[CDATA\[.*?(?:\]\]>|\Z)|"
-    r"(?P<component><c(?=[\s/>])[^>]*>(?:(?<!/>)\s*<o(?=[\s/>]))?|<o(?=[\s/>]))", re.S)
+_INDENT = 2
+# Не разбиваем содержимое комментариев, литералов и внутренних объявлений DTD.
+_MARKUP = re.compile(
+    r"<!--.*?(?:-->|\Z)|<!\[CDATA\[.*?(?:\]\]>|\Z)|<\?.*?(?:\?>|\Z)|"
+    r"""<!DOCTYPE(?:[^>"'\[]|"[^"]*"|'[^']*'|\[.*?\]\s*(?=>))*>|"""
+    r"""<[^<>"']*(?:(?:"[^"]*"|'[^']*')[^<>"']*)*>""", re.S)
 
 
-def _object_breaks(text):
-    """Позиции для вёрстки в единицах UTF-16. Вложенный <o> остаётся с <c>."""
-    text = _NON_BMP.sub("xx", text)
-    breaks = []
-    for match in _COMPONENTS.finditer(text):
-        pos = match.start()
-        if not match.lastgroup or not pos:
-            continue
-        while pos and text[pos-1] in " \t":
+def _xml_lines(text):
+    """По номеру строки XML храним позиции тегов в UTF-16, отступы и ширину исходного поля слева."""
+    text = _NON_BMP.sub("xx", text).replace("\u2029", "\n")
+    lines = {}
+    number = base = 0
+    newline = text.find("\n")
+    levels = [0]
+    opening = None
+    for match in _MARKUP.finditer(text):
+        start, end = match.span()
+        kind = text[start + 1]
+        if kind == "/":
+            if len(levels) > 1:
+                levels.pop()
+            # Короткие значения вида <name>Текст</name> читаются целиком.
+            if opening is not None and text.find("\n", opening, start) < 0:
+                opening = None
+                continue
+        if 0 <= newline < start:
+            # Между тегами могут быть сотни строк скрипта. Храним только строки с тегами.
+            number += text.count("\n", newline, start)
+            base = text.rfind("\n", newline, start) + 1
+            newline = text.find("\n", start)
+        pos = start
+        while pos > base and text[pos - 1] in " \t":
             pos -= 1
-        if pos and text[pos-1] != "\n":
-            breaks.append(match.start())
-    return breaks
+        if pos != base:
+            pos = start
+        # Пробелы и табуляция в уже отформатированном XML занимают часть отступа.
+        existing = len(text[pos:start].expandtabs(4)) if pos < start else 0
+        if number not in lines:
+            lines[number] = array("I"), array("I"), existing
+        breaks, indents, _ = lines[number]
+        levels[-1] = max(levels[-1], existing)
+        breaks.append(pos - base)
+        indents.append(levels[-1])
+        opening = None
+        if kind not in "/!?" and text[end - 2] != "/":
+            opening = end
+            levels.append(levels[-1] + _INDENT)
+    return lines
 
 
 def _decode_xml(data):
@@ -83,16 +115,56 @@ def _decode_xml(data):
     first = _EOL.search(original)
     newline = first[0] if first else "\n"
     text = original.replace("\r\n", "\n").replace("\r", "\n")
-    return encoding, newline, original, text, len(text) >= LARGE_DOCUMENT
+    return encoding, newline, original, text, _xml_lines(text)
+
+
+def _expected_tag(text, code):
+    """Ищем незакрытый элемент только после ошибки вложенности или обрыва XML."""
+    errors = expat.errors
+    if code not in (errors.codes[errors.XML_ERROR_TAG_MISMATCH], errors.codes[errors.XML_ERROR_NO_ELEMENTS]):
+        return None
+    # Expat сам пропускает комментарии и CDATA, для <tag/> вызывает оба обработчика.
+    stack = []
+    parser = expat.ParserCreate()
+    parser.StartElementHandler = lambda name, attrs: stack.append(name)
+    parser.EndElementHandler = lambda name: stack.pop()
+    try:
+        parser.Parse(text, True)
+    except expat.ExpatError:
+        return stack[-1] if stack else None
+    return None
+
+
+def _check_xml(text):
+    """Фоновая проверка черновика без построения второго дерева транспорта."""
+    parser = ET.XMLParser(target=object())
+    try:
+        for start in range(0, len(text), LARGE_DOCUMENT):
+            parser.feed(text[start:start + LARGE_DOCUMENT])
+        parser.close()
+    except ET.ParseError as error:
+        return error.position, error.code, _expected_tag(text, error.code)
+    return None
 
 
 def _prepare_code(prepare, source, original, edited, newline):
     text = _restore_endings(original, edited, newline)
     encoding = _encoding(text)
     data = text.encode(encoding)
-    if encoding == "utf-8" and source.startswith(codecs.BOM_UTF8):
+    keep_bom = encoding == "utf-8" and source.startswith(codecs.BOM_UTF8)
+    if keep_bom:
         data = codecs.BOM_UTF8 + data
-    return prepare(data, validate=True), (encoding, text)
+    # Независимо от проверки черновика разбираем именно байты будущего файла.
+    try:
+        vehicle = prepare(data, validate=True)
+    except ET.ParseError as error:
+        # В редакторе нет BOM, который Expat считает первым символом строки.
+        line, column = error.position
+        if keep_bom and line == 1:
+            error.position = (1, max(0, column - 1))
+        error.expected_tag = _expected_tag(edited, error.code)
+        raise
+    return vehicle, (encoding, text)
 
 
 def _scan_colors(text, offset=0):
@@ -288,12 +360,16 @@ class XmlEditor(QPlainTextEdit):
         self.setLineWrapMode(QPlainTextEdit.WidgetWidth)
         self.setWordWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        # Постоянная ширина поля нужна и при коротком исходнике. Иначе при
+        # появлении полосы Qt сбрасывает разбивку, а затем снова скрывает её.
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
         self.document().setDocumentMargin(8)
         self._manager = self.document().documentLayout()
         self.colors = None
         self._colored_blocks = []
         self._format_cache = OrderedDict()
         self._incoming_lines = None
+        self._error_mark = None
         self.numbers = LineNumbers(self)
         self.highlighter = XmlHighlighter(self.document())
         self.document().setModified(False)
@@ -305,7 +381,8 @@ class XmlEditor(QPlainTextEdit):
         self._scroll_timer.setInterval(60)
         self._scroll_timer.timeout.connect(self._refresh_colors)
         self.verticalScrollBar().valueChanged.connect(self._schedule_colors)
-        self._breaks = []
+        self._lines = {}
+        self._edited_blocks = set()
         self.wrap_objects = True
         self._wrap_timer = QTimer(self)
         self._wrap_timer.setSingleShot(True)
@@ -325,17 +402,34 @@ class XmlEditor(QPlainTextEdit):
         # Снять пользовательскую разбивку строк, не меняя текст и историю undo.
         self.setLineWrapMode(QPlainTextEdit.NoWrap)
         self.setLineWrapMode(QPlainTextEdit.WidgetWidth)
-        self._breaks = None
+        self._lines = None
         self._wrap_timer.start(0)
 
     def _source_changed(self, position, removed, added):
         if removed or added:
-            self._breaks = None
+            block = self.document().findBlock(position)
+            if position + added >= block.position() + block.length():
+                self._lines = None
+            # При обновлении форматов Qt сбрасывает и начало следующей строки.
+            number = block.blockNumber()
+            self._edited_blocks.update((number, number + 1))
             self._wrap_timer.start(0)
 
     def _rewrap(self):
-        edited = self._breaks is None
-        self._wrap_objects()
+        edited = bool(self._edited_blocks)
+        changed = None
+        if self.wrap_objects and (edited or self._lines is None):
+            previous = self._lines
+            self._lines = _xml_lines(self.document().toRawText())
+            if previous is not None:
+                # Правка значения не требует перевёрстки соседних мегабайтных строк.
+                # Смена вложенности, напротив, затрагивает и следующие строки XML.
+                changed = self._edited_blocks | {
+                    n for n in self._lines.keys() | previous.keys()
+                    if previous.get(n) != self._lines.get(n)
+                }
+        self._edited_blocks.clear()
+        self._wrap_objects(changed)
         self.linesChanged.emit()
         if edited:
             self.ensureCursorVisible()
@@ -343,58 +437,79 @@ class XmlEditor(QPlainTextEdit):
     def _wrap_objects(self, changed=None):
         """Меняем только строки QTextLayout, сохраняя текст, поиск, undo и номера XML."""
         doc = self.document()
-        if not self.wrap_objects:
-            self._breaks = []
-            return
-        if self._breaks is None:
-            self._breaks = _object_breaks(doc.toRawText().replace("\u2029", "\n"))
-        if not self._breaks:
+        if not self.wrap_objects or self._lines is None:
             return
         margin = doc.documentMargin()
         width = max(1, self.viewport().width() - 2 * margin)
-        i = 0
-        while i < len(self._breaks):
-            block = doc.findBlock(self._breaks[i])
-            pos = block.position()
-            stop = bisect_left(self._breaks, pos + block.length(), i)
-            if changed is not None and pos not in changed:
-                i = stop
+        cell = self.tabStopDistance() / 4
+        max_indent = int(width * 0.4 / cell)
+        option = doc.defaultTextOption()
+        option.setWrapMode(self.wordWrapMode())
+        for number in self._lines if changed is None else changed:
+            block = doc.findBlockByNumber(number)
+            if not block.isValid():
                 continue
+            breaks, indents, existing = self._lines.get(number, ((), (), 0))
+            i, stop = 0, len(breaks)
             layout = block.layout()
+            # У ещё не показанных блоков Qt по умолчанию запрещает разрыв слова.
+            layout.setTextOption(option)
             layout.beginLayout()
             y = 0
+            indent = continuation = 0
             while (line := layout.createLine()).isValid():
-                line.setLineWidth(width)
-                start = pos + line.textStart()
-                while i < stop and self._breaks[i] <= start:
+                start = line.textStart()
+                while i < stop and breaks[i] <= start:
+                    indent = indents[i]
                     i += 1
-                if i < stop and self._breaks[i] < start + line.textLength():
-                    length = self._breaks[i] - start
-                    line.setNumColumns(length, width)
-                    # В Qt колонки считаются по графемам, а позиции по UTF-16.
-                    # Например, эмодзи занимает одну колонку и две позиции.
-                    if line.textLength() > length:
-                        line.setNumColumns(max(1, 2 * length - line.textLength()), width)
-                line.setPosition(QPointF(margin, y))
+                    continuation = indent + _INDENT
+                offset = max(0, min(indent, max_indent) - existing) * cell
+                existing = 0
+                available = width - offset
+                length = breaks[i] - start if i < stop else 0
+                if length and length * cell <= available:
+                    self._break_before_tag(line, length, available)
+                    if line.naturalTextWidth() > available:
+                        line.setLineWidth(available)
+                else:
+                    line.setLineWidth(available)
+                    if length and length < line.textLength():
+                        self._break_before_tag(line, length, available)
+                line.setPosition(QPointF(margin + offset, y))
                 y += line.height()
+                indent = continuation
             layout.endLayout()
             block.setLineCount(layout.lineCount())
-            i = stop
         self._manager.documentSizeChanged.emit(self._manager.documentSize())
         self.viewport().update()
         self.numbers.update()
 
-    def set_source(self, text, *, large):
+    @staticmethod
+    def _break_before_tag(line, length, width):
+        """Qt считает колонки по графемам и табуляции, позиции тегов заданы в UTF-16."""
+        columns = length
+        low, high = 1, 4 * length
+        while low <= high:
+            line.setNumColumns(columns, width)
+            delta = length - line.textLength()
+            if not delta:
+                return
+            if delta < 0:
+                high = columns - 1
+            else:
+                low = columns + 1
+            columns = min(high, max(low, columns + delta))
+
+    def set_source(self, text, *, large, lines):
         self._scroll_timer.stop()
         self.colors = None
         self._colored_blocks.clear()
         self.clear_format_cache()
         self.highlighter.setDocument(None)
         if large:
-            # Резервируем ширину номеров и полосы прокрутки до разбивки
+            # Резервируем ширину номеров до разбивки
             # длинных строк, иначе Qt меняет ширину уже готового документа.
             self._incoming_lines = text.count("\n") + 1
-            self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
             self._layout_gutter()
             # Перед первой разбивкой на экранные строки у Qt уже должны быть
             # шрифты первого экрана. Иначе длинный блок верстается дважды.
@@ -405,13 +520,14 @@ class XmlEditor(QPlainTextEdit):
             finally:
                 self.document().contentsChange.disconnect(prime)
                 self._incoming_lines = None
-                self.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         else:
             self.setPlainText(text)
             self.highlighter.setDocument(self.document())
             self.highlighter.rehighlight()
         self.document().setModified(False)
         self._wrap_timer.stop()
+        self._edited_blocks.clear()
+        self._lines = lines
         self._wrap_objects()
         self._mark_line()
 
@@ -438,8 +554,38 @@ class XmlEditor(QPlainTextEdit):
         line.cursor.clearSelection()
         line.format.setBackground(QColor("#35393F"))
         line.format.setProperty(QTextFormat.FullWidthSelection, True)
-        self.setExtraSelections([line] if self.document().characterCount() > 1 else [])
+        selections = [line] if self.document().characterCount() > 1 else []
+        if self._error_mark is not None:
+            selections.append(self._error_mark)
+        self.setExtraSelections(selections)
         self.numbers.update()
+
+    def mark_xml_error(self, position):
+        """Отмечаем место ошибки без изменения текста, выделения и истории отмены."""
+        self._error_mark = None
+        cursor = None
+        if position is not None:
+            line, column = position
+            block = self.document().findBlockByNumber(line - 1)
+            if block.isValid():
+                # Expat считает символы XML, Qt адресует текст в единицах UTF-16.
+                prefix = block.text()[:column]
+                cursor = QTextCursor(block)
+                cursor.setPosition(block.position() + len(prefix.encode("utf-16-le")) // 2)
+                mark = QTextEdit.ExtraSelection()
+                mark.cursor = QTextCursor(cursor)
+                if cursor.atBlockEnd():
+                    if cursor.atBlockStart():
+                        mark.format.setProperty(QTextFormat.FullWidthSelection, True)
+                    else:
+                        mark.cursor.movePosition(QTextCursor.PreviousCharacter, QTextCursor.KeepAnchor)
+                else:
+                    mark.cursor.movePosition(QTextCursor.NextCharacter, QTextCursor.KeepAnchor)
+                mark.format.setBackground(QColor("#973D40"))
+                mark.format.setForeground(QColor("#FFFFFF"))
+                self._error_mark = mark
+        self._mark_line()
+        return cursor
 
     def _visible_intervals(self):
         rect = self.viewport().rect()
@@ -553,14 +699,22 @@ class XmlEditor(QPlainTextEdit):
             layout = block.layout()
             if layout.formats() != ranges:
                 layout.setFormats(ranges)
-                # Не запускаем стандартную вёрстку Qt перед своей. Иначе полоса
-                # прокрутки на миг укорачивается и теряет конец длинного файла.
-                i = bisect_left(self._breaks or (), pos)
-                if self._breaks and i < len(self._breaks) and self._breaks[i] < pos + block.length():
-                    changed.add(pos)
+                # Сбрасываем накопленную область форматирования в пределах блока.
+                # Иначе Qt добавит её целиком к следующей правке текста.
+                number = block.blockNumber()
+                if self.wrap_objects and self._lines:
+                    # До восстановления отступов Qt видит укороченный документ.
+                    # Передаём полосе прокрутки только окончательную высоту.
+                    with QSignalBlocker(self._manager):
+                        self.document().markContentsDirty(pos, block.length() - 1)
+                    changed.add(number)
                 else:
-                    self.document().markContentsDirty(pos, block.length())
+                    self.document().markContentsDirty(pos, block.length() - 1)
         if changed:
+            # В одном обновлении Qt может сбросить и промежуточные блоки,
+            # например при переходе от начала файла сразу в конец.
+            doc = self.document()
+            changed.update(n for n in self._lines if not doc.findBlockByNumber(n).layout().lineCount())
             self._wrap_objects(changed)
             self.linesChanged.emit()
 
@@ -634,7 +788,11 @@ class CodeTab(QObject):
         footer = ui.codeFooter
         self.message = QLabel()
         self.message.setObjectName("codeMessage")
+        self.message.setTextFormat(Qt.PlainText)
         self.message.setWordWrap(True)
+        self._issue = None
+        self._check_timer = QTimer(self, singleShot=True, interval=500)
+        self._check_timer.timeout.connect(self._check_draft)
         footer.addWidget(self.message, 1)
         self.discard_button = QPushButton()
         self.discard_button.setObjectName("btnCodeDiscard")
@@ -708,7 +866,7 @@ class CodeTab(QObject):
         # Строка относится к XML, столбец — к сетке на экране. Qt уже учёл
         # переносы, табуляцию, составные символы и ширину подставленных шрифтов.
         if line.isValid():
-            x = line.cursorToX(offset)[0] - line.x()
+            x = line.cursorToX(offset)[0] - self.editor.document().documentMargin()
         else:
             x = self.editor.cursorRect(cursor).x() - self.editor.document().documentMargin()
         cell = self.editor.tabStopDistance() / 4
@@ -717,6 +875,8 @@ class CodeTab(QObject):
 
     def _modified_changed(self, modified):
         # Не допускаем две независимые версии одного файла в форме и в коде.
+        if not modified:
+            self._cancel_check()
         self.ui.update_edit_locks()
         self._update_status()
         if not modified:
@@ -741,13 +901,21 @@ class CodeTab(QObject):
             eol = {"\r\n": "CRLF", "\n": "LF", "\r": "CR"}[self.newline]
             self.format.setText(f"{self.encoding.upper()}    ·    {eol}")
             self.editor.setPlaceholderText("")
+            if self._issue:
+                reason = self._issue_text()
+                self.message.setText(reason[:1].upper() + reason[1:])
+                return
             self.message.setText(self.texts["vis_read_only"] if self.ui.preview_only else
                                  self.texts["tip_vis_pending"] if self.ui.visualization.modified else
                                  self.texts["code_read_only"] if locked else
                                  self.texts["code_dirty"] if self.modified else "")
 
     def _text_changed(self, position, removed, added):
-        if self._large and (removed or added):
+        if not (removed or added):
+            return
+        self._cancel_check()
+        self._check_timer.start()
+        if self._large:
             length = self.editor.document().characterCount() - 1
             tail = max(0, length - position - added)
             if self._changes is None:
@@ -760,6 +928,39 @@ class CodeTab(QObject):
             self.editor.colors = None
             self.ui.tasks.cancel("highlight")
             self._highlight_timer.start()
+
+    def _cancel_check(self):
+        self._check_timer.stop()
+        self.ui.tasks.cancel("xml_check")
+        if self._issue:
+            self._set_issue(None)
+
+    def _check_draft(self):
+        if self.modified and not self.ui._writing:
+            text = self.editor.document().toRawText().replace("\u2029", "\n")
+            self.ui.tasks.start("xml_check", _check_xml, text,
+                                success=self._set_issue, failure=self.ui._task_error)
+
+    def _set_issue(self, issue):
+        if issue is None and self._issue is None:
+            return
+        self._issue = issue
+        cursor = self.editor.mark_xml_error(issue[0] if issue else None)
+        self.message.setProperty("invalid", bool(issue))
+        self.message.style().polish(self.message)
+        self._update_status()
+        return cursor
+
+    def _issue_text(self):
+        (line, column), code, expected = self._issue
+        reason = self.texts["reason_bad_xml"].format(line=line, column=column + 1)
+        if expected:
+            return reason + ". " + self.texts["code_expected_tag"].format(tag=expected)
+        errors = expat.errors
+        if code in (errors.codes[errors.XML_ERROR_UNCLOSED_TOKEN], errors.codes[errors.XML_ERROR_INVALID_TOKEN],
+                    errors.codes[errors.XML_ERROR_UNCLOSED_CDATA_SECTION]):
+            return reason + ". " + self.texts["code_check_markup"]
+        return reason
 
     def _reindex(self):
         if self._large:
@@ -786,6 +987,7 @@ class CodeTab(QObject):
         if not force and self.ui.tasks.busy("code"):
             return
 
+        self._cancel_check()
         self.ui.tasks.cancel("code", "highlight")
         self._highlight_timer.stop()
         if self.ui.mainTabs.currentWidget() is not self.ui.codeTab:
@@ -808,11 +1010,12 @@ class CodeTab(QObject):
         cursor = self.editor.textCursor().position()
         scroll = self.editor.verticalScrollBar().value()
         self.source, self.path = data, path
-        self.encoding, self.newline, self.original, text, large = (
-            decoded or ("utf-8", "\n", "", "", False))
+        self.encoding, self.newline, self.original, text, lines = (
+            decoded or ("utf-8", "\n", "", "", {}))
+        large = len(text) >= LARGE_DOCUMENT
         self._large = False
         self._changes = None
-        self.editor.set_source(text, large=large)
+        self.editor.set_source(text, large=large, lines=lines)
         if same_file:
             position = self.editor.textCursor()
             position.setPosition(min(cursor, self.editor.document().characterCount() - 1))
@@ -838,6 +1041,7 @@ class CodeTab(QObject):
     def save(self):
         if not self.modified or self.editor.isReadOnly() or self.ui.tasks.busy("code"):
             return
+        self._cancel_check()
         edited = self.editor.document().toRawText().replace("\u2029", "\n")
         prepare = partial(_prepare_code, self.ui._prepare_vehicle, self.source,
                           self.original, edited, self.newline)
@@ -854,15 +1058,14 @@ class CodeTab(QObject):
 
     def _invalid_xml(self, error):
         if isinstance(error, ET.ParseError):
-            line, column = error.position
-            block = self.editor.document().findBlockByNumber(line - 1)
-            if block.isValid():
-                cursor = QTextCursor(block)
-                cursor.movePosition(QTextCursor.Right, QTextCursor.MoveAnchor, column)
+            cursor = self._set_issue((error.position, error.code, getattr(error, "expected_tag", None)))
+            if cursor is not None:
                 self.editor.setTextCursor(cursor)
                 self.editor.centerCursor()
-        reason = (self.texts["reason_bad_encoding"] if isinstance(error, (LookupError, UnicodeError))
-                  else self.ui._error_reason(error))
+            reason = self._issue_text()
+        else:
+            reason = (self.texts["reason_bad_encoding"] if isinstance(error, (LookupError, UnicodeError))
+                      else self.ui._error_reason(error))
         self.ui._show_message(self.texts["save_failed_text"].format(reason))
         self.editor.setFocus()
 

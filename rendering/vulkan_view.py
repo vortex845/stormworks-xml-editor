@@ -3,6 +3,7 @@
 from array import array
 from collections import defaultdict
 from functools import lru_cache
+import logging
 from math import isqrt
 from pathlib import Path
 from struct import pack
@@ -10,8 +11,8 @@ from core.resources import resource_path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import (
-    QColor, QImage, QPainter, QRhi, QRhiBuffer, QRhiDepthStencilClearValue, QRhiGraphicsPipeline,
-    QRhiSampler, QRhiTexture,
+    QColor, QImage, QPainter, QRhi, QRhiBuffer, QRhiColorAttachment, QRhiDepthStencilClearValue,
+    QRhiGraphicsPipeline, QRhiRenderBuffer, QRhiSampler, QRhiTexture, QRhiTextureRenderTargetDescription,
     QRhiShaderResourceBinding, QRhiShaderStage, QRhiVertexInputAttribute,
     QRhiVertexInputBinding, QRhiVertexInputLayout, QRhiViewport, QShader, QVector3D,
 )
@@ -20,6 +21,7 @@ from PySide6.QtWidgets import QRhiWidget
 from rendering.block_geometry import (
     BlockMesh, GLASS, Material, OUTER_RIM, PAINTED_MATERIALS, SIGN_FACE, SIGN_SIZE, cube,
 )
+from rendering.depth_buffer import count_visible_ids
 
 
 _CUBE = cube()
@@ -144,6 +146,9 @@ class VulkanView(QRhiWidget):
         self.failure = None
         self.renderFailed.connect(self._failed)
         self.resources = []
+        self._aa_resources = []
+        self._aa_target = self._aa_pipeline = None
+        self._aa_attempted = self._id_pass = False
         self.scene = None
         self.upload = False
         self.camera = bytes(64)
@@ -152,13 +157,22 @@ class VulkanView(QRhiWidget):
     def _failed(self):
         self.failure = "Vulkan initialization failed"
 
-    def _create(self, obj):
+    def _create(self, obj, *, multisample=False):
         if obj is None or not obj.create():
             raise RuntimeError("QRhi resource creation failed")
-        self.resources.append(obj)
+        resources = self._aa_resources if multisample else self.resources
+        resources.append(obj)
         return obj
 
+    def _release_msaa(self):
+        for resource in reversed(self._aa_resources):
+            resource.destroy()
+        self._aa_resources.clear()
+        self._aa_target = self._aa_pipeline = None
+        self._aa_attempted = False
+
     def releaseResources(self):
+        self._release_msaa()
         for resource in reversed(self.resources):
             resource.destroy()
         self.resources.clear()
@@ -210,19 +224,56 @@ class VulkanView(QRhiWidget):
             if not shader.isValid():
                 raise RuntimeError(f"Invalid shader {suffix}")
             stages.append(QRhiShaderStage(kind, shader))
-        pipeline = rhi.newGraphicsPipeline()
-        pipeline.setShaderStages(stages)
-        pipeline.setVertexInputLayout(layout)
+        self._stages, self._layout = stages, layout
+        self.pipeline = self._pipeline(self.renderTarget())
+        self.upload = True
+
+    def _pipeline(self, target):
+        """Цвет и номера блоков используют общие шейдеры, буферы и проверку глубины."""
+        pipeline = self.rhi().newGraphicsPipeline()
+        pipeline.setShaderStages(self._stages)
+        pipeline.setVertexInputLayout(self._layout)
         pipeline.setShaderResourceBindings(self.bindings)
-        pipeline.setRenderPassDescriptor(self.renderTarget().renderPassDescriptor())
+        pipeline.setRenderPassDescriptor(target.renderPassDescriptor())
+        pipeline.setSampleCount(target.sampleCount())
         pipeline.setDepthTest(True)
         pipeline.setDepthWrite(True)
         pipeline.setDepthOp(QRhiGraphicsPipeline.CompareOp.LessOrEqual)
         blend = QRhiGraphicsPipeline.TargetBlend()
         blend.enable = True
         pipeline.setTargetBlends([blend])
-        self.pipeline = self._create(pipeline)
-        self.upload = True
+        return self._create(pipeline, multisample=target.sampleCount() > 1)
+
+    def _prepare_msaa(self):
+        """Сглаживаем цвет на GPU, результат сразу попадает в текстуру виджета."""
+        rhi = self.rhi()
+        texture = self.colorTexture()
+        size = texture.pixelSize()
+        supported = rhi.supportedSampleCounts()
+        for samples in (4, 2):
+            if samples not in supported:
+                continue
+            try:
+                color = self._create(rhi.newRenderBuffer(
+                    QRhiRenderBuffer.Type.Color, size, samples, QRhiRenderBuffer.Flag(0), texture.format()
+                ), multisample=True)
+                depth = self._create(rhi.newRenderBuffer(
+                    QRhiRenderBuffer.Type.DepthStencil, size, samples
+                ), multisample=True)
+                attachment = QRhiColorAttachment(color)
+                attachment.setResolveTexture(texture)
+                target = rhi.newTextureRenderTarget(QRhiTextureRenderTargetDescription(attachment, depth))
+                descriptor = target.newCompatibleRenderPassDescriptor()
+                self._aa_resources.append(descriptor)
+                target.setRenderPassDescriptor(descriptor)
+                self._aa_target = self._create(target, multisample=True)
+                self._aa_pipeline = self._pipeline(target)
+                break
+            except RuntimeError:
+                logging.warning("Vulkan MSAA %dx unavailable", samples, exc_info=True)
+                self._release_msaa()
+        # При отсутствии поддержки остаёмся на Vulkan без повторных попыток на каждом кадре.
+        self._aa_attempted = True
 
     def render(self, cb):
         if self.failure:
@@ -233,6 +284,12 @@ class VulkanView(QRhiWidget):
                 self._build()
             if self.rhi() != self.device:
                 raise RuntimeError("QRhi device changed")
+            target, pipeline = self.renderTarget(), self.pipeline
+            if not self._id_pass:
+                if not self._aa_attempted:
+                    self._prepare_msaa()
+                if self._aa_target is not None:
+                    target, pipeline = self._aa_target, self._aa_pipeline
             batch = self.rhi().nextResourceUpdateBatch()
             if self.upload:
                 batch.uploadStaticBuffer(self.vertices, self.scene.vertices)
@@ -240,11 +297,10 @@ class VulkanView(QRhiWidget):
                 batch.uploadTexture(self.texture, self.scene.atlas)
                 self.upload = False
             batch.updateDynamicBuffer(self.uniforms, 0, self.camera)
-            target = self.renderTarget()
             size = target.pixelSize()
             cb.beginPass(target, QColor(0, 0, 0, 0), QRhiDepthStencilClearValue(1, 0), batch)
             started = True
-            cb.setGraphicsPipeline(self.pipeline)
+            cb.setGraphicsPipeline(pipeline)
             cb.setViewport(QRhiViewport(0, 0, size.width(), size.height()))
             cb.setShaderResources(self.bindings)
             for _, start, offset, count, instances in self.scene.draws:
@@ -262,7 +318,7 @@ class VulkanView(QRhiWidget):
             raise RuntimeError(self.failure or "Empty Vulkan frame")
         return frame
 
-    def draw(self, scene, view, projection, moving):
+    def draw(self, scene, view, projection):
         if self.scene is not scene:
             if self.resources:
                 self.releaseResources()
@@ -272,7 +328,7 @@ class VulkanView(QRhiWidget):
         sx, sy = 2/view.width(), 2/view.height()
         scale = 0.45 / max(1, sum(view.extent))
         center = sum(a*b for a, b in zip(view.center, camera.toTuple()))
-        edge = 0 if moving else min(1.25, unit / 12)
+        edge = min(1.25, unit / 12)
         self.camera = pack("16f", *(p.x()*sx for p in basis), origin.x()*sx-1,
                            *(p.y()*sy for p in basis), origin.y()*sy-1,
                            *(-v*scale for v in camera.toTuple()), 0.5+center*scale,
@@ -290,10 +346,13 @@ class VulkanView(QRhiWidget):
         if self.ids is None:
             previous = self.camera
             try:
+                # Смешивание номеров соседних деталей создало бы ложный номер.
+                self._id_pass = True
                 self.camera = previous[:48] + pack("2f", 0, -1) + previous[56:]
                 self.ids = self._read().convertToFormat(QImage.Format_RGBA8888)
             finally:
                 self.camera = previous
+                self._id_pass = False
         return self.ids
 
     def pick(self, point):
@@ -307,9 +366,7 @@ class VulkanView(QRhiWidget):
         return None
 
     def count_visible(self):
-        colors = set(self.id_image().constBits().cast("I"))
-        colors.discard(0)
-        return len(colors)
+        return count_visible_ids(self.id_image(), len(self.scene.instances) // _INSTANCE_BYTES)
 
     def cache_bytes(self):
         size = len(self.scene.vertices) + len(self.scene.instances) + self.scene.atlas.sizeInBytes()

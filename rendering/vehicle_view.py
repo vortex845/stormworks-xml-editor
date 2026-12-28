@@ -52,13 +52,12 @@ class VehicleView(QWidget):
         self._gpu = self._gpu_scene = None
         self._gpu_live = self._gpu_failed = False
         self.show_fps, self.diagnostics = True, False
-        self.stats_format = "{} ms · {} · {} · {} MiB"
+        self.stats_format = "{} ms · {} · {} MiB"
         self.caption = None
         self._times = deque(maxlen=240)
         self._idle = QTimer(self, singleShot=True, interval=1000)
         self._idle.timeout.connect(self._idle_fps)
-        self.fps = self.frame_ms = self.visible_blocks = 0
-        self._stats_time = 0
+        self.fps = self.frame_ms = 0
         self._press = None
         self._controls = set()
         self._motion = QTimer(self)
@@ -77,8 +76,11 @@ class VehicleView(QWidget):
         self.setCursor(Qt.OpenHandCursor)
         self.reset_camera()
 
-    def use_vulkan(self):
-        return (self.renderer != "cpu" and not self._gpu_failed
+    def use_vulkan(self, renderer=None):
+        """Учитываем отказ Vulkan до смены способа отрисовки в настройках."""
+        if renderer is None:
+            renderer = self.renderer
+        return (renderer != "cpu" and (renderer != self.renderer or not self._gpu_failed)
                 and QGuiApplication.platformName() in ("windows", "xcb", "wayland"))
 
     def release_gpu(self):
@@ -97,7 +99,6 @@ class VehicleView(QWidget):
             self.clear_frame_cache()
         self.show_fps = preferences.show_fps
         self.diagnostics = preferences.diagnostics
-        self._stats_time = 0
         self.update()
 
     def configure(self, quality, sensitivity):
@@ -105,13 +106,23 @@ class VehicleView(QWidget):
         if quality != self.quality:
             self.quality = quality
             self._quality_timer.stop()
+            self._times.clear()
+            self.fps = 0
             self.clear_frame_cache()
             self.update()
 
     def _camera_moved(self):
-        if self.quality == "auto" and not self.isolated and len(self.blocks) >= self.FAST_VIEW_THRESHOLD:
+        # При движении кадр быстро устаревает при любом качестве.
+        if not self.isolated:
             self._quality_timer.start()
         self.update()
+
+    def _simplified(self, moving):
+        """Выбираем детализацию общего вида на CPU."""
+        return not self.isolated and (
+            self.quality == "fast"
+            or (self.quality == "auto" and moving and len(self.blocks) >= self.FAST_VIEW_THRESHOLD)
+        )
 
     def hideEvent(self, event):
         self.stop_controls()
@@ -193,7 +204,6 @@ class VehicleView(QWidget):
             self.release_gpu()
         self._times.clear()
         self.fps = 0
-        self._stats_time = self.visible_blocks = 0
         self._projected.clear()
         if scene:
             self.center, self.extent = scene.center, scene.extent
@@ -387,7 +397,7 @@ class VehicleView(QWidget):
             image.fill(Qt.transparent)
             projection = self._projection()
             with QPainter(image) as layer:
-                self._draw_model(layer, projection, moving=self.quality == "fast" and not self.isolated)
+                self._draw_model(layer, projection, moving=False)
             self._frame = _VehicleFrame(key, image, projection)
         return self._frame
 
@@ -398,7 +408,7 @@ class VehicleView(QWidget):
         old_frame = self._frame
         with QPainter(self) as painter:
             if self._quality_timer.isActive() and not self.isolated:
-                # Быстрый кадр рисуем напрямую. Он заменяет и геометрию для выбора мышью.
+                # Без промежуточного QPixmap. После остановки сохраним один кадр.
                 self.clear_frame_cache()
                 frame = None
                 projection = self._projection()
@@ -467,15 +477,7 @@ class VehicleView(QWidget):
         if self.diagnostics:
             method = "GPU (Vulkan)" if self._gpu_live else (
                 ("CPU (C)" if self._depth.native else "CPU (Python)") if self._depth else "CPU")
-            if self._gpu_live and (now - self._stats_time >= 0.4 or not self._quality_timer.isActive()):
-                try:
-                    self.visible_blocks = self._gpu.count_visible()
-                    self._stats_time = now
-                except Exception:
-                    self._fallback()
-                    self.update()
-                    return
-            lines.append(self.stats_format.format(f"{self.frame_ms:.1f}", self.visible_blocks, method,
+            lines.append(self.stats_format.format(f"{self.frame_ms:.1f}", method,
                                                   f"{self.cache_bytes()/1048576:.2f}"))
         if not lines:
             return
@@ -496,11 +498,6 @@ class VehicleView(QWidget):
 
     def _draw_model(self, painter, projection, *, moving):
         origin, basis, camera, unit, arrow = projection
-        shapes = [None] * len(self.instances.shapes)
-        colors = {}
-        sprites = {}
-        large_model = not self.isolated and len(self.blocks) > 3500
-        width, height = self.width(), self.height()
         self._draw_zone(painter, basis, camera)
         # Стрелка лежит ниже всех блоков. Сверху её может закрывать сама модель.
         if not self.isolated and camera.y() >= 0:
@@ -515,28 +512,35 @@ class VehicleView(QWidget):
                     self._gpu_scene = _gpu_scene(self.blocks)
                 if self._gpu_scene is None:
                     raise RuntimeError("Missing GPU scene")
-                frame = self._gpu.draw(self._gpu_scene, self, projection, moving)
+                frame = self._gpu.draw(self._gpu_scene, self, projection)
                 painter.drawImage(self.rect(), frame)
                 self._gpu_live = True
                 self._depth = None
                 return
             except Exception:
                 self._fallback()
+        # При отказе Vulkan уже в этом кадре применяем сохранённое качество CPU.
+        simplified = self._simplified(moving)
+        shapes = [None] * len(self.instances.shapes)
+        colors = {}
+        sprites = {}
+        large_model = not self.isolated and len(self.blocks) > 3500
+        width, height = self.width(), self.height()
         # В быстром режиме убираем обводку и сглаживание граней.
         # Геометрия для выбора мышью и подсветка объекта остаются точными.
         detailed = self.quality == "high" or self.isolated
-        painter.setRenderHint(QPainter.Antialiasing, detailed or (not moving and unit >= 6))
+        painter.setRenderHint(QPainter.Antialiasing, detailed or (not simplified and unit >= 6))
         # Толстые линии замедляют отрисовку тысяч граней. Учитываем масштаб экрана.
         outline = min(1.0 / self.devicePixelRatioF(), unit / 16)
         painter.setPen(QPen(QColor(35, 44, 49, 100), outline,
                             Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
-                       if detailed or (not moving and unit > 4) else Qt.NoPen)
+                       if detailed or (not simplified and unit > 4) else Qt.NoPen)
         groups = self.instances.groups
         indices = (groups[self.selected],) if self.isolated else range(len(shapes))
         for group in indices:
             mesh, matrix = self.instances.shapes[group]
             display = matrix if self.isolated else _display_matrix(matrix)
-            if moving and mesh is not None and mesh.preview is not None:
+            if simplified and mesh is not None and mesh.preview is not None:
                 span = max(sum(abs(v) * s for v, s in zip(axis, mesh.grid_size))
                            for axis in zip(*display))
                 if span * unit * self.devicePixelRatioF() < 16:
@@ -559,7 +563,6 @@ class VehicleView(QWidget):
             (width, height), projection, shapes, self.selected if self.isolated else None)
         self._depth = (DepthBuffer(width, height, self.blocks, self._projected, camera, shapes, records)
                        if not self.isolated and len(self._projected) > 1 else None)
-        self.visible_blocks = self._depth.visible if self._depth else len(self._projected)
         panes = []
         for i, px, py, faces in self._projected:
             block = self.blocks[i]
@@ -594,7 +597,7 @@ class VehicleView(QWidget):
                 painter.restore()
             # Для детализированных колёс кеш выгоден и на небольшом транспорте.
             # Рисуем повторяющуюся форму один раз за кадр, геометрия выбора остаётся.
-            elif moving and margin < 24 and block.sign_image is None and (large_model or len(faces) > 16):
+            elif simplified and margin < 24 and block.sign_image is None and (large_model or len(faces) > 16):
                 key = shape_key, block.color, block.rim_color
                 if key not in sprites:
                     radius = int(margin) + 2

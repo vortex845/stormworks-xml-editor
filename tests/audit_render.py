@@ -28,11 +28,11 @@ def check_shapes(scene, projection, seen):
         seen.add((mesh, matrix))
         for direction in (camera, -camera):
             faces = _mesh_faces(mesh, _display_matrix(matrix), basis, direction)
-            assert faces
+            assert faces, f"Нет видимых граней для матрицы {matrix}"
             for poly, _, _ in faces:
-                assert poly.size() and len(poly.depths) == poly.size()
-                assert all(isfinite(x) for point in poly for x in point.toTuple())
-                assert all(isfinite(z) for z in poly.depths)
+                assert poly.size() and len(poly.depths) == poly.size(), "Число вершин и значений глубины не совпадает"
+                assert all(isfinite(x) for point in poly for x in point.toTuple()), "Недопустимая координата вершины"
+                assert all(isfinite(z) for z in poly.depths), "Недопустимая глубина вершины"
 
 
 def surface_depth(view, index, pt, projection):
@@ -60,11 +60,15 @@ def surface_depth(view, index, pt, projection):
     return max(values, default=None)
 
 
-def material_samples(projected, width, height):
-    """Независимо определяем цвет ближайшей грани в центре и четырёх частях пикселя."""
+def material_samples(projected, width, height, sample_count=1):
+    """Проверяем одноцветные пиксели с учётом стандартных позиций выборок Vulkan."""
     _, ox, oy, faces = projected
     samples = {}
+    boundary = set()
     offsets = ((0.5, 0.5), (0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75))
+    # Обе точки MSAA 2× уже входят в четверти пикселя.
+    if sample_count == 4:
+        offsets += ((0.375, 0.125), (0.875, 0.375), (0.125, 0.625), (0.625, 0.875))
     step = 5
     for poly, color, material in faces:
         points = _vertices(poly)
@@ -75,6 +79,9 @@ def material_samples(projected, width, height):
             det = bx*cy - by*cx
             if abs(det) < 1e-9:
                 continue
+            # При растеризации координаты вершин округляются до долей пикселя.
+            # В пределах 1/256 пикселя от ребра покрытие выборки неоднозначно.
+            guard = max(abs(bx)+abs(by), abs(cx)+abs(cy), abs(bx-cx)+abs(by-cy)) / (256*abs(det))
             left = max(0, int(ox + min(x, b[0], c[0])) // step * step)
             top = max(0, int(oy + min(y, b[1], c[1])) // step * step)
             right = min(width, ceil(ox + max(x, b[0], c[0])))
@@ -84,14 +91,17 @@ def material_samples(projected, width, height):
                     for k, (dx, dy) in enumerate(offsets):
                         u, v = px+dx-ox-x, py+dy-oy-y
                         s, t = (u*cy-v*cx)/det, (bx*v-by*u)/det
-                        if min(s, t, 1-s-t) < 0:
+                        margin = min(s, t, 1-s-t)
+                        if sample_count > 1 and -guard <= margin <= guard:
+                            boundary.add((px, py))
+                        if margin < 0:
                             continue
-                        layers = samples.setdefault((px, py), [None] * 5)
+                        layers = samples.setdefault((px, py), [None] * len(offsets))
                         depth = z + s*bz + t*cz
                         if layers[k] is None or depth + 1e-7 >= layers[k][0]:
                             layers[k] = depth, material, color
     for (x, y), layers in samples.items():
-        if all(layers) and all(layer[1:] == layers[0][1:] for layer in layers[1:]):
+        if (x, y) not in boundary and all(layers) and all(layer[1:] == layers[0][1:] for layer in layers[1:]):
             yield x, y, layers[0][1], layers[0][2]
 
 
@@ -121,8 +131,9 @@ def check_materials(gpu):
                 images = [("CPU", target)]
                 if gpu is not None:
                     view.selected = -1  # Отключаем зелёную подсветку при сверке исходного цвета.
-                    images.append(("Vulkan", gpu.draw(scene.gpu, view, projection, False)))
-                for x, y, kind, expected in material_samples(view._projected[0], view.width(), view.height()):
+                    images.append(("Vulkan", gpu.draw(scene.gpu, view, projection)))
+                count = gpu._aa_target.sampleCount() if gpu and gpu._aa_target is not None else 1
+                for x, y, kind, expected in material_samples(view._projected[0], view.width(), view.height(), count):
                     checked[kind.name] += 1
                     for engine, image in images:
                         px = int((x+0.5)*image.width()/view.width())
@@ -130,14 +141,14 @@ def check_materials(gpu):
                         actual = image.pixelColor(px, py)
                         if max(abs(a-b) for a, b in zip(expected.getRgb(), actual.getRgb())) > 4:
                             if errors < 8:
-                                print("COLOR", engine, name, mask, angle, x, y, kind.name,
-                                      expected.name(), actual.name())
+                                print(f"Цвет не совпал · {engine} · {name} · {kind.name} · отражение {mask} · "
+                                      f"угол {angle}° · пиксель ({x}, {y}) · ожидался {expected.name()}, "
+                                      f"получен {actual.name()}")
                             errors += 1
-    print("Material samples", sum(checked.values()), dict(checked), "mismatches", errors)
-    assert checked["COIL"] and checked["DAMPER"] and checked["ARM"]
-    assert checked["PIPE"] and checked["PIPE_RIM"] and checked["PIPE_OPENING"]
-    assert checked["UPHOLSTERY"] and checked["HARNESS"] and checked["GRIP"]
-    assert checked["BLOCK_PAINT"] and checked["WEIGHT_MARK"] and checked["DOOR_SEAL"]
+    print(f"Материалы · проверено точек — {sum(checked.values())} · расхождений цвета — {errors}", flush=True)
+    for kind in ("COIL", "DAMPER", "ARM", "PIPE", "PIPE_RIM", "PIPE_OPENING", "UPHOLSTERY",
+                 "HARNESS", "GRIP", "BLOCK_PAINT", "WEIGHT_MARK", "DOOR_SEAL"):
+        assert checked[kind], f"Нет контрольных точек для материала {kind}"
     return errors
 
 
@@ -167,7 +178,7 @@ def check_signs(gpu):
             view._draw_model(painter, projection, moving=True)
         images = [target]
         if gpu is not None:
-            images.append(gpu.draw(scene.gpu, view, projection, False))
+            images.append(gpu.draw(scene.gpu, view, projection))
         for j, cells in enumerate(patterns):
             center = origin + dx * (2*j-1) + dy * (sy/2)
             for i, cell in enumerate(cells):
@@ -176,12 +187,47 @@ def check_signs(gpu):
                 for image in images:
                     x = int(pos.x() * image.width() / view.width())
                     y = int(pos.y() * image.height() / view.height())
-                    assert image.pixel(x, y) == 0xff000000 | expected, (mask, j, i, x, y)
-                assert view._hit_test(pos) == j
+                    assert image.pixel(x, y) == 0xff000000 | expected, (
+                        f"Неверный цвет знака {j}, ячейка {i}, отражение {mask}, пиксель ({x}, {y})")
+                assert view._hit_test(pos) == j, f"CPU неверно выбирает знак {j} в ячейке {i}"
                 if gpu is not None:
-                    assert gpu.pick(pos) == j
+                    assert gpu.pick(pos) == j, f"Vulkan неверно выбирает знак {j} в ячейке {i}"
                 checked += 1
-    print("Sign cells", checked)
+    print(f"Знаки · цвет и выбор объекта совпали во всех ячейках · проверено — {checked}", flush=True)
+
+
+def check_quality(gpu):
+    """Настройка CPU не меняет ни цветной кадр Vulkan, ни карту выбора."""
+    view = VehicleView(None)
+    scene = _prepare_scene(fromstring(
+        '<vehicle><c><o bc="FF2200"/></c><c d="02_wedge"><o bc="0033FF" '
+        'r="-1,0,0,0,1,0,0,0,1"><vp x="1"/></o></c></vehicle>'), gpu=True)
+    view.set_scene(scene)
+    view.selected = -1
+    view.azimuth, view.elevation = radians(32), radians(19)
+    for size in ((360, 300), (499, 353)):
+        view.resize(*size)
+        projection = view._projection()
+        for mode in ("high", "auto", "fast"):
+            view.configure(mode, 100)
+            image = gpu.draw(scene.gpu, view, projection)
+            ids = gpu.id_image()
+            if mode == "high":
+                color = image.copy()
+                reference = ids.copy()
+            assert image == color, "Настройка качества CPU изменила кадр Vulkan"
+            assert ids == reference and gpu.count_visible() == 2, "Нарушен выбор двух объектов в Vulkan"
+            assert gpu._aa_attempted, "Vulkan не пытался включить сглаживание"
+            alphas = set(bytes(image.constBits())[3::4])
+            if gpu._aa_target is not None:
+                assert gpu._aa_target.pixelSize() == image.size(), "Размер буфера сглаживания отличается от кадра"
+                assert gpu._aa_target.sampleCount() in (2, 4), "Ожидалось сглаживание ×2 или ×4"
+                assert alphas - {0, 255}, "На диагональных гранях отсутствует сглаживание"
+            else:
+                assert alphas == {0, 255}, "Неожиданная прозрачность без сглаживания"
+                assert not gpu._aa_resources, "Остались ресурсы отключённого сглаживания"
+    samples = gpu._aa_target.sampleCount() if gpu._aa_target is not None else 1
+    print(f"Vulkan · выборок на пиксель — {samples} · качество CPU не влияет на кадр и выбор объектов")
 
 
 def audit(folder, vulkan, extended=False):
@@ -195,28 +241,35 @@ def audit(folder, vulkan, extended=False):
     target = QPixmap(view.size())
     seen = set()
     counts, models, defaults, unsupported = Counter(), Counter(), Counter(), Counter()
-    errors, skipped, invalid = [], [], []
+    errors = skipped = invalid = mismatched = 0
+    engine = "CPU и Vulkan" if vulkan else "CPU"
+    print(f"Проверка 3D · {engine} · файлов — {len(files)} · ракурсов на файл — {len(angles)}", flush=True)
     rendered = compared = differ = ties = blocks = 0
     gpu = None
     if vulkan:
         from rendering.vulkan_view import VulkanView
         gpu = VulkanView()
     try:
+        if gpu:
+            check_quality(gpu)
         check_signs(gpu)
         color_errors = check_materials(gpu)
         for number, path in enumerate(files, 1):
+            print(f"[{number}/{len(files)}] {path.name}", flush=True)
+            before = differ
             try:
                 vehicle = mainwindow.MainWindow._prepare_vehicle(path.read_bytes())
                 scene = _prepare_scene(vehicle.root, gpu=vulkan)
                 if not scene.blocks:
-                    skipped.append(path.name)
+                    skipped += 1
+                    print("  ПРОПУЩЕН — в файле нет блоков для отрисовки", flush=True)
                     continue
                 view.set_scene(scene)
                 view.selected = 0
                 view.reset_camera()
                 names = set()
                 for i, (block, element) in enumerate(zip(scene.blocks, scene.components, strict=True)):
-                    assert scene.rows[element] == i
+                    assert scene.rows[element] == i, f"Неверный номер объекта в списке, ожидался индекс {i}"
                     names.add(block.name)
                     if block.mesh:
                         counts[block.name] += 1
@@ -236,12 +289,12 @@ def audit(folder, vulkan, extended=False):
                     target.fill()
                     with QPainter(target) as painter:
                         view._draw_model(painter, projection, moving=False)
-                    assert view._projected
+                    assert view._projected, f"Не удалось построить проекцию при углах {angle}°, {elevation}°"
                     if gpu:
-                        image = gpu.draw(scene.gpu, view, projection, False)
-                        assert not image.isNull()
+                        image = gpu.draw(scene.gpu, view, projection)
+                        assert not image.isNull(), "Vulkan вернул пустой кадр"
                         ids = gpu.id_image()
-                        assert not ids.isNull()
+                        assert not ids.isNull(), "Vulkan вернул пустую карту выбора"
                         # Только внутренние пиксели. На общей границе округление двух растеризаторов различается.
                         for y in range(6, view.height()-6, 5):
                             for x in range(6, view.width()-6, 5):
@@ -260,31 +313,45 @@ def audit(folder, vulkan, extended=False):
                                     if a is not None and b is not None and abs(a-b) < 1e-4:
                                         ties += 1
                                     else:
-                                        print("DIFF", path.name, angle, x, y, index, other, a, b)
+                                        if differ - before < 5:
+                                            print(f"  Разный выбор в точке ({x}, {y}) при углах {angle}°, {elevation}°"
+                                                  f" · CPU — объект {index}, глубина {a}"
+                                                  f" · Vulkan — объект {other}, глубина {b}")
                                         differ += 1
                     rendered += 1
-                print(f"[{number}/{len(files)}] OK {path.name} · {len(scene.blocks)}", flush=True)
+                if differ > before:
+                    mismatched += 1
+                    print(f"  НЕ ПРОЙДЕН — расхождений выбора CPU и Vulkan — {differ - before}", flush=True)
+                else:
+                    print(f"  ПРОЙДЕН · блоков — {len(scene.blocks)} · ракурсов — {len(angles)}", flush=True)
             except ParseError as exc:
-                invalid.append((path.name, str(exc)))
+                invalid += 1
+                print(f"  ПРОПУЩЕН — ошибка XML · {exc}", flush=True)
             except Exception as exc:
-                errors.append((path.name, repr(exc)))
-                print(f"[{number}/{len(files)}] FAIL {path.name} · {exc!r}", flush=True)
+                errors += 1
+                print(f"  ОШИБКА · {type(exc).__name__} · {exc}", flush=True)
     finally:
         if gpu:
             gpu.releaseResources()
             gpu.close()
-    print(f"XML {len(files)}, blocks {blocks}, views {rendered}, unique mesh/matrix {len(seen)}")
-    print("Standard cubes", sum(counts[name] for name in BASIC_BLOCKS))
+    print(f"\nБлоков — {blocks} · отрисовано ракурсов — {rendered} · сочетаний формы и матрицы — {len(seen)}")
+    print("Стандартных кубов —", sum(counts[name] for name in BASIC_BLOCKS))
+    print("Тип блока                                    Файлов   Блоков   Без матрицы r")
     for name in BLOCK_MESHES:
-        print(f"{name} · files {models[name]}, instances {counts[name]}, implicit r {defaults[name]}")
+        print(f"{name:42} {models[name]:8} {counts[name]:8} {defaults[name]:14}")
     print(f"Без специальной геометрии: {len(unsupported)} типов. Первые 20 по числу экземпляров")
     print(" №  Имя XML                                  Блоков   Файлов")
     for rank, (name, count) in enumerate(unsupported.most_common(20), 1):
         print(f"{rank:2}  {name:40} {count:6} {models[name]:8}")
-    print("Interior samples", compared, "equal-depth ties", ties, "mismatches", differ)
-    print("Invalid XML", invalid)
-    print("Empty", skipped, "errors", errors)
-    return bool(errors or differ or color_errors or not rendered)
+    if vulkan:
+        print(f"Сравнение CPU и Vulkan · точек — {compared} · равная глубина — {ties} · расхождений — {differ}")
+    if not rendered:
+        print("Нет отрисованных кадров. Проверьте содержимое папки", folder)
+    failed = bool(errors or differ or color_errors or not rendered)
+    print("\nОбнаружены проблемы" if failed else "\nПроверка рендера завершена")
+    print(f"Прошли — {len(files) - errors - mismatched - skipped - invalid} · с расхождениями — {mismatched}"
+          f" · ошибок — {errors} · пропущено пустых — {skipped} · с ошибкой XML — {invalid}")
+    return failed
 
 
 if __name__ == "__main__":

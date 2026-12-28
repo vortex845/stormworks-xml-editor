@@ -35,7 +35,7 @@ class BackgroundTest(WindowTestCase):
         self.assertEqual(panel.track.geometry().center(), panel.rect().center())
 
     def test_worker_and_handler_run_in_different_threads(self):
-        """Фоновая задача и интерфейс в разных потоках"""
+        """Фоновая задача выполняется отдельно, а результат обрабатывается в потоке интерфейса"""
         w = self.w
         self.assertEqual(w.tasks.pool.maxThreadCount(), 2)
         received = []
@@ -48,7 +48,7 @@ class BackgroundTest(WindowTestCase):
         self.assertEqual(received[0][1], main)
 
     def test_panel_only_on_tab_entry_during_file_load(self):
-        """Загрузка при входе на вкладку"""
+        """Индикатор загрузки появляется только при переходе в 3D или код XML"""
         w = self.w
         self.write("first.xml")
         self.write("second.xml", b'<v><c d="seat"/></v>')
@@ -89,7 +89,7 @@ class BackgroundTest(WindowTestCase):
         self.assertFalse(w.loadingPanel.isVisible())
 
     def test_loading_glass_is_reused_and_follows_theme(self):
-        """Размытие в двух темах"""
+        """Размытый фон загрузки используется повторно и учитывает выбранную тему"""
         w = self.w
         self.open_vehicle()
         # Цветной виджет отличает снимок содержимого вкладки от фоновой картинки.
@@ -120,7 +120,7 @@ class BackgroundTest(WindowTestCase):
         self.assertFalse(panel.isVisible())
 
     def test_background_refresh_does_not_cover_current_tab(self):
-        """Обновление без перекрытия вкладки"""
+        """Фоновое обновление XML оставляет текущую вкладку видимой"""
         w = self.w
         self.open_vehicle()
         for button, key in ((w.btnVis, "scene"), (w.btnCode, "code")):
@@ -140,7 +140,7 @@ class BackgroundTest(WindowTestCase):
                 w.btnEdit.click()
 
     def test_edit_shortcuts_paint_loader_before_building_preview(self):
-        """Индикатор до построения модели"""
+        """При переходе со вкладки «Редактор» индикатор появляется до построения модели или загрузки кода"""
         w = self.w
         self.open_vehicle()
         w.btnEdit.click()
@@ -181,7 +181,7 @@ class BackgroundTest(WindowTestCase):
                 w.btnEdit.click()
 
     def test_closing_folder_invalidates_inflight_code(self):
-        """Закрытие папки во время загрузки кода"""
+        """Закрытие папки отменяет показ кода, который ещё загружается"""
         w = self.w
         self.open_vehicle()
         decode = code_editor._decode_xml
@@ -204,7 +204,7 @@ class BackgroundTest(WindowTestCase):
         self.assertEqual(w.code_editor.editor.toPlainText(), "")
 
     def test_edit_before_initial_highlight_finishes_discards_old_result(self):
-        """Отмена устаревшей подсветки"""
+        """После правки редактор игнорирует устаревшую подсветку XML"""
         w = self.w
         self.open_vehicle()
         index = code_editor._update_index
@@ -234,7 +234,7 @@ class BackgroundTest(WindowTestCase):
         self.assertEqual(ed.colors, code_editor._color_index(ed.toPlainText()))
 
     def test_cache_survives_selection_change(self):
-        """Кеш при смене объекта"""
+        """Смена выбранного объекта сохраняет кеш модели"""
         w = self.w
         self.open_vehicle(target="wheel")
         with patch.object(visualization, "_prepare_scene", wraps=visualization._prepare_scene) as build:
@@ -250,7 +250,7 @@ class BackgroundTest(WindowTestCase):
             self.assertEqual(first[w.visualization.viewer.selected].name, "door")
 
     def test_dirty_form_during_reload_is_protected(self):
-        """Защита правок при обновлении"""
+        """Обновление файла не затирает значения, введённые на вкладке «Редактор»"""
         w = self.w
         path = self.open_vehicle(target="wheel")
         path.write_bytes(VEHICLE.replace(b"door", b"seat"))
@@ -262,7 +262,7 @@ class BackgroundTest(WindowTestCase):
         self.assertEqual(self.messages, [self.texts["external_change"]])
 
     def test_change_during_backup_cancels_replace(self):
-        """Изменение файла при резервировании"""
+        """Изменение XML во время создания копии отменяет перезапись файла"""
         w = self.w
         path = self.open_vehicle(target="wheel")
         newer = VEHICLE.replace(b"door", b"seat")
@@ -274,7 +274,7 @@ class BackgroundTest(WindowTestCase):
         self.assertFalse((self.folder / "ship.xml.tmp").exists())
 
     def test_duplicate_save_and_close_while_writing(self):
-        """Повторная запись и закрытие"""
+        """Повторное сохранение не дублирует запись, а закрытие окна ждёт её завершения"""
         w = self.w
         path = self.open_vehicle(target="wheel")
         replace = mainwindow.replace_file
@@ -299,7 +299,7 @@ class BackgroundTest(WindowTestCase):
         self.assertEqual(path.read_bytes(), VEHICLE.replace(b'r="1,0', b'r="6,0', 1))
 
     def test_long_line_highlights_without_changing_original_breaks(self):
-        """Подсветка длинной строки без изменения переносов"""
+        """Подсветка длинной строки сохраняет исходные переносы XML"""
         w = self.w
         data = (b'<?xml version="1.0"?>\r\n<v>' +
                 b'<c d="wheel"><o r="1,0,0,0,1,0,0,0,1"/></c>' * 6500 + b'</v>\r\n')

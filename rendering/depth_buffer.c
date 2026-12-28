@@ -124,3 +124,20 @@ EXPORT void raster_colors(int w, int h, const double *shape, const uint32_t *col
     const double origin[5] = {0};
     raster_impl(w, h, shape, origin, 1, depth, pixels, NULL, colors);
 }
+
+/* Vulkan picking stores index + 1 in RGB. Zero is the background. */
+EXPORT int count_visible_ids(const uint8_t *rgba, size_t pixels, uint32_t blocks) {
+    if (!rgba || blocks > 0xffffffu) return -1;
+    uint8_t *seen = calloc((size_t)blocks + 1, sizeof(*seen));
+    if (!seen) return -1;
+    int total = 0;
+    for (size_t i = 0; i < pixels; ++i, rgba += 4) {
+        uint32_t id = rgba[0] | (rgba[1] << 8) | (rgba[2] << 16);
+        if (id && id <= blocks && !seen[id]) {
+            seen[id] = 1;
+            ++total;
+        }
+    }
+    free(seen);
+    return total;
+}

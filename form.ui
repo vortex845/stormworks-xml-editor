@@ -572,7 +572,7 @@
                    </widget>
                   </item>
                   <item>
-                   <layout class="QHBoxLayout" name="quickActions">
+                   <layout class="QHBoxLayout" name="quickActions" stretch="0,0,1">
                     <property name="spacing">
                      <number>12</number>
                     </property>
@@ -591,17 +591,26 @@
                      </widget>
                     </item>
                     <item>
-                     <spacer name="quickActionsSpacer">
-                      <property name="orientation">
-                       <enum>Qt::Orientation::Horizontal</enum>
+                     <widget class="QLabel" name="homeFolderPathLabel">
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
                       </property>
-                      <property name="sizeHint" stdset="0">
+                      <property name="minimumSize">
                        <size>
-                        <width>10</width>
-                        <height>10</height>
+                        <width>0</width>
+                        <height>40</height>
                        </size>
                       </property>
-                     </spacer>
+                      <property name="text">
+                       <string/>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignmentFlag::AlignCenter</set>
+                      </property>
+                     </widget>
                     </item>
                    </layout>
                   </item>
@@ -659,7 +668,7 @@
                    <item>
                     <widget class="QLabel" name="savePath">
                      <property name="text">
-                      <string notr="true">С:\Users\User\AppData\Roaming\Stormworks\data\vehicles</string>
+                      <string notr="true">%APPDATA%\Stormworks\data\vehicles</string>
                      </property>
                      <property name="textInteractionFlags">
                       <set>Qt::TextInteractionFlag::TextSelectableByKeyboard|Qt::TextInteractionFlag::TextSelectableByMouse</set>
