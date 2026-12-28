@@ -13,10 +13,17 @@ from PySide6.QtWidgets import (
 
 def _glass_backdrop(widget, area, scales=(9,)):
     """Снимок области вместе с дочерними виджетами до появления стекла."""
-    image = widget.grab(area)
+    image = widget.grab(area) if not area.isEmpty() else QPixmap()
+    if image.isNull():
+        # До первого показа окна область уведомления может быть за границами фона.
+        image = QPixmap(1, 1)
+        image.fill(widget.palette().window().color())
+        return image
     # Постепенное уменьшение и увеличение сглаживает контуры на большой панели.
     for scale in scales:
-        image = image.scaled(area.size() / scale, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+        size = area.size() / scale
+        image = image.scaled(max(1, size.width()), max(1, size.height()),
+                             Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
     return image
 
 

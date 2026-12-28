@@ -33,6 +33,8 @@ Thumbs.db
 # Logs
 *.log
 
+# Private project notes
+CODEBASE.md
 PERFORMANCE.md
 RENDERING.md
-CODEBASE.md
+TEST_MAP.md

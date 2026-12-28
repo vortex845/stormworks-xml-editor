@@ -22,7 +22,7 @@ _ELEVATION = radians(26)
 
 
 class CubeView(QWidget):
-    """Пробный куб или геометрия выбранного блока с текущей матрицей."""
+    """Геометрия выбранного блока с текущей матрицей."""
 
     def __init__(self, parent=None):
         super().__init__(parent)

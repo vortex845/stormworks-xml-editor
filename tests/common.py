@@ -1,7 +1,7 @@
 """Общая подготовка тестов.
 
 Окна создаются настоящие, но не показываются на экране. Настройки, журналы и
-постройки лежат во временной папке, данные пользователя тесты не трогают.
+файлы транспорта лежат во временной папке, данные пользователя тесты не трогают.
 """
 import logging
 import os
@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Должно быть задано до импорта Qt
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-if os.name == "nt":
-    # Невидимые окна сами не находят шрифты Windows
-    os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ["WINDIR"], "Fonts"))
+if os.name == "nt" and os.environ["QT_QPA_PLATFORM"] in ("offscreen", "minimal"):
+    # FreeType не читает часть системных шрифтов Windows. Используем шрифты проекта.
+    os.environ.setdefault("QT_QPA_FONTDIR", str(ROOT / "assets" / "fonts"))
 # В форме и стилях пути к изображениям указаны от корня проекта
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT))
@@ -28,7 +28,8 @@ sys.path.insert(0, str(ROOT))
 import PySide6  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6 import QtUiTools  # noqa: E402
-from PySide6.QtCore import QEvent, QSettings, Qt  # noqa: E402
+from PySide6.QtCore import QEvent, QSettings, Qt, QtMsgType, qFormatLogMessage, qInstallMessageHandler  # noqa: E402
+from PySide6.QtGui import QFontDatabase  # noqa: E402
 from PySide6.QtWidgets import (  # noqa: E402
     QApplication, QCheckBox, QFileDialog, QMainWindow, QPushButton,
 )
@@ -47,7 +48,31 @@ def load_ui_type(ui_file):
     return namespace["Ui_MainWindow"], QMainWindow
 
 
+_HEADLESS_WARNINGS = {
+    "This plugin does not support propagateSizeHints()",
+    "This plugin does not support raise()",
+    "This plugin does not support grabbing the keyboard",
+}
+
+
+def _qt_test_message(kind, context, message):
+    """Внеэкранный плагин не управляет окнами ОС. Остальную диагностику сохраняем."""
+    if kind == QtMsgType.QtWarningMsg and message in _HEADLESS_WARNINGS:
+        return
+    if _previous_qt_handler is not None:
+        _previous_qt_handler(kind, context, message)
+    else:
+        print(qFormatLogMessage(kind, context, message), file=sys.stderr, flush=True)
+
+
 app = QApplication.instance() or QApplication([])
+_previous_qt_handler = None
+if app.platformName() in ("offscreen", "minimal"):
+    _previous_qt_handler = qInstallMessageHandler(_qt_test_message)
+    if os.name == "nt":
+        # XML-редактор рассчитывает номер столбца по ширине моноширинного символа.
+        for font in Path(os.environ["WINDIR"], "Fonts").glob("consola*.ttf"):
+            QFontDatabase.addApplicationFont(str(font))
 
 with mock.patch.object(QtUiTools, "loadUiType", load_ui_type):
     import mainwindow  # noqa: E402
@@ -63,7 +88,7 @@ dialogs.resource_path = ui_design.resource_path = lambda path: str(RESOURCES / p
 
 IDENTITY = "1,0,0,0,1,0,0,0,1"
 
-# Постройка со всеми видами объектов. Комментарий, CRLF, одинарные кавычки и
+# Файл транспорта со всеми видами объектов. Комментарий, CRLF, одинарные кавычки и
 # перенос строки внутри атрибута нужны, чтобы заметить лишние изменения в файле.
 VEHICLE = (
     b'<?xml version="1.0" encoding="UTF-8"?>\r\n'
@@ -107,7 +132,7 @@ class TempFolderTestCase(unittest.TestCase):
 
 
 class WindowTestCase(TempFolderTestCase):
-    """Тест с настоящим главным окном и открытой папкой построек."""
+    """Тест с настоящим главным окном и открытой папкой транспорта."""
 
     language = "ru"
 
@@ -176,7 +201,7 @@ class WindowTestCase(TempFolderTestCase):
             self.wait_tasks()
 
     def open_vehicle(self, data=VEHICLE, name="ship.xml", target=None):
-        """Кладёт постройку в папку, открывает её и при необходимости выбирает объект."""
+        """Сохраняет файл транспорта в папке, открывает его и при необходимости выбирает объект."""
         path = self.write(name, data)
         self.open_folder()
         self.select(self.window.vehicleList, name)

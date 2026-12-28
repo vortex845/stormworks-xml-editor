@@ -3,7 +3,7 @@ from ui.dialogs import FilterWindowDesign
 
 
 class FilterWindow(FilterWindowDesign):
-    """Состояние фильтра похожих построек и выбор слов для сравнения."""
+    """Состояние фильтра похожих файлов транспорта и выбор слов для сравнения."""
 
     def __init__(self, parent, current_lang, hide_similar,
                  marks, version_words, chosen_marks, chosen_version_words):

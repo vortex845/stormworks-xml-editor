@@ -667,7 +667,7 @@ class SettingsWindowDesign(_StyledDialog):
 
 
 class FilterWindowDesign(_StyledDialog):
-    """Элементы фильтра построек и сетки флажков."""
+    """Элементы фильтра транспорта и сетки флажков."""
 
     COLUMNS = 4
 

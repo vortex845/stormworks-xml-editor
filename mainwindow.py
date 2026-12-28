@@ -236,7 +236,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
             self.app_settings, "log_retention_weeks", 1, 1, 4
         )
 
-        # Фильтр похожих построек
+        # Фильтр похожих файлов транспорта
         self.hide_similar = bool(
             read_int_setting(self.app_settings, "hide_similar", 0, 0, 1))
         self.filter_marks = read_words_setting(
@@ -340,7 +340,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
         self._show_success(TEXTS[self.current_lang]["cache_cleared"])
 
     def open_filter_settings(self):
-        """Открывает окно фильтра построек по центру главного окна."""
+        """Открывает окно фильтра транспорта по центру главного окна."""
         dialog = FilterWindow(
             self, self.current_lang, self.hide_similar,
             VERSION_MARKS, VERSION_WORDS,
@@ -397,7 +397,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
         self.reset_object_selection()
 
     def on_file_selection_changed(self):
-        """Реагирует на смену выделения в списке построек."""
+        """Реагирует на смену выделения в списке транспорта."""
         if self._writing:
             return
         if self.code_editor.modified or self.visualization.modified:
@@ -665,7 +665,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
         """Для выбранного объекта отсутствующие координаты считаем нулевыми."""
         vp = element.find("vp")
         if vp is None and element.tag == "c":
-            # У одной постройки может быть несколько <o>. Не берём позицию
+            # У одного транспортного средства может быть несколько <o>. Не берём позицию
             # соседнего объекта, если у выбранного элемента матрицы нет <vp>.
             if matrix_element is element:
                 matrix_element = element.find("o")
@@ -835,7 +835,7 @@ class MainWindow(MainWindowDesign, Ui_MainWindow):
         return result, invalid_edits
 
     def _show_open_error(self, error):
-        """Объясняет, почему выбранная постройка не открылась."""
+        """Объясняет, почему выбранный файл транспорта не открылся."""
         texts = TEXTS[self.current_lang]
         self._add_placeholder(self.objectList, "file_not_opened")
 

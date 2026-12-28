@@ -635,6 +635,25 @@ class ControlStyleTest(WindowTestCase):
         self.assertEqual(toast.text(), self.texts["restore_ok"])
         self.assertFalse(toast.backdrop.isNull())
 
+    def test_empty_glass_capture(self):
+        """Уведомление и панель загрузки получают фон даже при пустом или очень маленьком снимке"""
+        from PySide6.QtCore import QRect, qInstallMessageHandler
+        from PySide6.QtGui import QPixmap
+        from ui.effects import _glass_backdrop
+
+        w = self.window
+        messages = []
+        previous = qInstallMessageHandler(lambda kind, ctx, text: messages.append(text))
+        try:
+            for image in (QPixmap(), QPixmap(1, 1)):
+                with self.subTest(empty=image.isNull()), patch.object(w, "grab", return_value=image):
+                    result = _glass_backdrop(w, QRect(0, 0, 1, 1), scales=(8, 14, 18, 14, 8))
+                    self.assertEqual(result.size().toTuple(), (1, 1))
+                    self.assertTrue(result.toImage().pixelColor(0, 0).isValid())
+                    self.assertFalse(messages, messages)
+        finally:
+            qInstallMessageHandler(previous)
+
 
 if __name__ == "__main__":
     from run_tests import run_file

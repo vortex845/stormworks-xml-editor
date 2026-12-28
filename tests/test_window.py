@@ -409,7 +409,7 @@ class HomeTest(WindowTestCase):
             self.assertEqual(self.backups(), [])
 
     def test_visualization_drag_and_reset_without_opening_a_file(self):
-        """Пробный куб можно изменять без открытого файла"""
+        """Все девять ползунков изменяют соответствующие ячейки матрицы и сбрасываются по кнопке"""
         w = self.window
         w.btnVis.click()
         self.wait_tasks()
@@ -632,7 +632,7 @@ class FolderTest(WindowTestCase):
 
     def test_folder_dialog_accepts_typed_path(self):
         """В проводнике можно перейти по пути, введённому вручную"""
-        folder = self.folder / "Мои постройки"
+        folder = self.folder / "Мой транспорт"
         folder.mkdir()
         (folder / "boat.xml").write_bytes(VEHICLE)
 
